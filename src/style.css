@@ -122,3 +122,9 @@
 .scene-person.interaction-chat:after{content:'♥';position:absolute;right:-5px;top:-12px;color:#f0b3bf;font-size:12px;text-shadow:0 1px 4px #241b20;animation:chat-pop 1.1s ease-in-out infinite}
 .scene-person.interaction-chat small{color:#ffe5ad;font-weight:700}
 @keyframes chat-pop{0%,100%{transform:translateY(1px) scale(.9)}50%{transform:translateY(-4px) scale(1.12)}}
+
+
+/* Autonomous NPC-to-NPC social moments */
+.scene-person.interaction-group{background:linear-gradient(135deg,#314d45ee,#263b3fee);border:1px solid #8bc7a4;box-shadow:0 0 0 3px #8bc7a422,0 0 13px #82c9a055;z-index:4}
+.scene-person.interaction-group:after{content:'••';position:absolute;right:-4px;top:-10px;color:#b8e6c6;font-size:13px;letter-spacing:1px;text-shadow:0 0 6px #8bc7a4;animation:chat-pop 1.4s ease-in-out infinite}
+.scene-person.interaction-group small{color:#c8f0d2;font-weight:700}
