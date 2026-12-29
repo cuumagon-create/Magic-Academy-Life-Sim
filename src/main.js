@@ -13,12 +13,12 @@ const state = {
     {name:'Mira',personality:'Ramah',socialNote:'Senang bertemu teman',x:.76,y:3,roomX:78,roomY:64,roomGoalX:45,roomGoalY:58,color:'#8fc5a1',goal:.24,mood:'Mengobrol',element:'Angin',friend:31},
     {name:'Kael',personality:'Ambisius',socialNote:'Ingin menjadi penyihir hebat',x:.18,y:1,roomX:34,roomY:56,roomGoalX:60,roomGoalY:76,color:'#d7b66c',goal:.7,mood:'Membaca',element:'Cahaya',friend:18}
   ],
-  quest:{title:'Kenali kehidupan akademi',done:0,total:3,reward:35},socialTick:0,bonds:{},romances:{},giftHistory:{},talkHistory:{},playerPartner:null,jealousy:{},eventHistory:{}
+  quest:{title:'Kenali kehidupan akademi',done:0,total:3,reward:35},socialTick:0,bonds:{},romances:{},giftHistory:{},talkHistory:{},playerPartner:null,jealousy:{},eventHistory:{},socialEvents:[],socialEventTick:0
 };
 try{const saved=JSON.parse(localStorage.getItem('arcanum-save-v1')||'null');if(saved){Object.assign(state,saved);state.student={...state.student,...saved.student};state.appearance={...state.appearance,...saved.appearance};state.npcs=saved.npcs||state.npcs;state.romances=saved.romances||state.romances||{};state.bonds=saved.bonds||state.bonds||{}}}catch(e){}
 const npcProfiles={Leon:['Kompetitif','Mencari teman latihan','Laki-laki'],Elena:['Kutu Buku','Membahas buku mantra','Perempuan'],Darius:['Pendiam','Mengamati sekitar','Laki-laki'],Mira:['Ramah','Senang bertemu teman','Perempuan'],Kael:['Ambisius','Ingin menjadi penyihir hebat','Laki-laki']};
 state.npcs.forEach(n=>{const profile=npcProfiles[n.name];if(profile){n.personality=n.personality||profile[0];n.socialNote=n.socialNote||profile[1];n.gender=n.gender||profile[2];}});
-function saveGame(){try{localStorage.setItem('arcanum-save-v1',JSON.stringify({day:state.day,hour:state.hour,minute:state.minute,coins:state.coins,gems:state.gems,energy:state.energy,mana:state.mana,hunger:state.hunger,mood:state.mood,student:state.student,appearance:state.appearance,npcs:state.npcs,inventory:state.inventory,quest:state.quest,weather:state.weather,player:state.player,socialTick:state.socialTick,bonds:state.bonds,romances:state.romances,giftHistory:state.giftHistory,talkHistory:state.talkHistory,playerPartner:state.playerPartner,jealousy:state.jealousy,eventHistory:state.eventHistory}))}catch(e){}}
+function saveGame(){try{localStorage.setItem('arcanum-save-v1',JSON.stringify({day:state.day,hour:state.hour,minute:state.minute,coins:state.coins,gems:state.gems,energy:state.energy,mana:state.mana,hunger:state.hunger,mood:state.mood,student:state.student,appearance:state.appearance,npcs:state.npcs,inventory:state.inventory,quest:state.quest,weather:state.weather,player:state.player,socialTick:state.socialTick,bonds:state.bonds,romances:state.romances,giftHistory:state.giftHistory,talkHistory:state.talkHistory,playerPartner:state.playerPartner,jealousy:state.jealousy,eventHistory:state.eventHistory,socialEvents:state.socialEvents,socialEventTick:state.socialEventTick}))}catch(e){}}
 const rooms=[
  {title:'Aula Utama',sub:'Resepsionis, ruang guru & kantor kepala sekolah',icon:'✦',color:'#c6a36e',kind:'lobby',desc:'Jantung akademi. Siswa berkumpul, menerima pengumuman, dan menemui staf sekolah.',activities:[['Sapa resepsionis','social'],['Temui kepala sekolah','headmaster']]},
  {title:'Gedung Api',sub:'Kelas, latihan, perpustakaan dan fasilitas elemen Api',icon:'♨',color:'#d97757',kind:'fire',desc:'Gedung Api memiliki ruang kelas hangat, aula latihan, perpustakaan elemen, dan fasilitas siswa.',activities:[['Latihan sihir Api','train'],['Pelajaran elemen Api','lesson'],['Belajar teori Api','study']]},
@@ -86,6 +86,8 @@ function bondSummary(n){
 function updateNpcSocial(){
  state.socialTick=(state.socialTick||0)+1;
  if(state.socialTick%6!==0)return;
+ state.socialEvents=state.socialEvents||[];
+ state.socialEventTick=(state.socialEventTick||0)+1;
  state.bonds=state.bonds||{};
  const groups={};
  state.npcs.forEach(n=>{const key=n.activityPlace||'free';(groups[key]||(groups[key]=[])).push(n)});
