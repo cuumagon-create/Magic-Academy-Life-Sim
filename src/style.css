@@ -59,3 +59,36 @@
 
 /* NPC action poses inside room scenes */
 .scene-person{transition:left .9s ease,top .9s ease,transform .25s ease}.scene-person i{transform-origin:50% 100%;transition:transform .25s ease}.scene-person.pose-sleep i{transform:scaleY(.62) rotate(82deg)}.scene-person.pose-eat i{transform:scale(.88) translateY(3px)}.scene-person.pose-study i,.scene-person.pose-read i{transform:rotate(-9deg) translateY(-2px)}.scene-person.pose-practice i{transform:scale(1.08) rotate(-8deg);filter:drop-shadow(0 0 5px #d9b66e)}.scene-person.pose-relax i{transform:scale(.94) translateY(2px)}.scene-person.pose-recover i{filter:drop-shadow(0 0 6px #82b7c0)}.scene-person small{white-space:nowrap}
+
+
+/* Room-specific furniture: visible anchors for autonomous student activities */
+.scene-furniture{z-index:0;pointer-events:none}
+.scene-furniture .furniture{position:absolute}
+.furniture-bedroom .bed{left:31%;top:3px;width:43%;height:58px;border-radius:8px;background:linear-gradient(180deg,#b99b78 0 18%,#d7c5a6 19% 72%,#75563f 73%);border:3px solid #b08a5c;box-shadow:0 5px 0 #3e342d}
+.furniture-bedroom .bed:before{content:"";position:absolute;left:7px;right:7px;top:7px;height:16px;border-radius:5px;background:#e6ddc9;box-shadow:inset 0 -3px #b9a98e}
+.furniture-bedroom .bed span{position:absolute;left:5px;top:5px;width:15px;height:17px;border-radius:5px;background:#e7d7b8}
+.furniture-bedroom .nightstand{left:17%;top:20px;width:12%;height:28px;border-radius:4px;background:#866449}
+.furniture-tv-room .sofa{left:22%;top:24px;width:52%;height:32px;border:3px solid #a58a69;border-radius:9px 9px 5px 5px;background:linear-gradient(#7d6670 0 55%,#554653 56%);box-shadow:0 5px 0 #3e342d}
+.furniture-tv-room .sofa:before{content:"";position:absolute;left:48%;top:0;height:100%;border-left:2px solid #b89b78}
+.furniture-tv-room .tv-console{right:7%;top:-1px;width:19%;height:28px;border:3px solid #9b805b;background:#3b3534;border-radius:4px}
+.furniture-tv-room .tv-console span{display:block;text-align:center;color:#d6c28f;font-size:17px;line-height:22px}
+.furniture-canteen .dining-table{left:29%;top:28px;width:43%;height:20px;border:3px solid #bd9868;border-radius:5px;background:#98704b;box-shadow:0 13px 0 -8px #654832}
+.furniture-canteen .dining-table:before,.furniture-canteen .dining-table:after{content:"";position:absolute;top:16px;width:5px;height:22px;background:#654832}
+.furniture-canteen .dining-table:before{left:7px}.furniture-canteen .dining-table:after{right:7px}
+.furniture-canteen .dining-table span{position:absolute;left:42%;top:-8px;width:14px;height:8px;border-radius:50%;background:#d6b878}
+.furniture-canteen .dining-table i{position:absolute;right:18%;top:-8px;width:8px;height:8px;border-radius:50%;background:#d6b878}
+.furniture-canteen .serving-counter{right:3%;top:-4px;width:19%;height:24px;border:3px solid #b18b5c;background:#6c5745}
+.furniture-training .practice-crystal{left:44%;top:-5px;width:36px;height:50px;display:grid;place-items:center;background:linear-gradient(145deg,#8ac9d0aa,#547b91);clip-path:polygon(50% 0,95% 28%,78% 88%,50% 100%,18% 86%,4% 28%);filter:drop-shadow(0 0 8px var(--room-accent))}
+.furniture-training .practice-crystal span{font-size:20px;color:#f4e6b9;text-shadow:0 0 8px #fff}
+.furniture-training .training-mark{left:34%;top:47px;width:34%;height:18px;border:1px solid color-mix(in srgb,var(--room-accent) 80%,#fff);border-radius:50%;background:color-mix(in srgb,var(--room-accent) 20%,transparent);box-shadow:0 0 12px color-mix(in srgb,var(--room-accent) 45%,transparent)}
+.furniture-classroom .lesson-desk{left:8%;top:29px;width:37%;height:17px;border:2px solid #b18b5c;background:#876346;box-shadow:0 9px 0 -5px #4b392e}
+.furniture-classroom .board{right:7%;top:-7px;width:30%;height:35px;border:4px solid #9d8058;border-radius:3px;background:linear-gradient(135deg,#365b55,#203c3b);display:grid;place-items:center}
+.furniture-classroom .board span{font:10px Georgia,serif;color:#e5d7a9;letter-spacing:2px}
+.furniture-library .reading-desk{left:8%;top:29px;width:37%;height:17px;border:2px solid #b18b5c;background:#876346;box-shadow:0 9px 0 -5px #4b392e}
+.furniture-library .reading-chair{left:20%;top:48px;width:15%;height:12px;border:2px solid #a88a62;border-radius:5px;background:#5b5143}
+.furniture-library .shelf{right:5%;top:-5px;width:27%;height:58px;background:repeating-linear-gradient(180deg,#654b39 0 12px,#b08a5c 13px 15px)}
+.furniture-bathroom .washbasin,.furniture-toilet .washbasin{left:17%;top:23px;width:30%;height:22px;border:3px solid #b9d0c8;border-radius:5px 5px 12px 12px;background:#789a9a}
+.furniture-bathroom .mirror,.furniture-toilet .mirror{right:15%;top:-5px;width:28%;height:48px;border:4px solid #9ab0a9;border-radius:5px;background:linear-gradient(145deg,#9fc3c8,#425d65)}
+.furniture-clinic .clinic-bed{left:25%;top:24px;width:48%;height:27px;border:3px solid #b8b4a0;border-radius:7px;background:linear-gradient(#e6e2d3 0 55%,#75959a 56%);box-shadow:0 7px 0 #4b554e}
+.furniture-clinic .medicine-shelf{right:5%;top:-4px;width:22%;height:55px;border:3px solid #a98b62;background:repeating-linear-gradient(180deg,#526b65 0 12px,#c1a777 13px 15px)}
+.scene-person[data-pose="sleep"] small:before{content:"Zz · "}.scene-person[data-pose="eat"] small:before{content:"🍲 "}.scene-person[data-pose="study"],.scene-person[data-pose="read"]{filter:drop-shadow(0 2px 3px #0007)}.scene-person[data-pose="practice"] small:before{content:"✧ "}.scene-person[data-pose="recover"] small:before{content:"✚ "}
