@@ -29,3 +29,7 @@
 .scene-person[data-activity="class"] i{box-shadow:0 0 0 3px #d7c18b55;}
 .scene-person[data-activity="canteen"] i{box-shadow:0 0 0 3px #d9a56b66;}
 .scene-person[data-activity="dorm"] i{box-shadow:0 0 0 3px #a99acb66;}
+
+
+/* NPC relationship and romance indicators */
+.romance-link{color:#e7a0ad!important;font-weight:700;letter-spacing:.1px}.npc-card .romance-link{display:block;padding-top:3px;border-top:1px solid #b77b8b35}.npc-card small{line-height:1.35}
