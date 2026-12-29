@@ -3,7 +3,7 @@ import './style.css';
 const app = document.querySelector('#app');
 const state = {
   day:1,hour:8,minute:0,coins:120,gems:3,energy:86,mana:42,hunger:78,mood:82,
-  selected:'campus',facility:null,paused:false,weather:'Cerah',notices:['Selamat datang di Akademi Arcanum!'],inventory:[],
+  selected:'campus',facility:null,subroom:null,paused:false,weather:'Cerah',notices:['Selamat datang di Akademi Arcanum!'],inventory:[],
   student:{name:'Astra',element:'Api',grade:1,power:18,knowledge:12,level:1,control:10,accuracy:9,defense:8},
   appearance:{gender:'Perempuan',uniform:'Jubah klasik',skin:'#d9a47e',hair:'Rambut panjang',hairColor:'#49332e',face:'Oval'},
   npcs:[
@@ -140,10 +140,33 @@ function drawAcademy(){
  });
  ctx.textAlign='left';ctx.fillStyle='#101c23c9';ctx.fillRect(9,h-31,w-18,22);ctx.fillStyle='#f0d9a8';ctx.font='600 9px system-ui';ctx.fillText('AKADEMI ARCANUM  •  '+state.weather.toUpperCase(),17,h-16);
 }
+function subroomsFor(r){
+ if(['fire','water','wind','earth','light','dark'].includes(r.kind))return [
+  {id:'class',name:'Ruang Kelas',icon:'▤',desc:'Kelas teori dan pelajaran elemen.',activities:[['Ikuti pelajaran elemen','lesson'],['Diskusi dengan teman','social']]},
+  {id:'training',name:'Ruang Latihan',icon:'✧',desc:'Arena latihan untuk mengasah kendali dan kekuatan sihir.',activities:[['Latihan sihir elemen','train'],['Latihan kendali','control']]},
+  {id:'library',name:'Perpustakaan Elemen',icon:'书',desc:'Rak buku mantra, catatan guru, dan pengetahuan elemen.',activities:[['Baca buku mantra','study'],['Riset sihir','research']]},
+  {id:'toilet',name:'Toilet',icon:'♧',desc:'Fasilitas kebersihan di gedung elemen.',activities:[['Segarkan diri','relax']]}
+ ];
+ if(['dorm-boys','dorm-girls','dorm'].includes(r.kind))return [
+  {id:'bedroom',name:'Kamar Tidur',icon:'☾',desc:'Kamar pribadi untuk tidur dan memulihkan tenaga.',activities:[['Tidur dan pulihkan diri','rest']]},
+  {id:'bathroom',name:'Kamar Mandi',icon:'♧',desc:'Tempat membersihkan diri setelah kegiatan akademi.',activities:[['Mandi dan segarkan diri','relax']]},
+  {id:'tv',name:'Ruang TV',icon:'▣',desc:'Ruang bersama untuk menonton dan mengobrol.',activities:[['Bersantai di ruang TV','relax'],['Mengobrol dengan penghuni','social']]},
+  {id:'laundry',name:'Ruang Laundry',icon:'▦',desc:'Tempat mencuci dan merapikan seragam.',activities:[['Rapikan seragam','relax']]}
+ ];
+ return [];
+}
 function facilityView(){
  const r=state.facility||rooms[0];
- return `<div class="facility-hero" style="--accent:${r.color}"><div class="facility-symbol">${r.icon}</div><div><small>FASILITAS AKADEMI</small><h2>${r.title}</h2><p>${r.desc}</p></div></div>
- <div class="room-scene room-${r.kind}" style="--room-accent:${r.color}"><div class="scene-ceiling">✦ RUANGAN AKADEMI ✦</div><div class="scene-window"><span></span><span></span></div><div class="scene-furniture"><div class="furniture desk"></div><div class="furniture shelf"></div><div class="furniture rug"></div></div><div class="scene-floor"></div><div class="scene-visitors">${visitors.map(n=>`<button class="scene-person" data-talk="${n.name}" style="--person:${n.color}"><i></i><b>${n.name}</b><small>${n.mood}</small></button>`).join('')||'<span class="empty-room">Ruangan sedang lengang</span>'}</div></div><div class="activity-panel"><div class="panel-title"><small>AKTIVITAS TERSEDIA</small><b>Pilih kegiatan</b></div>${r.activities.map(a=>`<button class="activity" data-activity="${a[1]}"><span>✧</span><b>${a[0]}</b><i>›</i></button>`).join('')}</div>
+ const options=subroomsFor(r);
+ if(!options.some(x=>x.id===state.subroom))state.subroom=options.length?options[0].id:null;
+ const active=options.find(x=>x.id===state.subroom);
+ const activities=active?active.activities:r.activities;
+ const roomName=active?active.name:r.title;
+ const roomDesc=active?active.desc:r.desc;
+ const kind=active?(active.id==='training'?'training':active.id==='class'?'classroom':active.id==='library'?'library':active.id==='bedroom'?'bedroom':active.id==='bathroom'?'bathroom':active.id==='tv'?'tv-room':'toilet'):r.kind;
+ return `<div class="facility-hero" style="--accent:${r.color}"><div class="facility-symbol">${active?active.icon:r.icon}</div><div><small>${active?'AREA DALAM GEDUNG':'FASILITAS AKADEMI'}</small><h2>${roomName}</h2><p>${roomDesc}</p></div></div>
+ ${options.length?`<div class="subroom-map"><div class="subroom-map-head"><small>DENAH INTERIOR</small><b>${r.title}</b><span>Pilih pintu untuk berpindah ruangan</span></div><div class="subroom-grid">${options.map((x,i)=>`<button class="subroom-tile ${x.id===state.subroom?'selected':''}" data-subroom="${x.id}"><span>${x.icon}</span><b>${x.name}</b><small>${i+1<10?'0'+(i+1):i+1}</small></button>`).join('')}</div></div>`:''}
+ <div class="room-scene room-${r.kind} subroom-${kind}" style="--room-accent:${r.color}"><div class="scene-ceiling">✦ ${roomName.toUpperCase()} ✦</div><div class="scene-window"><span></span><span></span></div><div class="scene-furniture"><div class="furniture desk"></div><div class="furniture shelf"></div><div class="furniture rug"></div></div><div class="scene-floor"></div><div class="scene-visitors">${visitors.map(n=>`<button class="scene-person" data-talk="${n.name}" style="--person:${n.color}"><i></i><b>${n.name}</b><small>${n.mood}</small></button>`).join('')||'<span class="empty-room">Ruangan sedang lengang</span>'}</div></div><div class="activity-panel"><div class="panel-title"><small>AKTIVITAS TERSEDIA</small><b>${active?'Kegiatan di '+active.name:'Pilih kegiatan'}</b></div>${activities.map(a=>`<button class="activity" data-activity="${a[1]}"><span>✧</span><b>${a[0]}</b><i>›</i></button>`).join('')}</div>
  <button class="back-button" data-back>← Kembali ke kampus</button>`;
 }
 function render(){
@@ -179,9 +202,10 @@ function render(){
  app.querySelectorAll('[data-talk]').forEach(b=>b.addEventListener('click',()=>{const n=state.npcs.find(x=>x.name===b.dataset.talk);if(n){n.friend=Math.min(100,n.friend+7);state.mood=Math.min(100,state.mood+3);advanceTime(10);addNotice('Kamu mengobrol dengan '+n.name+'. Kedekatan: '+n.friend+'/100.')}}));
  app.querySelectorAll('[data-action]').forEach(b=>b.addEventListener('click',()=>action(b.dataset.action)));
  app.querySelectorAll('[data-activity]').forEach(b=>b.addEventListener('click',()=>action(b.dataset.activity)));
- app.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>{state.selected=b.dataset.tab;state.facility=null;render()}));
- app.querySelectorAll('[data-room]').forEach(b=>b.addEventListener('click',()=>{state.facility=rooms[Number(b.dataset.room)];state.selected='facility';render()}));
- app.querySelector('[data-back]')?.addEventListener('click',()=>{state.selected='campus';state.facility=null;render()});
+ app.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>{state.selected=b.dataset.tab;state.facility=null;state.subroom=null;render()}));
+ app.querySelectorAll('[data-room]').forEach(b=>b.addEventListener('click',()=>{state.facility=rooms[Number(b.dataset.room)];state.subroom=null;state.selected='facility';render()}));
+ app.querySelectorAll('[data-subroom]').forEach(b=>b.addEventListener('click',()=>{state.subroom=b.dataset.subroom;render()}));
+ app.querySelector('[data-back]')?.addEventListener('click',()=>{state.selected='campus';state.facility=null;state.subroom=null;render()});
 }
 render();
 setInterval(()=>{
