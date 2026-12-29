@@ -33,3 +33,7 @@
 
 /* NPC relationship and romance indicators */
 .romance-link{color:#e7a0ad!important;font-weight:700;letter-spacing:.1px}.npc-card .romance-link{display:block;padding-top:3px;border-top:1px solid #b77b8b35}.npc-card small{line-height:1.35}
+
+
+/* Gift actions on student relationship cards */
+.npc-gifts{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}.npc-gifts button{border:1px solid #8f7958;border-radius:5px;padding:5px 6px;background:#293b3e;color:#e9d8b7;font-size:8px;font-weight:650}.npc-gifts button:active{background:#806846;transform:translateY(1px)}.npc-card{min-width:0}
