@@ -88,6 +88,17 @@ function updateNpcSocial(){
  if(state.socialTick%6!==0)return;
  state.socialEvents=state.socialEvents||[];
  state.socialEventTick=(state.socialEventTick||0)+1;
+ const eventPool=[];const names=state.npcs;
+ if(names.length>2&&state.socialEventTick%2===0){
+  const a=names[Math.floor(Math.random()*names.length)];const rest=names.filter(n=>n!==a);
+  const b=rest[Math.floor(Math.random()*rest.length)];const third=rest.filter(n=>n!==b);const d=third[Math.floor(Math.random()*third.length)];
+  if(a&&b&&d){state.bonds[bondKey(a.name,b.name)]=Math.min(100,bondValue(a.name,b.name)+2);state.bonds[bondKey(a.name,d.name)]=Math.min(100,bondValue(a.name,d.name)+2);
+   [a,b,d].forEach(n=>{n.socialNote='Berkumpul bersama teman';n.activityLabel='Berkumpul bersama teman';});eventPool.push(a.name+', '+b.name+' dan '+d.name+' berkumpul bersama.');}
+ }
+ if(state.socialEventTick%3===0){const rivals=names.flatMap((a,i)=>names.slice(i+1).map(b=>({a,b,score:bondValue(a.name,b.name)}))).filter(x=>x.score<0);
+  if(rivals.length){const pair=rivals[Math.floor(Math.random()*rivals.length)];if(Math.random()<.55){const key=bondKey(pair.a.name,pair.b.name);state.bonds[key]=Math.min(100,pair.score+5);pair.a.socialNote='Berdamai dengan '+pair.b.name;pair.b.socialNote='Berdamai dengan '+pair.a.name;pair.a.activityLabel='Berbaikan';pair.b.activityLabel='Berbaikan';eventPool.push(pair.a.name+' dan '+pair.b.name+' mulai berdamai.');}else{pair.a.socialNote='Berselisih dengan '+pair.b.name;pair.b.socialNote='Berselisih dengan '+pair.a.name;eventPool.push(pair.a.name+' dan '+pair.b.name+' kembali berselisih.');}}
+ }
+ if(eventPool.length){state.socialEvents.unshift({day:state.day,time:timeLabel(),text:eventPool[0]});state.socialEvents=state.socialEvents.slice(0,6);}
  state.bonds=state.bonds||{};
  const groups={};
  state.npcs.forEach(n=>{const key=n.activityPlace||'free';(groups[key]||(groups[key]=[])).push(n)});
