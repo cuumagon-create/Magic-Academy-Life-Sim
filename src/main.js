@@ -53,6 +53,7 @@ function routineFor(n){
 function roomActivityKey(){
  const r=state.facility;
  if(!r)return null;
+ if(state.subroom==='bedroom'||state.subroom==='tv')return 'dorm';
  if(state.subroom)return state.subroom;
  if(r.kind==='canteen')return 'canteen';
  if(r.kind==='library')return 'library';
