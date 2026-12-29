@@ -107,32 +107,31 @@ function updateNpcSocial(){
  state.bonds=state.bonds||{};
  const groups={};
  state.npcs.forEach(n=>{const key=n.activityPlace||'free';(groups[key]||(groups[key]=[])).push(n)});
- Object.values(groups).filter(g=>g.length>1).forEach(group=>{
-  const first=group[Math.floor(Math.random()*group.length)];
-  const second=group.filter(n=>n!==first)[Math.floor(Math.random()*(group.length-1))];
-  if(!first||!second)return;
-  const key=bondKey(first.name,second.name);
-  first.interactionCue='group';second.interactionCue='group';first.interactionTicks=12;second.interactionTicks=12;
-  first.interactionPartner=second.name;second.interactionPartner=first.name;
-  first.activityLabel='Mengobrol dengan '+second.name;second.activityLabel='Mengobrol dengan '+first.name;
-  const current=bondValue(first.name,second.name);
-  const clash=(first.personality==='Kompetitif'&&second.personality==='Kompetitif')||
-   (first.personality==='Ambisius'&&second.personality==='Kompetitif')||
-   (second.personality==='Ambisius'&&first.personality==='Kompetitif');
-  const change=clash?-3:(first.personality==='Ramah'||second.personality==='Ramah'?3:2);
-  state.bonds[key]=Math.max(-100,Math.min(100,current+change));if(first.gender&&second.gender&&first.gender!==second.gender&&state.bonds[key]>=20){state.romances=state.romances||{};const romance=Number(state.romances[key]||0);state.romances[key]=Math.min(100,romance+(change>0?1:0));}
-  if(change<0){
-   first.socialNote='Bersaing dengan '+second.name;
-   second.socialNote='Bersaing dengan '+first.name;
-   first.activityLabel='Berdebat dengan '+second.name;
-   second.activityLabel='Berdebat dengan '+first.name;
-  }else{
-   first.socialNote='Mengobrol dengan '+second.name;
-   second.socialNote='Mengobrol dengan '+first.name;
-   first.activityLabel='Mengobrol dengan '+second.name;
-   second.activityLabel='Mengobrol dengan '+first.name;
+ Object.entries(groups).filter(([place,g])=>g.length>1&&['dorm','canteen','library','class','training'].includes(place)).forEach(([place,group])=>{
+  const shuffled=[...group].sort(()=>Math.random()-.5);
+  const participants=shuffled.slice(0,Math.min(shuffled.length,Math.random()<.35?3:2));
+  const leader=participants[0];
+  participants.forEach((n,index)=>{
+   const partner=participants[(index+1)%participants.length];
+   n.interactionCue='group';n.interactionTicks=12;n.interactionPartner=partner.name;
+   n.activityLabel=(place==='canteen'?'Makan bersama ':place==='library'?'Belajar bersama ':place==='training'?'Latihan bersama ':place==='class'?'Diskusi kelas bersama ':'Berkumpul bersama ')+partner.name;
+   n.socialNote='Menghabiskan waktu bersama '+partner.name;
+   n.needs.fun=Math.min(100,(n.needs?.fun??60)+2);
+   n.needs.stress=Math.max(0,(n.needs?.stress??20)-1);
+   const targetX=leader.roomGoalX||50,targetY=leader.roomGoalY||58;
+   n.roomGoalX=Math.max(12,Math.min(88,targetX+(index-(participants.length-1)/2)*7));
+   n.roomGoalY=Math.max(30,Math.min(78,targetY+(index%2?5:-3)));
+  });
+  for(let i=0;i<participants.length;i++)for(let j=i+1;j<participants.length;j++){
+   const a=participants[i],b=participants[j],key=bondKey(a.name,b.name);
+   const clash=(a.personality==='Kompetitif'&&b.personality==='Kompetitif')||(a.personality==='Ambisius'&&b.personality==='Kompetitif')||(b.personality==='Ambisius'&&a.personality==='Kompetitif');
+   const change=clash?-2:(a.personality==='Ramah'||b.personality==='Ramah'?3:2);
+   state.bonds[key]=Math.max(-100,Math.min(100,bondValue(a.name,b.name)+change));
+   if(a.gender&&b.gender&&a.gender!==b.gender&&state.bonds[key]>=20){state.romances=state.romances||{};state.romances[key]=Math.min(100,Number(state.romances[key]||0)+(change>0?1:0));}
   }
+  if(participants.length>1){const names=participants.map(n=>n.name);eventPool.push(names.slice(0,-1).join(', ')+' dan '+names[names.length-1]+' menghabiskan waktu bersama di '+({dorm:'asrama',canteen:'kantin',library:'perpustakaan',class:'kelas',training:'ruang latihan'}[place])+'.');}
  });
+ if(eventPool.length){state.socialEvents.unshift({day:state.day,time:timeLabel(),text:eventPool[0]});state.socialEvents=state.socialEvents.slice(0,6);}
 }
 function updateNpcRoutines(){
  state.npcs.forEach((n,i)=>{
