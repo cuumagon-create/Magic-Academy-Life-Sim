@@ -41,3 +41,7 @@
 
 /* Personality dialogue action */
 .talk-button{width:100%;margin-top:5px;padding:6px 7px;border:1px solid #a78b5e;border-radius:6px;background:linear-gradient(135deg,#46574d,#2b3d40);color:#f1dfbf;font-size:9px;font-weight:700;text-align:center}.talk-button:active{background:#826b49;transform:translateY(1px)}
+
+
+/* Dating and relationship controls */
+.date-button{border-color:#c58a9b;background:linear-gradient(135deg,#563b4a,#392f40);color:#ffe0e9}.confess-button{border-color:#d8b46b;background:linear-gradient(135deg,#66502c,#443b2d);color:#ffedc5}.talk-button:disabled{opacity:.42;filter:saturate(.45);cursor:not-allowed}
