@@ -21,3 +21,11 @@
 .scene-person i{width:15px;height:21px}
 .scene-person b{font-size:8px}
 .scene-person small{font-size:7px;white-space:nowrap}
+
+/* NPC activity cues: students gather in the facility matching their routine */
+.scene-person{min-width:64px;}
+.scene-person[data-activity="training"] i{box-shadow:0 0 0 3px #d88b4b55,0 0 10px #e6a85c88;}
+.scene-person[data-activity="library"] i{box-shadow:0 0 0 3px #78a9d655,0 0 10px #78a9d688;}
+.scene-person[data-activity="class"] i{box-shadow:0 0 0 3px #d7c18b55;}
+.scene-person[data-activity="canteen"] i{box-shadow:0 0 0 3px #d9a56b66;}
+.scene-person[data-activity="dorm"] i{box-shadow:0 0 0 3px #a99acb66;}
