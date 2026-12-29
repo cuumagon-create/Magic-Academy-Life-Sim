@@ -115,6 +115,22 @@ function updateNpcSocial(){
  }
  if(eventPool.length){state.socialEvents.unshift({day:state.day,time:timeLabel(),text:eventPool[0]});state.socialEvents=state.socialEvents.slice(0,6);}
  state.bonds=state.bonds||{};
+ if(state.socialEventTick%4===0&&state.hour>=8&&state.hour<21){
+  const candidates=names.flatMap((a,i)=>names.slice(i+1).map(b=>({a,b,score:bondValue(a.name,b.name)})))
+   .filter(pair=>pair.score>=8&&!pair.a.visitTicks&&!pair.b.visitTicks&&pair.a.needs?.health>25&&pair.b.needs?.health>25&&pair.a.needs?.hunger>24&&pair.b.needs?.hunger>24);
+  if(candidates.length){
+   const pair=candidates.sort((a,b)=>b.score-a.score)[0];
+   const personalities=[pair.a.personality,pair.b.personality];
+   const place=personalities.includes('Kutu Buku')?'library':personalities.includes('Kompetitif')?'training':personalities.includes('Ramah')?'canteen':'dorm';
+   [pair.a,pair.b].forEach((n,index)=>{
+    n.visitTicks=12;n.visitPlace=place;n.visitPartner=index===0?pair.b.name:pair.a.name;
+    n.activityPlace=place;n.activityLabel='Mengunjungi '+n.visitPartner;
+    n.interactionCue='group';n.interactionPartner=n.visitPartner;n.interactionTicks=12;
+    n.socialNote='Berkunjung ke '+(place==='library'?'perpustakaan':place==='training'?'ruang latihan':place==='canteen'?'kantin':'asrama')+' bersama '+n.visitPartner;
+   });
+   eventPool.push(pair.a.name+' mengunjungi '+pair.b.name+' di '+(place==='library'?'perpustakaan':place==='training'?'ruang latihan':place==='canteen'?'kantin':'asrama')+'.');
+  }
+ }
  const groups={};
  state.npcs.forEach(n=>{const key=n.activityPlace||'free';(groups[key]||(groups[key]=[])).push(n)});
  Object.entries(groups).filter(([place,g])=>g.length>1&&['dorm','canteen','library','class','training'].includes(place)).forEach(([place,group])=>{
@@ -155,8 +171,15 @@ function updateNpcRoutines(){
   if(n.activityPlace==='dorm'){needs.energy=Math.min(100,needs.energy+0.24);needs.stress=Math.max(0,needs.stress-0.22);if(p==='Ramah')needs.fun=Math.min(100,needs.fun+0.12);}
   if(n.activityPlace==='library'&&p==='Kutu Buku')needs.stress=Math.max(0,needs.stress-0.08);
   if(n.activityPlace==='training'&&p==='Kompetitif')needs.fun=Math.min(100,needs.fun+0.12);
-  const routine=routineFor(n);
-  if(n.interactionTicks>0){n.interactionTicks--;if(n.interactionTicks===0)n.interactionCue='';}
+  let routine=routineFor(n);
+  if(n.visitTicks>0){
+   if(needs.health>25&&needs.hunger>24&&needs.energy>22&&needs.stress<79){
+    routine={...routine,place:n.visitPlace||'dorm',mood:'Mengunjungi teman',label:'Mengunjungi '+(n.visitPartner||'teman')};
+    n.visitTicks--;
+   }else{n.visitTicks=0;n.visitPlace='';n.visitPartner='';}
+   if(n.visitTicks===0){n.visitPlace='';n.visitPartner='';}
+  }
+  if(n.interactionTicks>0){n.interactionTicks--;if(n.interactionTicks===0){n.interactionCue='';n.interactionPartner='';}}
   if(n.activityPlace!==routine.place){n.activityPlace=routine.place;n.activityLabel=routine.label;}
   n.mood=routine.mood;n.y=routine.y;n.goal=routine.goal;
   const poses={dorm:(state.hour>=22||state.hour<6)?'sleep':'relax',canteen:'eat',class:'study',library:'read',training:'practice',clinic:'recover'};
