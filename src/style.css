@@ -53,3 +53,6 @@
 
 /* Autonomous NPC social feed */
 .social-feed{display:grid;gap:6px;margin:10px 0 13px;padding:10px;border:1px solid rgba(197,166,111,.24);border-radius:10px;background:rgba(27,39,35,.7)}.social-feed-item{display:flex;flex-direction:column;gap:3px;padding:5px 7px;border-left:2px solid #b99a62;background:rgba(255,255,255,.025)}.social-feed-item small{font-size:8px;letter-spacing:.7px;color:#c7ad7c}.social-feed-item span{font-size:10px;line-height:1.4;color:#e6ddc9}
+
+/* NPC daily needs indicators */
+.npc-needs{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin-top:5px}.npc-needs span{display:grid;gap:3px;font-size:7px;color:#b8c4b8}.npc-needs i{height:4px;display:block;overflow:hidden;border-radius:5px;background:#101d22}.npc-needs em{display:block;height:100%;border-radius:5px;background:linear-gradient(90deg,#739b7c,#d3b77e)}
