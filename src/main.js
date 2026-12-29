@@ -14,7 +14,7 @@ const state = {
   ],
   quest:{title:'Kenali kehidupan akademi',done:0,total:3,reward:35}
 };
-const rooms=[
+try{const saved=JSON.parse(localStorage.getItem('arcanum-save-v1')||'null');if(saved){Object.assign(state,saved);state.student={...state.student,...saved.student};state.npcs=saved.npcs||state.npcs}}catch(e){}\nfunction saveGame(){try{localStorage.setItem('arcanum-save-v1',JSON.stringify({day:state.day,hour:state.hour,minute:state.minute,coins:state.coins,gems:state.gems,energy:state.energy,mana:state.mana,hunger:state.hunger,mood:state.mood,student:state.student,npcs:state.npcs,inventory:state.inventory,quest:state.quest,weather:state.weather}))}catch(e){}}\nconst rooms=[
  {title:'Aula Utama',sub:'Resepsionis, ruang guru & kantor kepala sekolah',icon:'✦',color:'#c6a36e',kind:'lobby',desc:'Jantung akademi. Siswa berkumpul, menerima pengumuman, dan menemui staf sekolah.',activities:[['Sapa resepsionis','social'],['Temui kepala sekolah','headmaster']]},
  {title:'Kelas Api',sub:'Kelas elemen dan latihan sihir',icon:'♨',color:'#d97757',kind:'fire',desc:'Ruang belajar elemen Api. Latihan terarah meningkatkan kekuatan dan kendali sihir.',activities:[['Latihan kendali api','train'],['Ikuti pelajaran elemen','lesson']]},
  {title:'Perpustakaan',sub:'Buku mantra dan pengetahuan kuno',icon:'▤',color:'#7f9bba',kind:'library',desc:'Rak-rak buku menyimpan teori sihir, sejarah elemen, dan mantra yang belum kamu kuasai.',activities:[['Baca buku mantra','study'],['Riset sihir','research']]},
@@ -24,7 +24,7 @@ const rooms=[
  {title:'Kelas Air',sub:'Kelas elemen Air',icon:'❋',color:'#69a9c9',kind:'water',desc:'Ruang latihan elemen Air dengan kolam fokus dan rune pengendali arus.',activities:[['Latihan elemen Air','train'],['Pelajaran elemen','lesson']]},
  {title:'Lapangan Terbang',sub:'Latihan terbang sapu sihir',icon:'✧',color:'#91b99b',kind:'flight',desc:'Lapangan terbuka untuk belajar mengendalikan sapu terbang.',activities:[['Latihan terbang','flight'],['Latihan keseimbangan','control']]},
  {title:'Toko Ramuan',sub:'Ramuan energi dan mana',icon:'⚗',color:'#9f91c6',kind:'shop',desc:'Persediaan ramuan untuk membantu perjalananmu di akademi.',activities:[['Beli ramuan energi · 25 koin','buyEnergy'],['Beli ramuan mana · 25 koin','buyMana']]},
- {title:'Bengkel Sihir',sub:'Peralatan dan peningkatan tas',icon:'⚒',color:'#c39a6a',kind:'forge',desc:'Tempat perajin membuat dan memperkuat perlengkapan sihir.',activities:[['Upgrade tas · 80 koin','bag'],['Asah fokus sihir','focus']]}
+ {title:'Bengkel Sihir',sub:'Peralatan dan peningkatan tas',icon:'⚒',color:'#c39a6a',kind:'forge',desc:'Tempat perajin membuat dan memperkuat perlengkapan sihir.',activities:[['Upgrade tas · 80 koin','bag'],['Asah fokus sihir','focus']]},\n {title:'Kantin Akademi',sub:'Makanan hangat dan meja makan',icon:'♨',color:'#c9a56f',kind:'canteen',desc:'Kantin ramai saat jam istirahat. Makan teratur memulihkan rasa lapar dan menjaga suasana hati.',activities:[['Makan siang · 15 koin','eat'],['Ngobrol sambil makan','social']]}
 ];
 function timeLabel(){return String(state.hour).padStart(2,'0')+':'+String(state.minute).padStart(2,'0')}
 function addNotice(msg){state.notices.unshift(msg);state.notices=state.notices.slice(0,3);render()}
@@ -113,7 +113,7 @@ function drawAcademy(){
 function facilityView(){
  const r=state.facility||rooms[0];
  return `<div class="facility-hero" style="--accent:${r.color}"><div class="facility-symbol">${r.icon}</div><div><small>FASILITAS AKADEMI</small><h2>${r.title}</h2><p>${r.desc}</p></div></div>
- <div class="activity-panel"><div class="panel-title"><small>AKTIVITAS TERSEDIA</small><b>Pilih kegiatan</b></div>${r.activities.map(a=>`<button class="activity" data-activity="${a[1]}"><span>✧</span><b>${a[0]}</b><i>›</i></button>`).join('')}</div>
+ <div class="room-scene" style="--room-accent:${r.color}"><div class="scene-ceiling">✦ RUANGAN AKADEMI ✦</div><div class="scene-window"><span></span><span></span></div><div class="scene-furniture"><div class="furniture desk"></div><div class="furniture shelf"></div><div class="furniture rug"></div></div><div class="scene-floor"></div><div class="scene-visitors">${visitors.map(n=>`<button class="scene-person" data-talk="${n.name}" style="--person:${n.color}"><i></i><b>${n.name}</b><small>${n.mood}</small></button>`).join('')||'<span class="empty-room">Ruangan sedang lengang</span>'}</div></div><div class="activity-panel"><div class="panel-title"><small>AKTIVITAS TERSEDIA</small><b>Pilih kegiatan</b></div>${r.activities.map(a=>`<button class="activity" data-activity="${a[1]}"><span>✧</span><b>${a[0]}</b><i>›</i></button>`).join('')}</div>
  <button class="back-button" data-back>← Kembali ke kampus</button>`;
 }
 function render(){
@@ -143,7 +143,7 @@ function render(){
   <nav class="bottom-nav"><button class="${state.selected==='campus'?'active':''}" data-tab="campus"><span>⌂</span><small>Kampus</small></button><button class="${state.selected==='student'?'active':''}" data-tab="student"><span>♙</span><small>Siswa</small></button><button class="${state.selected==='facilities'?'active':''}" data-tab="facilities"><span>▦</span><small>Menu</small></button></nav>
  </div>`;
  if(state.selected==='campus')drawAcademy();
- app.querySelectorAll('[data-action]').forEach(b=>b.addEventListener('click',()=>action(b.dataset.action)));
+ app.querySelectorAll('[data-talk]').forEach(b=>b.addEventListener('click',()=>{const n=state.npcs.find(x=>x.name===b.dataset.talk);if(n){n.friend=Math.min(100,n.friend+7);state.mood=Math.min(100,state.mood+3);advanceTime(10);addNotice('Kamu mengobrol dengan '+n.name+'. Kedekatan: '+n.friend+'/100.')}}));\n app.querySelectorAll('[data-action]').forEach(b=>b.addEventListener('click',()=>action(b.dataset.action)));
  app.querySelectorAll('[data-activity]').forEach(b=>b.addEventListener('click',()=>action(b.dataset.activity)));
  app.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>{state.selected=b.dataset.tab;state.facility=null;render()}));
  app.querySelectorAll('[data-room]').forEach(b=>b.addEventListener('click',()=>{state.facility=rooms[Number(b.dataset.room)];state.selected='facility';render()}));
@@ -154,7 +154,7 @@ setInterval(()=>{
  if(state.paused)return;
  advanceTime(5);
  state.npcs.forEach(n=>{n.x+=(n.goal-n.x)*.035;if(Math.abs(n.goal-n.x)<.025){n.goal=n.goal<.5?.82:.18;n.mood=['Belajar','Berlatih','Mengobrol','Bersantai'][Math.floor(Math.random()*4)]}});
- const clock=document.querySelector('.daybox span');if(clock)clock.textContent='◷ '+timeLabel();
+ saveGame();\n const clock=document.querySelector('.daybox span');if(clock)clock.textContent='◷ '+timeLabel();
  const canvas=document.querySelector('#academy');if(canvas)drawAcademy();
 },5000);
 window.addEventListener('resize',()=>{if(state.selected==='campus')drawAcademy()});
