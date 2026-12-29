@@ -7,16 +7,16 @@ const state = {
   student:{name:'Astra',element:'Api',grade:1,power:18,knowledge:12,level:1,control:10,accuracy:9,defense:8},
   appearance:{gender:'Perempuan',uniform:'Jubah klasik',skin:'#d9a47e',hair:'Rambut panjang',hairColor:'#49332e',face:'Oval'},
   npcs:[
-    {name:'Leon',x:.22,y:0,roomX:24,roomY:68,roomGoalX:70,roomGoalY:62,color:'#e58c54',goal:.78,mood:'Berlatih',element:'Api',friend:24},
-    {name:'Elena',x:.58,y:1,roomX:43,roomY:65,roomGoalX:28,roomGoalY:74,color:'#78b8d9',goal:.18,mood:'Belajar',element:'Air',friend:42},
-    {name:'Darius',x:.36,y:2,roomX:62,roomY:70,roomGoalX:78,roomGoalY:58,color:'#a58acb',goal:.82,mood:'Bersantai',element:'Bayangan',friend:12},
-    {name:'Mira',x:.76,y:3,roomX:78,roomY:64,roomGoalX:45,roomGoalY:58,color:'#8fc5a1',goal:.24,mood:'Mengobrol',element:'Angin',friend:31},
-    {name:'Kael',x:.18,y:1,roomX:34,roomY:56,roomGoalX:60,roomGoalY:76,color:'#d7b66c',goal:.7,mood:'Membaca',element:'Cahaya',friend:18}
+    {name:'Leon',personality:'Kompetitif',socialNote:'Mencari teman latihan',x:.22,y:0,roomX:24,roomY:68,roomGoalX:70,roomGoalY:62,color:'#e58c54',goal:.78,mood:'Berlatih',element:'Api',friend:24},
+    {name:'Elena',personality:'Kutu Buku',socialNote:'Membahas buku mantra',x:.58,y:1,roomX:43,roomY:65,roomGoalX:28,roomGoalY:74,color:'#78b8d9',goal:.18,mood:'Belajar',element:'Air',friend:42},
+    {name:'Darius',personality:'Pendiam',socialNote:'Mengamati sekitar',x:.36,y:2,roomX:62,roomY:70,roomGoalX:78,roomGoalY:58,color:'#a58acb',goal:.82,mood:'Bersantai',element:'Bayangan',friend:12},
+    {name:'Mira',personality:'Ramah',socialNote:'Senang bertemu teman',x:.76,y:3,roomX:78,roomY:64,roomGoalX:45,roomGoalY:58,color:'#8fc5a1',goal:.24,mood:'Mengobrol',element:'Angin',friend:31},
+    {name:'Kael',personality:'Ambisius',socialNote:'Ingin menjadi penyihir hebat',x:.18,y:1,roomX:34,roomY:56,roomGoalX:60,roomGoalY:76,color:'#d7b66c',goal:.7,mood:'Membaca',element:'Cahaya',friend:18}
   ],
-  quest:{title:'Kenali kehidupan akademi',done:0,total:3,reward:35}
+  quest:{title:'Kenali kehidupan akademi',done:0,total:3,reward:35},socialTick:0
 };
 try{const saved=JSON.parse(localStorage.getItem('arcanum-save-v1')||'null');if(saved){Object.assign(state,saved);state.student={...state.student,...saved.student};state.appearance={...state.appearance,...saved.appearance};state.npcs=saved.npcs||state.npcs}}catch(e){}
-function saveGame(){try{localStorage.setItem('arcanum-save-v1',JSON.stringify({day:state.day,hour:state.hour,minute:state.minute,coins:state.coins,gems:state.gems,energy:state.energy,mana:state.mana,hunger:state.hunger,mood:state.mood,student:state.student,appearance:state.appearance,npcs:state.npcs,inventory:state.inventory,quest:state.quest,weather:state.weather,player:state.player}))}catch(e){}}
+function saveGame(){try{localStorage.setItem('arcanum-save-v1',JSON.stringify({day:state.day,hour:state.hour,minute:state.minute,coins:state.coins,gems:state.gems,energy:state.energy,mana:state.mana,hunger:state.hunger,mood:state.mood,student:state.student,appearance:state.appearance,npcs:state.npcs,inventory:state.inventory,quest:state.quest,weather:state.weather,player:state.player,socialTick:state.socialTick}))}catch(e){}}
 const rooms=[
  {title:'Aula Utama',sub:'Resepsionis, ruang guru & kantor kepala sekolah',icon:'✦',color:'#c6a36e',kind:'lobby',desc:'Jantung akademi. Siswa berkumpul, menerima pengumuman, dan menemui staf sekolah.',activities:[['Sapa resepsionis','social'],['Temui kepala sekolah','headmaster']]},
  {title:'Gedung Api',sub:'Kelas, latihan, perpustakaan dan fasilitas elemen Api',icon:'♨',color:'#d97757',kind:'fire',desc:'Gedung Api memiliki ruang kelas hangat, aula latihan, perpustakaan elemen, dan fasilitas siswa.',activities:[['Latihan sihir Api','train'],['Pelajaran elemen Api','lesson'],['Belajar teori Api','study']]},
@@ -61,6 +61,28 @@ function roomActivityKey(){
  if(['fire','water','wind','earth','light','dark'].includes(r.kind))return 'class';
  return r.kind;
 }
+function updateNpcSocial(){
+ state.socialTick=(state.socialTick||0)+1;
+ if(state.socialTick%6!==0)return;
+ const groups={};
+ state.npcs.forEach(n=>{const key=n.activityPlace||'free';(groups[key]||(groups[key]=[])).push(n)});
+ Object.values(groups).filter(g=>g.length>1).forEach(group=>{
+  const first=group[Math.floor(Math.random()*group.length)];
+  const choices=group.filter(n=>n!==first);
+  const second=choices[Math.floor(Math.random()*choices.length)];
+  if(!first||!second)return;
+  const tense=(first.personality==='Kompetitif'&&second.personality==='Kompetitif')||(first.personality==='Ambisius'&&second.personality==='Kompetitif');
+  if(tense){
+   first.friend=Math.max(0,(first.friend||0)-1);second.friend=Math.max(0,(second.friend||0)-1);
+   first.socialNote='Berdebat dengan '+second.name;second.socialNote='Berdebat dengan '+first.name;
+   first.activityLabel='Berdebat dengan '+second.name;second.activityLabel='Berdebat dengan '+first.name;
+  }else{
+   first.friend=Math.min(100,(first.friend||0)+1);second.friend=Math.min(100,(second.friend||0)+1);
+   first.socialNote='Mengobrol dengan '+second.name;second.socialNote='Mengobrol dengan '+first.name;
+   first.activityLabel='Mengobrol dengan '+second.name;second.activityLabel='Mengobrol dengan '+first.name;
+  }
+ });
+}
 function updateNpcRoutines(){
  state.npcs.forEach((n,i)=>{
   const routine=routineFor(n);
@@ -80,6 +102,7 @@ function updateNpcRoutines(){
   n.roomX+=(n.roomGoalX-n.roomX)*.12;
   n.roomY+=(n.roomGoalY-n.roomY)*.12;
  });
+ updateNpcSocial();
 }
 function timeLabel(){return String(state.hour).padStart(2,'0')+':'+String(state.minute).padStart(2,'0')}
 function addNotice(msg){state.notices.unshift(msg);state.notices=state.notices.slice(0,3);render()}
@@ -196,7 +219,7 @@ function facilityView(){
  const kind=active?(active.id==='training'?'training':active.id==='class'?'classroom':active.id==='library'?'library':active.id==='bedroom'?'bedroom':active.id==='bathroom'?'bathroom':active.id==='tv'?'tv-room':'toilet'):r.kind;
  return `<div class="facility-hero" style="--accent:${r.color}"><div class="facility-symbol">${active?active.icon:r.icon}</div><div><small>${active?'AREA DALAM GEDUNG':'FASILITAS AKADEMI'}</small><h2>${roomName}</h2><p>${roomDesc}</p></div></div>
  ${options.length?`<div class="subroom-map"><div class="subroom-map-head"><small>DENAH INTERIOR</small><b>${r.title}</b><span>Pilih pintu untuk berpindah ruangan</span></div><div class="subroom-grid">${options.map((x,i)=>`<button class="subroom-tile ${x.id===state.subroom?'selected':''}" data-subroom="${x.id}"><span>${x.icon}</span><b>${x.name}</b><small>${i+1<10?'0'+(i+1):i+1}</small></button>`).join('')}</div></div>`:''}
- <div class="room-scene room-${r.kind} subroom-${kind}" style="--room-accent:${r.color}"><div class="scene-ceiling">✦ ${roomName.toUpperCase()} ✦</div><div class="scene-window"><span></span><span></span></div><div class="scene-furniture"><div class="furniture desk"></div><div class="furniture shelf"></div><div class="furniture rug"></div></div><div class="scene-floor"></div><div class="scene-visitors">${visitors.map(n=>`<button class="scene-person" data-talk="${n.name}" data-room-npc="${n.name}" data-activity="${n.activityPlace||"free"}" style="--person:${n.color};left:${n.roomX||24}%;top:${n.roomY||66}%"><i></i><b>${n.name}</b><small>${n.mood}</small></button>`).join('')||'<span class="empty-room">Ruangan sedang lengang</span>'}</div><div class="player-walker" style="left:${state.player.x}%;top:${state.player.y}%"><i></i><b>${state.student.name}</b></div><button class="room-object object-desk" data-object="meja" aria-label="Periksa meja"></button><button class="room-object object-shelf" data-object="rak buku" aria-label="Periksa rak buku"></button></div><div class="movement-panel"><small>GERAKKAN KARAKTER</small><div class="move-pad"><span></span><button data-move="up">↑</button><span></span><button data-move="left">←</button><button data-move="down">↓</button><button data-move="right">→</button></div><button class="interact-button" data-interact>✧ Interaksi dengan benda terdekat</button></div><div class="activity-panel"><div class="panel-title"><small>AKTIVITAS TERSEDIA</small><b>${active?'Kegiatan di '+active.name:'Pilih kegiatan'}</b></div>${activities.map(a=>`<button class="activity" data-activity="${a[1]}"><span>✧</span><b>${a[0]}</b><i>›</i></button>`).join('')}</div>
+ <div class="room-scene room-${r.kind} subroom-${kind}" style="--room-accent:${r.color}"><div class="scene-ceiling">✦ ${roomName.toUpperCase()} ✦</div><div class="scene-window"><span></span><span></span></div><div class="scene-furniture"><div class="furniture desk"></div><div class="furniture shelf"></div><div class="furniture rug"></div></div><div class="scene-floor"></div><div class="scene-visitors">${visitors.map(n=>`<button class="scene-person" data-talk="${n.name}" data-room-npc="${n.name}" data-activity="${n.activityPlace||"free"}" style="--person:${n.color};left:${n.roomX||24}%;top:${n.roomY||66}%"><i></i><b>${n.name}</b><small>${n.activityLabel||n.mood}</small></button>`).join('')||'<span class="empty-room">Ruangan sedang lengang</span>'}</div><div class="player-walker" style="left:${state.player.x}%;top:${state.player.y}%"><i></i><b>${state.student.name}</b></div><button class="room-object object-desk" data-object="meja" aria-label="Periksa meja"></button><button class="room-object object-shelf" data-object="rak buku" aria-label="Periksa rak buku"></button></div><div class="movement-panel"><small>GERAKKAN KARAKTER</small><div class="move-pad"><span></span><button data-move="up">↑</button><span></span><button data-move="left">←</button><button data-move="down">↓</button><button data-move="right">→</button></div><button class="interact-button" data-interact>✧ Interaksi dengan benda terdekat</button></div><div class="activity-panel"><div class="panel-title"><small>AKTIVITAS TERSEDIA</small><b>${active?'Kegiatan di '+active.name:'Pilih kegiatan'}</b></div>${activities.map(a=>`<button class="activity" data-activity="${a[1]}"><span>✧</span><b>${a[0]}</b><i>›</i></button>`).join('')}</div>
  <button class="back-button" data-back>← Kembali ke kampus</button>`;
 }
 function render(){
@@ -213,7 +236,7 @@ function render(){
     <div class="section-head compact"><div><small>AREA AKADEMI</small><h2>Jelajahi Kampus</h2></div><span class="muted">${rooms.length} lokasi</span></div>
     <div class="room-list">${rooms.map((r,i)=>`<button class="room" data-room="${i}"><span class="room-icon" style="--room:${r.color}">${r.icon}</span><span class="room-copy"><b>${r.title}</b><small>${r.sub}</small></span><span class="chevron">›</span></button>`).join('')}</div>
     <div class="section-head compact npc-head"><div><small>KEHIDUPAN SOSIAL</small><h2>Siswa di kampus</h2></div><span class="muted">NPC aktif</span></div>
-    <div class="npc-strip">${state.npcs.map(n=>`<div class="npc-card"><i style="--npc:${n.color}"></i><b>${n.name}</b><small>${n.element} · ${n.mood}</small><small class="friendship">Kedekatan ${n.friend}/100</small></div>`).join('')}</div>
+    <div class="npc-strip">${state.npcs.map(n=>`<div class="npc-card"><i style="--npc:${n.color}"></i><b>${n.name}</b><small>${n.element} · ${n.personality||'Siswa'}</small><small>${n.socialNote||n.mood}</small><small class="friendship">Kedekatan ${n.friend}/100</small></div>`).join('')}</div>
    `:state.selected==='student'?`
     <div class="profile-card"><div class="avatar avatar-player" style="--skin:${state.appearance.skin};--hair:${state.appearance.hairColor}"><i></i><b>${state.appearance.gender==='Perempuan'?'♀':'♂'}</b></div><div><small>SISWA TAHUN PERTAMA</small><h2>${state.student.name}</h2><p>Elemen ${state.student.element} · Kelas ${state.student.grade}</p></div></div>
     <div class="customize-card"><div class="customize-head"><div><small>IDENTITAS SISWA</small><h3>Penampilan karakter</h3></div><div class="avatar-preview" id="avatar-preview" style="--skin:${state.appearance.skin};--hair:${state.appearance.hairColor}"><i></i><b>${state.appearance.gender==='Perempuan'?'♀':'♂'}</b></div></div><label>Nama karakter<input data-appearance="name" maxlength="18" value="${state.student.name}"></label><div class="customize-grid"><label>Gender<select data-appearance="gender"><option>Perempuan</option><option>Laki-laki</option></select></label><label>Elemen awal<select data-appearance="element"><option>Api</option><option>Air</option><option>Angin</option><option>Tanah</option><option>Cahaya</option><option>Bayangan</option></select></label><label>Seragam<select data-appearance="uniform"><option>Jubah klasik</option><option>Seragam akademi</option><option>Jubah bangsawan</option><option>Seragam olahraga</option></select></label><label>Bentuk wajah<select data-appearance="face"><option>Oval</option><option>Bulat</option><option>Tegas</option></select></label><label>Gaya rambut<select data-appearance="hair"><option>Rambut pendek</option><option>Rambut panjang</option><option>Bergelombang</option><option>Keriting</option></select></label><label>Warna rambut<select data-appearance="hairColor"><option value="#49332e">Cokelat</option><option value="#17191e">Hitam</option><option value="#d8b76d">Pirang</option><option value="#b8c2c8">Perak</option><option value="#6489bb">Biru</option><option value="#a94e4e">Merah</option><option value="#9274b9">Ungu</option></select></label><label>Warna kulit<select data-appearance="skin"><option value="#f0c9a5">Terang</option><option value="#d9a47e">Sawo matang</option><option value="#a96f50">Cokelat</option><option value="#704832">Gelap</option></select></label></div><p class="customize-note">Penampilan hanya kosmetik dan tidak mengubah statistik atau kekuatan sihir.</p></div>
@@ -229,7 +252,7 @@ function render(){
  if(state.selected==='campus')drawAcademy();
  app.querySelectorAll('[data-appearance]').forEach(el=>{const key=el.dataset.appearance;if(key!=='name'&&key!=='element')el.value=state.appearance[key]||el.value;if(key==='element')el.value=state.student.element});
  app.querySelectorAll('[data-appearance]').forEach(el=>el.addEventListener('input',()=>{const key=el.dataset.appearance;if(key==='name')state.student.name=el.value.trim()||'Siswa Baru';else if(key==='element')state.student.element=el.value;else state.appearance[key]=el.value;const preview=app.querySelector('#avatar-preview');if(preview){preview.style.setProperty('--skin',state.appearance.skin);preview.style.setProperty('--hair',state.appearance.hairColor);preview.querySelector('b').textContent=state.appearance.gender==='Perempuan'?'♀':'♂'}const playerAvatar=app.querySelector('.avatar-player');if(playerAvatar){playerAvatar.style.setProperty('--skin',state.appearance.skin);playerAvatar.style.setProperty('--hair',state.appearance.hairColor);playerAvatar.querySelector('b').textContent=state.appearance.gender==='Perempuan'?'♀':'♂'}const name=app.querySelector('.profile-card h2');if(name)name.textContent=state.student.name;const detail=app.querySelector('.profile-card p');if(detail)detail.textContent='Elemen '+state.student.element+' · Kelas '+state.student.grade;saveGame()}));
- app.querySelectorAll('[data-talk]').forEach(b=>b.addEventListener('click',()=>{const n=state.npcs.find(x=>x.name===b.dataset.talk);if(n){n.friend=Math.min(100,n.friend+7);state.mood=Math.min(100,state.mood+3);advanceTime(10);addNotice('Kamu mengobrol dengan '+n.name+'. Kedekatan: '+n.friend+'/100.')}}));
+ app.querySelectorAll('[data-talk]').forEach(b=>b.addEventListener('click',()=>{const n=state.npcs.find(x=>x.name===b.dataset.talk);if(n){const before=n.friend||0;n.friend=Math.min(100,before+(before<25?5:before<65?7:4));state.mood=Math.min(100,state.mood+3);advanceTime(10);const reply=before<25?'Ia mulai mengenalmu.':before<65?'Obrolan kalian semakin akrab.':'Kalian sudah cukup dekat!';n.socialNote='Berbincang dengan '+state.student.name;addNotice('Kamu mengobrol dengan '+n.name+'. '+reply+' Kedekatan: '+n.friend+'/100.')}}));
  app.querySelectorAll('[data-action]').forEach(b=>b.addEventListener('click',()=>action(b.dataset.action)));
  app.querySelectorAll('[data-activity]').forEach(b=>b.addEventListener('click',()=>action(b.dataset.activity)));
  app.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>{state.selected=b.dataset.tab;state.facility=null;state.subroom=null;render()}));
