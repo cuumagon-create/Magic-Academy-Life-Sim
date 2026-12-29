@@ -56,3 +56,6 @@
 
 /* NPC daily needs indicators */
 .npc-needs{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin-top:5px}.npc-needs span{display:grid;gap:3px;font-size:7px;color:#b8c4b8}.npc-needs i{height:4px;display:block;overflow:hidden;border-radius:5px;background:#101d22}.npc-needs em{display:block;height:100%;border-radius:5px;background:linear-gradient(90deg,#739b7c,#d3b77e)}
+
+/* NPC action poses inside room scenes */
+.scene-person{transition:left .9s ease,top .9s ease,transform .25s ease}.scene-person i{transform-origin:50% 100%;transition:transform .25s ease}.scene-person.pose-sleep i{transform:scaleY(.62) rotate(82deg)}.scene-person.pose-eat i{transform:scale(.88) translateY(3px)}.scene-person.pose-study i,.scene-person.pose-read i{transform:rotate(-9deg) translateY(-2px)}.scene-person.pose-practice i{transform:scale(1.08) rotate(-8deg);filter:drop-shadow(0 0 5px #d9b66e)}.scene-person.pose-relax i{transform:scale(.94) translateY(2px)}.scene-person.pose-recover i{filter:drop-shadow(0 0 6px #82b7c0)}.scene-person small{white-space:nowrap}
