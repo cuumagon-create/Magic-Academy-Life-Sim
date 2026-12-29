@@ -268,10 +268,10 @@ function subroomsFor(r){
 function facilityView(){
  const r=state.facility||rooms[0];
  const roomKey=roomActivityKey();
- const visitors=state.npcs.filter(n=>n.activityPlace===roomKey);
  const options=subroomsFor(r);
  if(!options.some(x=>x.id===state.subroom))state.subroom=options.length?options[0].id:null;
  const active=options.find(x=>x.id===state.subroom);
+ const visitors=state.npcs.filter(n=>n.activityPlace===roomKey&&(state.subroom==='bedroom'?n.pose==='sleep':state.subroom==='tv'?n.pose==='relax':true));
  const activities=active?active.activities:r.activities;
  const roomName=active?active.name:r.title;
  const roomDesc=active?active.desc:r.desc;
@@ -335,6 +335,6 @@ setInterval(()=>{
  saveGame();
  const clock=document.querySelector('.daybox span');if(clock)clock.textContent='◷ '+timeLabel();
  const canvas=document.querySelector('#academy');if(canvas)drawAcademy();
- document.querySelectorAll('[data-room-npc]').forEach(el=>{const n=state.npcs.find(x=>x.name===el.dataset.roomNpc);if(n){el.style.left=(n.roomX||24)+'%';el.style.top=(n.roomY||66)+'%';el.querySelector('small').textContent=n.activityLabel||n.mood;el.dataset.pose=n.pose||'idle';el.className='scene-person pose-'+(n.pose||'idle');}});
+ document.querySelectorAll('[data-room-npc]').forEach(el=>{const n=state.npcs.find(x=>x.name===el.dataset.roomNpc);if(n){el.style.left=(n.roomX||24)+'%';el.style.top=(n.roomY||66)+'%';el.querySelector('small').textContent=n.activityLabel||n.mood;el.dataset.pose=n.pose||'idle';el.dataset.using=n.pose==='sleep'?'bed':n.pose==='relax'?'sofa':n.pose==='eat'?'dining-table':n.pose==='study'?'desk':n.pose==='read'?'reading-desk':n.pose==='practice'?'crystal':n.pose==='recover'?'clinic-bed':'none';el.className='scene-person pose-'+(n.pose||'idle');}});
 },5000);
 window.addEventListener('resize',()=>{if(state.selected==='campus')drawAcademy()});
