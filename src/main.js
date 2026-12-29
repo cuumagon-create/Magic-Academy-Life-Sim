@@ -110,6 +110,24 @@ function updateNpcSocial(){
   if(a&&b&&d){state.bonds[bondKey(a.name,b.name)]=Math.min(100,bondValue(a.name,b.name)+2);state.bonds[bondKey(a.name,d.name)]=Math.min(100,bondValue(a.name,d.name)+2);
    [a,b,d].forEach(n=>{n.socialNote='Berkumpul bersama teman';n.activityLabel='Berkumpul bersama teman';});eventPool.push(a.name+', '+b.name+' dan '+d.name+' berkumpul bersama.');}
  }
+ if(state.socialEventTick%5===0&&state.hour>=8&&state.hour<20){
+  const contenders=names.filter(n=>n.personality==='Kompetitif'||n.personality==='Ambisius');
+  if(contenders.length>1){
+   const a=contenders[Math.floor(Math.random()*contenders.length)];
+   const opponents=contenders.filter(n=>n!==a).sort((x,y)=>bondValue(a.name,x.name)-bondValue(a.name,y.name));
+   const b=opponents[0];
+   if(b){
+    const scoreA=(a.power||18)+(a.control||15)*.6+(a.accuracy||15)*.35+Math.random()*15;
+    const scoreB=(b.power||18)+(b.control||15)*.6+(b.accuracy||15)*.35+Math.random()*15;
+    const winner=scoreA>=scoreB?a:b,loser=winner===a?b:a,key=bondKey(a.name,b.name);
+    state.bonds[key]=Math.max(-100,Math.min(100,bondValue(a.name,b.name)+(bondValue(a.name,b.name)<0?2:-1)));
+    winner.socialNote='Menang duel persahabatan melawan '+loser.name;
+    loser.socialNote='Kalah duel persahabatan dari '+winner.name;
+    winner.lastDuel='Menang';loser.lastDuel='Kalah';
+    eventPool.push(winner.name+' memenangkan duel persahabatan melawan '+loser.name+'.');
+   }
+  }
+ }
  if(state.socialEventTick%3===0){const rivals=names.flatMap((a,i)=>names.slice(i+1).map(b=>({a,b,score:bondValue(a.name,b.name)}))).filter(x=>x.score<0);
   if(rivals.length){const pair=rivals[Math.floor(Math.random()*rivals.length)];if(Math.random()<.55){const key=bondKey(pair.a.name,pair.b.name);state.bonds[key]=Math.min(100,pair.score+5);pair.a.socialNote='Berdamai dengan '+pair.b.name;pair.b.socialNote='Berdamai dengan '+pair.a.name;pair.a.activityLabel='Berbaikan';pair.b.activityLabel='Berbaikan';eventPool.push(pair.a.name+' dan '+pair.b.name+' mulai berdamai.');}else{pair.a.socialNote='Berselisih dengan '+pair.b.name;pair.b.socialNote='Berselisih dengan '+pair.a.name;eventPool.push(pair.a.name+' dan '+pair.b.name+' kembali berselisih.');}}
  }
@@ -238,10 +256,21 @@ function action(type){
   state.coins-=15;state.hunger=Math.min(100,state.hunger+35);state.mood=Math.min(100,state.mood+4);advanceTime(20);return addNotice('Kamu menikmati makanan kantin. Rasa lapar berkurang.');
  case'relax':
   state.mood=Math.min(100,state.mood+18);state.energy=Math.min(100,state.energy+8);advanceTime(30);return addNotice('Waktu santai membuat suasana hatimu membaik.');
- case'duel':
+ case'duel':{
   if(s.power<20)return addNotice('Kekuatan sihir minimal 20 untuk mengikuti duel latihan.');
   if(state.energy<15)return addNotice('Energi tidak cukup untuk duel.');
-  state.coins+=25;state.energy-=15;advanceTime(45);completeQuest();return addNotice('Kamu memenangkan duel latihan dan mendapat 25 koin!');
+  const rivals=state.npcs.map(n=>({n,score:bondValue(state.student.name,n.name)})).sort((a,b)=>a.score-b.score);
+  const opponent=(rivals.find(x=>x.score<=-10)||rivals[0])?.n;
+  const playerScore=s.power+(s.control||0)*.55+(s.accuracy||0)*.35+Math.random()*18;
+  const rivalScore=(opponent?.power||18)+(opponent?.control||15)*.55+(opponent?.accuracy||15)*.35+Math.random()*18;
+  state.energy-=15;advanceTime(45);
+  if(playerScore>=rivalScore){
+   state.coins+=25;if(opponent){const key=bondKey(state.student.name,opponent.name);state.bonds=state.bonds||{};state.bonds[key]=Math.min(100,bondValue(state.student.name,opponent.name)+(bondValue(state.student.name,opponent.name)<0?4:2));opponent.socialNote='Kalah duel dari '+state.student.name;opponent.lastDuel='Kalah';}
+   completeQuest();return addNotice('Kamu memenangkan duel'+(opponent?' melawan '+opponent.name:'')+'! +25 koin. Lawan mengakui kemampuanmu.');
+  }
+  if(opponent){const key=bondKey(state.student.name,opponent.name);state.bonds=state.bonds||{};state.bonds[key]=Math.max(-100,bondValue(state.student.name,opponent.name)-5);opponent.socialNote='Menang duel melawan '+state.student.name;opponent.lastDuel='Menang';}
+  state.mood=Math.max(0,state.mood-5);return addNotice('Kamu kalah dalam duel'+(opponent?' melawan '+opponent.name:'')+'. Jadikan ini motivasi untuk berlatih lagi.');
+ }
  case'defend':
   s.defense+=2;state.energy-=7;advanceTime(35);return addNotice('Teknik pertahananmu semakin kuat.');
  case'social':
