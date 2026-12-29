@@ -157,6 +157,7 @@ function subroomsFor(r){
 }
 function facilityView(){
  const r=state.facility||rooms[0];
+ const visitors=state.npcs.slice(0,3);
  const options=subroomsFor(r);
  if(!options.some(x=>x.id===state.subroom))state.subroom=options.length?options[0].id:null;
  const active=options.find(x=>x.id===state.subroom);
