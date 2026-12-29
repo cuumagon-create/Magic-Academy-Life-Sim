@@ -42,27 +42,42 @@ const rooms=[
 ];
 function routineFor(n){
  const h=state.hour;
- if(h<6||h>=22)return {mood:'Tidur',y:3,goal:.5};
- if(h<8)return {mood:'Sarapan',y:3,goal:.25};
- if(h<12)return n.element==='Api'?{mood:'Latihan sihir',y:1,goal:.72}:{mood:'Mengikuti kelas',y:0,goal:.3};
- if(h<14)return {mood:'Makan siang',y:3,goal:.5};
- if(h<17)return n.element==='Air'?{mood:'Belajar',y:2,goal:.7}:{mood:'Kegiatan sore',y:1,goal:.25};
- if(h<20)return {mood:'Bersosialisasi',y:3,goal:.65};
- return {mood:'Waktu bebas',y:3,goal:.35};
+ if(h<6||h>=22)return {mood:'Tidur',y:3,goal:.5,place:'dorm',label:'Tidur'};
+ if(h<8)return {mood:'Sarapan',y:3,goal:.25,place:'canteen',label:'Sarapan'};
+ if(h<12)return n.element==='Api'?{mood:'Latihan sihir',y:1,goal:.72,place:'training',label:'Berlatih'}:{mood:'Mengikuti kelas',y:0,goal:.3,place:'class',label:'Belajar di kelas'};
+ if(h<14)return {mood:'Makan siang',y:3,goal:.5,place:'canteen',label:'Makan siang'};
+ if(h<17)return n.element==='Air'?{mood:'Belajar',y:2,goal:.7,place:'library',label:'Membaca buku'}:{mood:'Kegiatan sore',y:1,goal:.25,place:'training',label:'Latihan sore'};
+ if(h<20)return {mood:'Bersosialisasi',y:3,goal:.65,place:'dorm',label:'Mengobrol'};
+ return {mood:'Waktu bebas',y:3,goal:.35,place:'dorm',label:'Waktu santai'};
+}
+function roomActivityKey(){
+ const r=state.facility;
+ if(!r)return null;
+ if(state.subroom)return state.subroom;
+ if(r.kind==='canteen')return 'canteen';
+ if(r.kind==='library')return 'library';
+ if(['dorm','dorm-boys','dorm-girls'].includes(r.kind))return 'tv';
+ if(['fire','water','wind','earth','light','dark'].includes(r.kind))return 'class';
+ return r.kind;
 }
 function updateNpcRoutines(){
  state.npcs.forEach((n,i)=>{
-  const routine=routineFor(n);n.mood=routine.mood;n.y=routine.y;n.goal=routine.goal;
-  n.x+=(n.goal-n.x)*.09;
-  if(state.selected==='facility'){
-   if(!Number.isFinite(n.roomX))n.roomX=18+i*15;
-   if(!Number.isFinite(n.roomY))n.roomY=58+(i%3)*8;
-   if(!Number.isFinite(n.roomGoalX)||Math.abs(n.roomX-n.roomGoalX)<2||Math.abs(n.roomY-n.roomGoalY)<2){
-    n.roomGoalX=15+Math.random()*70;n.roomGoalY=52+Math.random()*25;
-   }
-   n.roomX+=(n.roomGoalX-n.roomX)*.22;
-   n.roomY+=(n.roomGoalY-n.roomY)*.18;
+  const routine=routineFor(n);
+  if(n.activityPlace!==routine.place){
+   n.activityPlace=routine.place;n.activityLabel=routine.label;
+   const spots={training:[28,66],class:[50,55],library:[76,61],canteen:[48,69],dorm:[68,66]};
+   const spot=spots[routine.place]||[50,65];
+   n.roomGoalX=spot[0]+(i%3-1)*13;
+   n.roomGoalY=spot[1]+(i%2?7:-6);
   }
+  n.mood=routine.mood;n.y=routine.y;n.goal=routine.goal;
+  n.x+=(n.goal-n.x)*.09;
+  if(!Number.isFinite(n.roomX))n.roomX=18+i*15;
+  if(!Number.isFinite(n.roomY))n.roomY=58+(i%3)*8;
+  if(!Number.isFinite(n.roomGoalX))n.roomGoalX=18+i*13;
+  if(!Number.isFinite(n.roomGoalY))n.roomGoalY=60+(i%2)*9;
+  n.roomX+=(n.roomGoalX-n.roomX)*.12;
+  n.roomY+=(n.roomGoalY-n.roomY)*.12;
  });
 }
 function timeLabel(){return String(state.hour).padStart(2,'0')+':'+String(state.minute).padStart(2,'0')}
@@ -169,7 +184,8 @@ function subroomsFor(r){
 }
 function facilityView(){
  const r=state.facility||rooms[0];
- const visitors=state.npcs;
+ const roomKey=roomActivityKey();
+ const visitors=state.npcs.filter(n=>n.activityPlace===roomKey);
  const options=subroomsFor(r);
  if(!options.some(x=>x.id===state.subroom))state.subroom=options.length?options[0].id:null;
  const active=options.find(x=>x.id===state.subroom);
@@ -179,7 +195,7 @@ function facilityView(){
  const kind=active?(active.id==='training'?'training':active.id==='class'?'classroom':active.id==='library'?'library':active.id==='bedroom'?'bedroom':active.id==='bathroom'?'bathroom':active.id==='tv'?'tv-room':'toilet'):r.kind;
  return `<div class="facility-hero" style="--accent:${r.color}"><div class="facility-symbol">${active?active.icon:r.icon}</div><div><small>${active?'AREA DALAM GEDUNG':'FASILITAS AKADEMI'}</small><h2>${roomName}</h2><p>${roomDesc}</p></div></div>
  ${options.length?`<div class="subroom-map"><div class="subroom-map-head"><small>DENAH INTERIOR</small><b>${r.title}</b><span>Pilih pintu untuk berpindah ruangan</span></div><div class="subroom-grid">${options.map((x,i)=>`<button class="subroom-tile ${x.id===state.subroom?'selected':''}" data-subroom="${x.id}"><span>${x.icon}</span><b>${x.name}</b><small>${i+1<10?'0'+(i+1):i+1}</small></button>`).join('')}</div></div>`:''}
- <div class="room-scene room-${r.kind} subroom-${kind}" style="--room-accent:${r.color}"><div class="scene-ceiling">✦ ${roomName.toUpperCase()} ✦</div><div class="scene-window"><span></span><span></span></div><div class="scene-furniture"><div class="furniture desk"></div><div class="furniture shelf"></div><div class="furniture rug"></div></div><div class="scene-floor"></div><div class="scene-visitors">${visitors.map(n=>`<button class="scene-person" data-talk="${n.name}" data-room-npc="${n.name}" style="--person:${n.color};left:${n.roomX||24}%;top:${n.roomY||66}%"><i></i><b>${n.name}</b><small>${n.mood}</small></button>`).join('')||'<span class="empty-room">Ruangan sedang lengang</span>'}</div><div class="player-walker" style="left:${state.player.x}%;top:${state.player.y}%"><i></i><b>${state.student.name}</b></div><button class="room-object object-desk" data-object="meja" aria-label="Periksa meja"></button><button class="room-object object-shelf" data-object="rak buku" aria-label="Periksa rak buku"></button></div><div class="movement-panel"><small>GERAKKAN KARAKTER</small><div class="move-pad"><span></span><button data-move="up">↑</button><span></span><button data-move="left">←</button><button data-move="down">↓</button><button data-move="right">→</button></div><button class="interact-button" data-interact>✧ Interaksi dengan benda terdekat</button></div><div class="activity-panel"><div class="panel-title"><small>AKTIVITAS TERSEDIA</small><b>${active?'Kegiatan di '+active.name:'Pilih kegiatan'}</b></div>${activities.map(a=>`<button class="activity" data-activity="${a[1]}"><span>✧</span><b>${a[0]}</b><i>›</i></button>`).join('')}</div>
+ <div class="room-scene room-${r.kind} subroom-${kind}" style="--room-accent:${r.color}"><div class="scene-ceiling">✦ ${roomName.toUpperCase()} ✦</div><div class="scene-window"><span></span><span></span></div><div class="scene-furniture"><div class="furniture desk"></div><div class="furniture shelf"></div><div class="furniture rug"></div></div><div class="scene-floor"></div><div class="scene-visitors">${visitors.map(n=>`<button class="scene-person" data-talk="${n.name}" data-room-npc="${n.name}" data-activity="${n.activityPlace||"free"}" style="--person:${n.color};left:${n.roomX||24}%;top:${n.roomY||66}%"><i></i><b>${n.name}</b><small>${n.mood}</small></button>`).join('')||'<span class="empty-room">Ruangan sedang lengang</span>'}</div><div class="player-walker" style="left:${state.player.x}%;top:${state.player.y}%"><i></i><b>${state.student.name}</b></div><button class="room-object object-desk" data-object="meja" aria-label="Periksa meja"></button><button class="room-object object-shelf" data-object="rak buku" aria-label="Periksa rak buku"></button></div><div class="movement-panel"><small>GERAKKAN KARAKTER</small><div class="move-pad"><span></span><button data-move="up">↑</button><span></span><button data-move="left">←</button><button data-move="down">↓</button><button data-move="right">→</button></div><button class="interact-button" data-interact>✧ Interaksi dengan benda terdekat</button></div><div class="activity-panel"><div class="panel-title"><small>AKTIVITAS TERSEDIA</small><b>${active?'Kegiatan di '+active.name:'Pilih kegiatan'}</b></div>${activities.map(a=>`<button class="activity" data-activity="${a[1]}"><span>✧</span><b>${a[0]}</b><i>›</i></button>`).join('')}</div>
  <button class="back-button" data-back>← Kembali ke kampus</button>`;
 }
 function render(){
@@ -231,6 +247,6 @@ setInterval(()=>{
  saveGame();
  const clock=document.querySelector('.daybox span');if(clock)clock.textContent='◷ '+timeLabel();
  const canvas=document.querySelector('#academy');if(canvas)drawAcademy();
- document.querySelectorAll('[data-room-npc]').forEach(el=>{const n=state.npcs.find(x=>x.name===el.dataset.roomNpc);if(n){el.style.left=(n.roomX||24)+'%';el.style.top=(n.roomY||66)+'%';el.querySelector('small').textContent=n.mood;}});
+ document.querySelectorAll('[data-room-npc]').forEach(el=>{const n=state.npcs.find(x=>x.name===el.dataset.roomNpc);if(n){el.style.left=(n.roomX||24)+'%';el.style.top=(n.roomY||66)+'%';el.querySelector('small').textContent=n.activityLabel||n.mood;}});
 },5000);
 window.addEventListener('resize',()=>{if(state.selected==='campus')drawAcademy()});
