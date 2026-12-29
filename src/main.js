@@ -34,7 +34,7 @@ function routineFor(n){
  if(h<6||h>=22)return {mood:'Tidur',y:3,goal:.5};
  if(h<8)return {mood:'Sarapan',y:3,goal:.25};
  if(h<12)return n.element==='Api'?{mood:'Latihan sihir',y:1,goal:.72}:{mood:'Mengikuti kelas',y:0,goal:.3};
- if(h<14)return {mood:'Makan siang',y:4,goal:.5};
+ if(h<14)return {mood:'Makan siang',y:3,goal:.5};
  if(h<17)return n.element==='Air'?{mood:'Belajar',y:2,goal:.7}:{mood:'Kegiatan sore',y:1,goal:.25};
  if(h<20)return {mood:'Bersosialisasi',y:3,goal:.65};
  return {mood:'Waktu bebas',y:3,goal:.35};
