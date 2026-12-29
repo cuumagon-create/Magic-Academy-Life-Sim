@@ -16,6 +16,8 @@ const state = {
   quest:{title:'Kenali kehidupan akademi',done:0,total:3,reward:35},socialTick:0
 };
 try{const saved=JSON.parse(localStorage.getItem('arcanum-save-v1')||'null');if(saved){Object.assign(state,saved);state.student={...state.student,...saved.student};state.appearance={...state.appearance,...saved.appearance};state.npcs=saved.npcs||state.npcs}}catch(e){}
+const npcProfiles={Leon:['Kompetitif','Mencari teman latihan'],Elena:['Kutu Buku','Membahas buku mantra'],Darius:['Pendiam','Mengamati sekitar'],Mira:['Ramah','Senang bertemu teman'],Kael:['Ambisius','Ingin menjadi penyihir hebat']};
+state.npcs.forEach(n=>{const profile=npcProfiles[n.name];if(profile){n.personality=n.personality||profile[0];n.socialNote=n.socialNote||profile[1];}});
 function saveGame(){try{localStorage.setItem('arcanum-save-v1',JSON.stringify({day:state.day,hour:state.hour,minute:state.minute,coins:state.coins,gems:state.gems,energy:state.energy,mana:state.mana,hunger:state.hunger,mood:state.mood,student:state.student,appearance:state.appearance,npcs:state.npcs,inventory:state.inventory,quest:state.quest,weather:state.weather,player:state.player,socialTick:state.socialTick}))}catch(e){}}
 const rooms=[
  {title:'Aula Utama',sub:'Resepsionis, ruang guru & kantor kepala sekolah',icon:'✦',color:'#c6a36e',kind:'lobby',desc:'Jantung akademi. Siswa berkumpul, menerima pengumuman, dan menemui staf sekolah.',activities:[['Sapa resepsionis','social'],['Temui kepala sekolah','headmaster']]},
