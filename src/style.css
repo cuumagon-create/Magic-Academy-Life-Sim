@@ -37,3 +37,7 @@
 
 /* Gift actions on student relationship cards */
 .npc-gifts{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}.npc-gifts button{border:1px solid #8f7958;border-radius:5px;padding:5px 6px;background:#293b3e;color:#e9d8b7;font-size:8px;font-weight:650}.npc-gifts button:active{background:#806846;transform:translateY(1px)}.npc-card{min-width:0}
+
+
+/* Personality dialogue action */
+.talk-button{width:100%;margin-top:5px;padding:6px 7px;border:1px solid #a78b5e;border-radius:6px;background:linear-gradient(135deg,#46574d,#2b3d40);color:#f1dfbf;font-size:9px;font-weight:700;text-align:center}.talk-button:active{background:#826b49;transform:translateY(1px)}
