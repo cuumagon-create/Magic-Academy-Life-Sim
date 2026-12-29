@@ -54,7 +54,17 @@ function routineFor(n){
  if(h<12)return n.element==='Api'?{mood:'Latihan sihir',y:1,goal:.72,place:'training',label:'Berlatih'}:{mood:'Mengikuti kelas',y:0,goal:.3,place:'class',label:'Belajar di kelas'};
  if(h<14)return {mood:'Makan siang',y:3,goal:.5,place:'canteen',label:'Makan siang'};
  if(h<17)return n.element==='Air'?{mood:'Belajar',y:2,goal:.7,place:'library',label:'Membaca buku'}:{mood:'Kegiatan sore',y:1,goal:.25,place:'training',label:'Latihan sore'};
- if(h<20)return {mood:'Bersosialisasi',y:3,goal:.65,place:'dorm',label:'Mengobrol'};
+ if(h<20){
+  const evening={
+   'Kutu Buku':{mood:'Membaca santai',y:2,goal:.7,place:'library',label:'Membaca di perpustakaan'},
+   'Kompetitif':{mood:'Latihan mandiri',y:1,goal:.72,place:'training',label:'Latihan tambahan'},
+   'Ramah':{mood:'Bersosialisasi',y:3,goal:.5,place:'canteen',label:'Mengobrol di kantin'},
+   'Pendiam':{mood:'Mencari ketenangan',y:3,goal:.35,place:'dorm',label:'Menenangkan diri di asrama'},
+   'Ambisius':state.day%2?{mood:'Riset sihir',y:2,goal:.7,place:'library',label:'Riset mantra'}:{mood:'Latihan fokus',y:1,goal:.72,place:'training',label:'Latihan fokus'}
+  };
+  return evening[n.personality]||{mood:'Bersosialisasi',y:3,goal:.65,place:'dorm',label:'Mengobrol'};
+ }
+ if(h<22&&n.personality==='Kutu Buku')return {mood:'Membaca sebelum tidur',y:2,goal:.7,place:'library',label:'Membaca sebelum kembali ke asrama'};
  return {mood:'Waktu bebas',y:3,goal:.35,place:'dorm',label:'Waktu santai'};
 }
 function roomActivityKey(){
