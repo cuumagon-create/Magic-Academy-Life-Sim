@@ -131,33 +131,45 @@ function updateNpcSocial(){
    eventPool.push(pair.a.name+' mengunjungi '+pair.b.name+' di '+(place==='library'?'perpustakaan':place==='training'?'ruang latihan':place==='canteen'?'kantin':'asrama')+'.');
   }
  }
+ state.friendGroups=state.friendGroups||[];
+ const available=new Set(names.map(n=>n.name));
+ const nextGroups=[];
+ while(available.size){
+  const first=[...available].map(name=>names.find(n=>n.name===name)).filter(Boolean)
+   .sort((a,b)=>{
+    const best=x=>Math.max(-100,...names.filter(n=>n.name!==x.name).map(n=>bondValue(x.name,n.name)));
+    return best(b)-best(a);
+   })[0];
+  if(!first)break;
+  const companions=names.filter(n=>n.name!==first.name&&available.has(n.name)&&bondValue(first.name,n.name)>=35)
+   .sort((a,b)=>bondValue(first.name,b.name)-bondValue(first.name,a.name)).slice(0,2);
+  const members=[first,...companions];
+  members.forEach(n=>available.delete(n.name));
+  if(members.length>1)nextGroups.push({id:members.map(n=>n.name).sort().join('~'),members:members.map(n=>n.name)});
+ }
+ state.friendGroups=nextGroups;
  const groups={};
  state.npcs.forEach(n=>{const key=n.activityPlace||'free';(groups[key]||(groups[key]=[])).push(n)});
  Object.entries(groups).filter(([place,g])=>g.length>1&&['dorm','canteen','library','class','training'].includes(place)).forEach(([place,group])=>{
-  const shuffled=[...group].sort(()=>Math.random()-.5);
-  const participants=shuffled.slice(0,Math.min(shuffled.length,Math.random()<.35?3:2));
-  const leader=participants[0];
+  const participants=group.filter(n=>state.friendGroups.some(circle=>circle.members.includes(n.name)&&circle.members.some(name=>name!==n.name&&group.some(other=>other.name===name)))).slice(0,3);
+  if(participants.length<2)return;
   participants.forEach((n,index)=>{
    const partner=participants[(index+1)%participants.length];
    n.interactionCue='group';n.interactionTicks=12;n.interactionPartner=partner.name;
    n.activityLabel=(place==='canteen'?'Makan bersama ':place==='library'?'Belajar bersama ':place==='training'?'Latihan bersama ':place==='class'?'Diskusi kelas bersama ':'Berkumpul bersama ')+partner.name;
-   n.socialNote='Menghabiskan waktu bersama '+partner.name;
+   n.socialNote='Bersama kelompok sahabat '+partner.name;
    n.needs.fun=Math.min(100,(n.needs?.fun??60)+2);
    n.needs.stress=Math.max(0,(n.needs?.stress??20)-1);
-   const targetX=leader.roomGoalX||50,targetY=leader.roomGoalY||58;
-   n.roomGoalX=Math.max(12,Math.min(88,targetX+(index-(participants.length-1)/2)*7));
-   n.roomGoalY=Math.max(30,Math.min(78,targetY+(index%2?5:-3)));
   });
   for(let i=0;i<participants.length;i++)for(let j=i+1;j<participants.length;j++){
    const a=participants[i],b=participants[j],key=bondKey(a.name,b.name);
-   const clash=(a.personality==='Kompetitif'&&b.personality==='Kompetitif')||(a.personality==='Ambisius'&&b.personality==='Kompetitif')||(b.personality==='Ambisius'&&a.personality==='Kompetitif');
-   const change=clash?-2:(a.personality==='Ramah'||b.personality==='Ramah'?3:2);
+   const change=a.personality==='Kompetitif'&&b.personality==='Kompetitif'?-1:1;
    state.bonds[key]=Math.max(-100,Math.min(100,bondValue(a.name,b.name)+change));
-   if(a.gender&&b.gender&&a.gender!==b.gender&&state.bonds[key]>=20){state.romances=state.romances||{};state.romances[key]=Math.min(100,Number(state.romances[key]||0)+(change>0?1:0));}
   }
-  if(participants.length>1){const names=participants.map(n=>n.name);eventPool.push(names.slice(0,-1).join(', ')+' dan '+names[names.length-1]+' menghabiskan waktu bersama di '+({dorm:'asrama',canteen:'kantin',library:'perpustakaan',class:'kelas',training:'ruang latihan'}[place])+'.');}
+  const labels=participants.map(n=>n.name);
+  eventPool.push(labels.join(', ')+' berkumpul dengan kelompok sahabat di '+({dorm:'asrama',canteen:'kantin',library:'perpustakaan',class:'kelas',training:'ruang latihan'}[place])+'.');
  });
- if(eventPool.length){state.socialEvents.unshift({day:state.day,time:timeLabel(),text:eventPool[0]});state.socialEvents=state.socialEvents.slice(0,6);}
+
 }
 function updateNpcRoutines(){
  state.npcs.forEach((n,i)=>{
