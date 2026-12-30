@@ -261,3 +261,7 @@
 .alchemy-effect-list{display:flex;flex-wrap:wrap;gap:6px}.alchemy-effect-list span{padding:5px 8px;border:1px solid rgba(226,202,255,.24);border-radius:999px;background:rgba(20,24,32,.42);color:#f3e4ff;font-size:10px;font-weight:750}
 @keyframes alchemy-aura-sweep{0%,30%{transform:translateX(-30px) rotate(18deg);opacity:0}65%{opacity:1}100%{transform:translateX(250px) rotate(18deg);opacity:0}}
 @media(prefers-reduced-motion:reduce){.active-alchemy.aura-charged:before{animation:none}}
+
+/* Phoenix elixir: rare revival aura */
+.potion-phoenix .potion-burst,.potion-phoenix .alchemy-consume{color:#ffe3a1;text-shadow:0 0 16px rgba(255,177,67,.85)}
+.active-alchemy .alchemy-effect-list span:last-child{border-color:rgba(255,190,96,.5)}
