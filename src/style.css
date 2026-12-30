@@ -611,3 +611,9 @@
 @keyframes hero-shield{0%{transform:translateX(0)}25%{transform:translateX(-5px)}55%{transform:translateX(4px)}100%{transform:translateX(0)}}
 @keyframes hero-potion{0%{transform:rotate(0)}35%{transform:rotate(-12deg) translateY(-4px)}70%{transform:rotate(8deg)}100%{transform:rotate(0)}}
 
+
+.dungeon-tile.hero.walk-mode{animation:dungeon-walk .38s ease-in-out infinite alternate}
+.dungeon-tile.hero.run-mode{animation:dungeon-run .2s ease-in-out infinite alternate;filter:drop-shadow(0 0 5px #e6c47a)}
+.dungeon-speed{display:block;width:100%;margin:8px 0;padding:9px;border:1px solid #8f805f;border-radius:8px;background:#263b3b;color:#e9d4a6;font-size:11px}
+@keyframes dungeon-walk{from{transform:translateY(0) rotate(-4deg)}to{transform:translateY(-3px) rotate(4deg)}}
+@keyframes dungeon-run{from{transform:translateY(1px) scale(1.02) rotate(-12deg)}to{transform:translateY(-5px) scale(1.08) rotate(12deg)}}
