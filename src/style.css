@@ -806,3 +806,6 @@
 
 /* Blacksmith guild */
 .forge-guild{margin-top:14px;border:1px solid rgba(205,169,105,.3);background:linear-gradient(145deg,rgba(89,68,39,.16),rgba(18,39,34,.48))}.forge-guild input,.forge-guild select{display:block;width:100%;max-width:100%;box-sizing:border-box;margin:9px 0;padding:11px;border:1px solid rgba(207,174,116,.38);border-radius:8px;background:#172b27;color:#f0dfbd;font-size:12px}.forge-guild .smith-upgrades{margin-top:12px}.forge-guild .smith-item small{display:block;color:#b9aa91}
+
+/* Elemental enchantment and rune forge */
+.enchant-panel{margin-top:14px;border:1px solid rgba(196,166,112,.32);background:linear-gradient(145deg,rgba(52,70,58,.34),rgba(18,35,32,.72))}.enchant-panel select{display:block;width:100%;box-sizing:border-box;margin:9px 0;padding:11px;border:1px solid rgba(207,174,116,.4);border-radius:8px;background:#172b27;color:#f0dfbd;font-size:12px}.enchant-rune-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:9px;margin-top:12px}.enchant-rune-grid .smith-recipe{min-width:0}.enchant-panel .smith-item small{display:block;color:#c4b89e}
