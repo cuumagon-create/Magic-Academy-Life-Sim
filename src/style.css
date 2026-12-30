@@ -617,3 +617,6 @@
 .dungeon-speed{display:block;width:100%;margin:8px 0;padding:9px;border:1px solid #8f805f;border-radius:8px;background:#263b3b;color:#e9d4a6;font-size:11px}
 @keyframes dungeon-walk{from{transform:translateY(0) rotate(-4deg)}to{transform:translateY(-3px) rotate(4deg)}}
 @keyframes dungeon-run{from{transform:translateY(1px) scale(1.02) rotate(-12deg)}to{transform:translateY(-5px) scale(1.08) rotate(12deg)}}
+
+/* Player-to-NPC shared activity invitations */
+.npc-invites{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin-top:6px}.npc-invites button{min-width:0;padding:6px 2px;border:1px solid rgba(197,166,111,.3);border-radius:6px;background:rgba(185,154,98,.09);color:#e8d9bb;font:600 8px system-ui;cursor:pointer}.npc-invites button:active{background:rgba(185,154,98,.25);transform:translateY(1px)}
