@@ -1803,69 +1803,71 @@ function drawAcademy(){
  const canvas=document.querySelector('#academy');if(!canvas)return;
  const rect=canvas.getBoundingClientRect(),dpr=Math.min(devicePixelRatio||1,2),pw=Math.round(rect.width*dpr),ph=Math.round(rect.height*dpr);
  if(canvas.width!==pw)canvas.width=pw;if(canvas.height!==ph)canvas.height=ph;
- const ctx=canvas.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);
+ const ctx=canvas.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);ctx.imageSmoothingEnabled=false;
  const w=rect.width,h=rect.height,night=state.hour>18||state.hour<6;
- const round=(x,y,ww,hh,r,fill,stroke)=>{ctx.beginPath();ctx.roundRect(x,y,ww,hh,r);ctx.fillStyle=fill;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=1;ctx.stroke()}};
- const line=(x,y,x2,y2,color,width=1)=>{ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x2,y2);ctx.strokeStyle=color;ctx.lineWidth=width;ctx.stroke()};
- const sky=ctx.createLinearGradient(0,0,0,h);sky.addColorStop(0,night?'#17283e':'#7795a0');sky.addColorStop(.58,night?'#344a58':'#c2b49a');sky.addColorStop(1,'#53675a');ctx.fillStyle=sky;ctx.fillRect(0,0,w,h);
- // distant academy town and magical sky
- ctx.globalAlpha=.55;for(let k=0;k<11;k++){const x=k*w/10;ctx.fillStyle=night?'#26394a':'#71817a';ctx.fillRect(x-9,h*.25+(k%3)*8,18,h*.32);ctx.beginPath();ctx.moveTo(x-13,h*.25+(k%3)*8);ctx.lineTo(x,h*.16+(k%3)*8);ctx.lineTo(x+13,h*.25+(k%3)*8);ctx.fill()}ctx.globalAlpha=1;
- ctx.fillStyle=night?'#f4dfb2':'#ffe3a5';ctx.beginPath();ctx.arc(w*.82,35,15,0,Math.PI*2);ctx.fill();
- if(night){for(let k=0;k<24;k++){ctx.fillStyle='rgba(255,238,190,.65)';ctx.fillRect((k*47)%w,(k*29)%70,1.5,1.5)}}
- // courtyard
- const ground=ctx.createLinearGradient(0,h*.77,0,h);ground.addColorStop(0,'#627b62');ground.addColorStop(1,'#304d48');ctx.fillStyle=ground;ctx.fillRect(0,h*.77,w,h*.23);
- ctx.fillStyle='#b5a27c';ctx.beginPath();ctx.moveTo(w*.36,h);ctx.lineTo(w*.45,h*.77);ctx.lineTo(w*.57,h*.77);ctx.lineTo(w*.68,h);ctx.fill();
- // academy cutaway building: exposed rooms, visible floors and furniture
- const bx=10,bw=w-20,top=69,bottom=h*.79,floorH=(bottom-top)/4;
- const wall='#80684e',trim='#d5b47b',outline='#443b35';
- ctx.fillStyle='#453f3a';ctx.fillRect(bx-4,top-8,bw+8,bottom-top+16);
- const floorNames=[['KANTOR','RESEPSI','KEPALA SEKOLAH'],['KELAS API','KELAS AIR','KELAS ANGIN'],['PERPUSTAKAAN','RUANG BELAJAR','LAB RUNE'],['ASRAMA','KANTIN','RUANG SOSIAL']];
- for(let f=0;f<4;f++){
-  const y=top+f*floorH,innerX=bx+3,innerW=bw-6,roomW=innerW/3;
-  ctx.fillStyle=wall;ctx.fillRect(bx,y,bw,floorH);
-  ctx.fillStyle=f%2?'#d9c9a9':'#e4d4b6';ctx.fillRect(innerX,y+3,innerW,floorH-7);
-  for(let q=0;q<3;q++){
-   const x=innerX+q*roomW;
-   if(q>0)line(x,y+3,x,y+floorH-4,'#8b7558',2);
-   // back wall, wallpaper and window
-   ctx.fillStyle=f===0?'#c5b394':f===1?'#c8c3a9':f===2?'#c9bda0':'#d2c2a5';ctx.fillRect(x+2,y+4,roomW-4,floorH*.42);
-   round(x+roomW*.1,y+floorH*.17,roomW*.25,floorH*.28,2,night?'#526f83':'#9fc4c3','#745f48');
-   line(x+roomW*.225,y+floorH*.17,x+roomW*.225,y+floorH*.45,'#e6d8b8',1);
-   line(x+roomW*.1,y+floorH*.31,x+roomW*.35,y+floorH*.31,'#e6d8b8',1);
-   // unique room furniture
-   const fy=y+floorH*.62;
-   if(f===0&&q===0){round(x+roomW*.49,fy,roomW*.37,floorH*.16,2,'#896748');round(x+roomW*.55,fy-floorH*.11,roomW*.12,floorH*.13,2,'#d5b98b');}
-   else if(f===0&&q===1){round(x+roomW*.48,fy-floorH*.13,roomW*.4,floorH*.23,2,'#826247');round(x+roomW*.51,fy-floorH*.19,roomW*.34,floorH*.1,2,'#c4a778');}
-   else if(f===0&&q===2){round(x+roomW*.47,fy-floorH*.13,roomW*.43,floorH*.25,2,'#6f5844');round(x+roomW*.51,fy-floorH*.2,roomW*.35,floorH*.08,2,'#d9c08f');}
-   else if(f===1){round(x+roomW*.48,fy-floorH*.12,roomW*.42,floorH*.16,2,q===0?'#a66b50':q===1?'#668fa0':'#77936f');round(x+roomW*.54,fy-floorH*.2,roomW*.12,floorH*.09,2,'#d8c49b');}
-   else if(f===2){for(let z=0;z<3;z++)round(x+roomW*(.48+z*.13),y+floorH*.52,roomW*.1,floorH*.31,1,'#806044');round(x+roomW*.1,fy,roomW*.26,floorH*.12,2,'#9a7950');}
-   else {round(x+roomW*.48,fy-floorH*.08,roomW*.4,floorH*.17,3,q===0?'#8c644c':q===1?'#b18a55':'#6d806c');round(x+roomW*.52,fy-floorH*.16,roomW*.3,floorH*.1,3,'#e0c89b');}
-   // room name plaque
-   round(x+3,y+3,roomW-6,11,2,'rgba(35,42,39,.82)');ctx.fillStyle='#f3dfb8';ctx.font='bold 6.5px system-ui';ctx.textAlign='center';ctx.fillText(floorNames[f][q],x+roomW/2,y+11);
-   // floor lamp / decorative pot
-   ctx.fillStyle='#8e6b4b';ctx.fillRect(x+roomW*.1,y+floorH*.69,3,floorH*.14);ctx.fillStyle='#73906e';ctx.beginPath();ctx.arc(x+roomW*.115,y+floorH*.66,4,0,Math.PI*2);ctx.fill();
-  }
-  ctx.fillStyle='#806346';ctx.fillRect(bx,y+floorH-4,bw,5);ctx.fillStyle=trim;ctx.fillRect(bx,y+floorH-5,bw,1);
- }
- // roof and central academy crest
- ctx.fillStyle='#4c4038';ctx.beginPath();ctx.moveTo(bx-7,top+2);ctx.lineTo(w/2,top-48);ctx.lineTo(bx+bw+7,top+2);ctx.closePath();ctx.fill();
- ctx.fillStyle='#a27d4f';ctx.beginPath();ctx.moveTo(bx+5,top);ctx.lineTo(w/2,top-39);ctx.lineTo(bx+bw-5,top);ctx.closePath();ctx.fill();
- ctx.fillStyle='#e4c98f';ctx.beginPath();ctx.arc(w/2,top-18,7,0,Math.PI*2);ctx.fill();ctx.fillStyle='#67533e';ctx.font='bold 7px system-ui';ctx.textAlign='center';ctx.fillText('✦',w/2,top-15);
- // NPCs inhabit the visible floors. Their existing routines and positions remain authoritative.
- state.npcs.forEach((n,i)=>{
-  if(!Number.isFinite(n.visualX))n.visualX=n.x;n.visualX+=(n.x-n.visualX)*.09;
-  const floor=Math.max(0,Math.min(3,Math.floor(Number(n.y)||0))),room=Math.min(2,Math.floor((n.visualX||.5)*3));
-  const x=bx+3+(bw-6)*(room/3+.18+((n.visualX*7)%1)*.58),y=top+floor*floorH+floorH*.77;
-  const walking=Math.abs((n.goal||n.x)-n.x)>.025;
-  drawCampusCharacter(ctx,x,y,{color:n.color,phase:i,walk:walking,pose:walking?'walk':n.interactionTicks>0?'talk':n.pose,magic:({'Api':'#f29a62','Air':'#70c8e8','Angin':'#a7dfbb','Tanah':'#c5a16d','Cahaya':'#f6e6a0','Bayangan':'#b7a1dc'})[n.element]||'#8edbff',trim:'#e0c58d',scale:.72});
-  if(n.interactionTicks>0){round(x-13,y-34,26,12,5,'#263a3c','#d8bd87');ctx.fillStyle='#f8e6c2';ctx.font='7px system-ui';ctx.textAlign='center';ctx.fillText(n.interactionCue==='group'?'♫':n.interactionCue==='chat'?'♥':'✦',x,y-26)}
+ const poly=(pts,fill,stroke='#293a38',lw=1)=>{ctx.beginPath();ctx.moveTo(pts[0][0],pts[0][1]);pts.slice(1).forEach(p=>ctx.lineTo(p[0],p[1]));ctx.closePath();ctx.fillStyle=fill;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=lw;ctx.stroke();}};
+ const rectFill=(x,y,ww,hh,c)=>{ctx.fillStyle=c;ctx.fillRect(Math.round(x),Math.round(y),Math.round(ww),Math.round(hh));};
+ const text=(v,x,y,size=8,color='#f4e5c6',weight='600')=>{ctx.fillStyle=color;ctx.font=weight+' '+size+'px system-ui';ctx.textAlign='center';ctx.fillText(v,x,y);};
+ const sky=ctx.createLinearGradient(0,0,0,h);sky.addColorStop(0,night?'#1b2b43':'#8aa7aa');sky.addColorStop(.6,night?'#40505d':'#d2c1a1');sky.addColorStop(1,'#627d68');ctx.fillStyle=sky;ctx.fillRect(0,0,w,h);
+ // Distant mountains and rooftops
+ poly([[0,h*.45],[w*.18,h*.25],[w*.34,h*.43],[w*.52,h*.2],[w*.73,h*.43],[w,h*.24],[w,h*.68],[0,h*.68]],night?'#334c53':'#718b79',null);
+ for(let i=0;i<8;i++){const x=i*w/7;rectFill(x,h*.36+(i%3)*7,14,h*.18,night?'#354752':'#8c9b83');poly([[x-3,h*.36+(i%3)*7],[x+7,h*.30+(i%3)*7],[x+17,h*.36+(i%3)*7]],night?'#293c48':'#6e7568',null);}
+ ctx.fillStyle=night?'#f1dfb6':'#ffe6a9';ctx.beginPath();ctx.arc(w*.83,h*.13,11,0,Math.PI*2);ctx.fill();
+ if(night)for(let i=0;i<28;i++){rectFill((i*53)%w,(i*31)%(h*.29),1.5,1.5,'#fff0c2');}
+ // Isometric campus grounds
+ poly([[w*.5,h*.30],[w*.98,h*.55],[w*.5,h*.98],[w*.02,h*.55]],night?'#405c55':'#78936f','#3c5147',2);
+ poly([[w*.5,h*.38],[w*.91,h*.57],[w*.5,h*.91],[w*.09,h*.57]],night?'#53675d':'#a0a07d','#68765e',1);
+ // Walkways and courtyard plaza
+ poly([[w*.47,h*.43],[w*.53,h*.43],[w*.56,h*.84],[w*.44,h*.84]],'#c6b38b','#887b61',1);
+ poly([[w*.18,h*.58],[w*.82,h*.58],[w*.74,h*.64],[w*.26,h*.64]],'#c6b38b','#887b61',1);
+ // Trees and flower beds
+ for(let i=0;i<8;i++){const x=w*(.11+i*.11),y=h*(.58+(i%2)*.15);ctx.fillStyle='#594b39';ctx.fillRect(x-2,y,4,10);ctx.fillStyle=i%2?'#52795d':'#668b62';ctx.beginPath();ctx.arc(x,y-4,7,0,Math.PI*2);ctx.fill();ctx.fillStyle='#9eb77a';ctx.fillRect(x-2,y-7,2,2);}
+ // Clickable miniature buildings: hand-drawn isometric blocks, with doors and lit windows.
+ const buildings=[
+  {kind:'lobby',label:'AULA UTAMA',x:.50,y:.43,c:'#b99a69',roof:'#765746'},
+  {kind:'fire',label:'GEDUNG API',x:.22,y:.48,c:'#b87556',roof:'#8b4e43'},
+  {kind:'water',label:'GEDUNG AIR',x:.78,y:.48,c:'#6e9eb0',roof:'#476c85'},
+  {kind:'wind',label:'GEDUNG ANGIN',x:.16,y:.68,c:'#91ad91',roof:'#547c6b'},
+  {kind:'earth',label:'GEDUNG TANAH',x:.38,y:.72,c:'#a88a65',roof:'#735c48'},
+  {kind:'light',label:'GEDUNG CAHAYA',x:.62,y:.72,c:'#c8b77b',roof:'#8d8055'},
+  {kind:'dark',label:'GEDUNG BAYANGAN',x:.84,y:.68,c:'#8c80a8',roof:'#554c72'},
+  {kind:'dorm-boys',label:'ASRAMA PUTRA',x:.31,y:.88,c:'#8099ad',roof:'#526a82'},
+  {kind:'dorm-girls',label:'ASRAMA PUTRI',x:.69,y:.88,c:'#b28da7',roof:'#805d79'}
+ ];
+ const zones=[];
+ buildings.forEach((b,i)=>{
+  const cx=w*b.x,cy=h*b.y,bw=Math.min(61,w*.145),bh=Math.max(27,h*.095),depth=bw*.35,roofH=bh*.42;
+  // shadow
+  poly([[cx-bw*.55,cy],[cx,cy-depth*.62],[cx+bw*.58,cy],[cx,cy+depth*.62]],'rgba(16,28,26,.32)',null);
+  // left and right walls
+  poly([[cx-bw/2,cy-roofH],[cx,cy-roofH-depth*.48],[cx,cy+bh-depth*.48],[cx-bw/2,cy+bh]],b.c);
+  poly([[cx,cy-roofH-depth*.48],[cx+bw/2,cy-roofH],[cx+bw/2,cy+bh],[cx,cy+bh-depth*.48]],b.c==='#b87556'?'#925c47':b.c==='#6e9eb0'?'#557f91':b.c==='#91ad91'?'#688b70':b.c==='#a88a65'?'#806749':b.c==='#c8b77b'?'#9d8c5e':b.c==='#8c80a8'?'#655b82':b.c==='#8099ad'?'#5e778d':b.c==='#b28da7'?'#89677f':'#8b704f');
+  // roof planes
+  poly([[cx-bw*.58,cy-roofH],[cx,cy-roofH-depth*.78],[cx+bw*.58,cy-roofH],[cx,cy-roofH+depth*.15]],b.roof,'#3b3834',1.4);
+  poly([[cx-bw*.58,cy-roofH],[cx,cy-roofH-depth*.78],[cx,cy-roofH-depth*.48],[cx-bw*.5,cy-roofH+2]],'#d2b17b',null);
+  // windows + door
+  const winY=cy+bh*.05;rectFill(cx-bw*.34,winY,5,7,night?'#f4d78b':'#9bc8c5');rectFill(cx+bw*.12,winY,5,7,night?'#f4d78b':'#9bc8c5');
+  rectFill(cx-3,cy+bh*.52,7,bh*.48,'#4b4038');rectFill(cx-2,cy+bh*.55,2,bh*.4,'#c8a56d');
+  // roof crest
+  text('✦',cx,cy-roofH-depth*.43,8,'#f6df9e');
+  // label plaque
+  ctx.fillStyle='rgba(20,31,34,.86)';ctx.fillRect(cx-bw*.66,cy+bh+2,bw*1.32,11);text(b.label,cx,cy+bh+10,6.2,'#fff0d0','700');
+  zones.push({x:cx-bw*.75,y:cy-roofH-depth*.9,w:bw*1.5,h:bh+depth+17,kind:b.kind});
  });
- // Player stands in the academy courtyard
- const px=bx+bw*Math.max(.08,Math.min(.92,(Number(state.player.x)||50)/100)),py=bottom+floorH*.2;
- drawCampusCharacter(ctx,px,py,{skin:state.appearance.skin,hair:state.appearance.hairColor,color:'#4d7180',robe:!!state.equipment.robe,armor:!!state.equipment.armor,weapon:!!state.equipment.weapon,trim:'#e1c58a',scale:1.02,phase:8});
- ctx.fillStyle='#fff0d4';ctx.font='bold 8px system-ui';ctx.textAlign='center';ctx.fillText(state.student.name,px,py+13);
- if(state.dungeonOutbreak?.active){for(let k=0;k<3;k++){const mx=bx+bw*(.17+k*.31)+Math.sin(state.day*2+k)*7,my=bottom-8+Math.cos(state.hour+k)*3;ctx.fillStyle=['#8a9b86','#a58acb','#b08c68'][k];ctx.beginPath();ctx.arc(mx,my,7,0,Math.PI*2);ctx.fill();ctx.fillStyle='#f4d58d';ctx.fillRect(mx-3,my-2,2,2);ctx.fillRect(mx+2,my-2,2,2)}}
- ctx.textAlign='left';round(9,h-27,w-18,19,6,'rgba(17,29,32,.82)','rgba(224,195,139,.35)');ctx.fillStyle='#f0d9a8';ctx.font='600 8px system-ui';ctx.fillText('AKADEMI ARCANUM  ·  '+state.weather.toUpperCase(),16,h-14);
+ // Living NPCs stroll around the paths; their routine state remains unchanged.
+ state.npcs.forEach((n,i)=>{
+  const px=w*(.22+((Number(n.visualX)||Number(n.x)||.5)*.55)),py=h*(.58+(i%3)*.055);
+  drawCampusCharacter(ctx,px,py,{color:n.color,phase:i,walk:true,pose:n.pose,magic:({'Api':'#f29a62','Air':'#70c8e8','Angin':'#a7dfbb','Tanah':'#c5a16d','Cahaya':'#f6e6a0','Bayangan':'#b7a1dc'})[n.element]||'#8edbff',trim:'#e0c58d',scale:.68});
+  if(i<4)text(n.name,px,py+9,6,'#fff0d4');
+ });
+ const px=w*(.5+(Math.max(-35,Math.min(35,(Number(state.player.x)||50)-50))/180)),py=h*.79;
+ drawCampusCharacter(ctx,px,py,{skin:state.appearance.skin,hair:state.appearance.hairColor,color:'#4d7180',robe:!!state.equipment.robe,armor:!!state.equipment.armor,weapon:!!state.equipment.weapon,trim:'#e1c58a',scale:.95,phase:8});
+ text(state.student.name,px,py+12,7,'#fff0d4','700');
+ if(state.dungeonOutbreak?.active){for(let k=0;k<3;k++){const mx=w*(.36+k*.13)+Math.sin(state.day*2+k)*5,my=h*.63+Math.cos(state.hour+k)*3;ctx.fillStyle=['#8a9b86','#a58acb','#b08c68'][k];ctx.fillRect(mx-5,my-8,10,13);ctx.fillStyle='#f4d58d';ctx.fillRect(mx-3,my-5,2,2);ctx.fillRect(mx+2,my-5,2,2);}}
+ // Persistent hit testing for building entry.
+ canvas._academyZones=zones;
+ if(!canvas._academyClickBound){canvas._academyClickBound=true;canvas.addEventListener('click',ev=>{const box=canvas.getBoundingClientRect(),x=ev.clientX-box.left,y=ev.clientY-box.top;const hit=(canvas._academyZones||[]).slice().reverse().find(z=>x>=z.x&&x<=z.x+z.w&&y>=z.y&&y<=z.y+z.h);if(!hit)return;const idx=rooms.findIndex(r=>r.kind===hit.kind);if(idx<0)return;state.facility=rooms[idx];state.subroom=null;state.selected='facility';render();});}
+ ctx.textAlign='left';ctx.fillStyle='rgba(17,29,32,.82)';ctx.fillRect(8,h-22,w-16,15);text('KETUK GEDUNG UNTUK MASUK  ·  '+state.weather.toUpperCase(),w/2,h-11,7,'#f0d9a8','700');
 }
 function subroomsFor(r){
  if(['fire','water','wind','earth','light','dark'].includes(r.kind))return [
