@@ -485,3 +485,10 @@
 .dungeon-monster.combo-mudcrystal,.dungeon-monster.combo-sunstone{filter:drop-shadow(0 0 13px #c7d8dc)}
 .dungeon-monster.combo-prismdew,.dungeon-monster.combo-aurora,.dungeon-monster.combo-eclipse{filter:drop-shadow(0 0 15px #f4d6ff)}
 .dungeon-monster.combo-sandstorm{filter:drop-shadow(0 0 13px #d9b77b)}
+
+/* Monster elemental affinity indicators */
+.monster-affinity{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 10px}
+.monster-affinity span{display:inline-flex;align-items:center;gap:4px;padding:5px 8px;border-radius:999px;font-size:9px;font-weight:800;letter-spacing:.02em}
+.monster-affinity .affinity-weak{color:#ffd0a1;background:rgba(190,91,47,.19);border:1px solid rgba(240,151,91,.38)}
+.monster-affinity .affinity-resist{color:#b9d9f5;background:rgba(75,123,174,.18);border:1px solid rgba(126,177,220,.35)}
+.element-combo-panel small{display:block}
