@@ -897,3 +897,18 @@
 .club-score-list b{color:#f0d18b;white-space:nowrap}
 .club-competition button{border:0;border-radius:9px;padding:10px 12px;background:#b88c4c;color:#171923;font-weight:700}
 .club-competition button:disabled{opacity:.45;filter:grayscale(.5)}
+
+.club-festival{margin:14px 0;padding:14px;border:1px solid rgba(198,163,110,.34);border-radius:14px;background:linear-gradient(145deg,rgba(57,42,66,.72),rgba(25,34,48,.9));display:grid;gap:11px}
+.festival-heading{display:grid;gap:4px}
+.festival-heading b{color:#f0d18b;font-size:14px}
+.festival-heading small,.club-festival small{color:#bec2ce;font-size:11px;line-height:1.45}
+.festival-live{display:inline-flex;width:max-content;padding:6px 9px;border-radius:20px;background:rgba(89,151,111,.18);color:#9cdbac;font-size:11px}
+.festival-events{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.festival-events article{display:grid;align-content:start;gap:6px;padding:10px;border-radius:11px;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.07)}
+.festival-events article>b{font-size:12px;color:#f1e5cc}
+.festival-events button{margin-top:3px;padding:8px 9px;border:0;border-radius:8px;background:#b88c4c;color:#171923;font-size:11px;font-weight:700}
+.festival-events button:disabled{opacity:.4;filter:grayscale(.5)}
+.festival-results{display:grid;gap:6px;padding-top:8px;border-top:1px solid rgba(255,255,255,.1)}
+.festival-results>b{font-size:12px;color:#f0d18b}
+.festival-results span{font-size:11px;color:#d6d8df}
+@media(max-width:390px){.festival-events{grid-template-columns:1fr}}
