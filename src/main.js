@@ -1232,31 +1232,54 @@ function academyCalendarInfo(){
  const nextDay=next.offset>dayInYear?next.offset-dayInYear:112-dayInYear+next.offset;
  return {year,dayInYear,season:Math.floor((dayInYear-1)/28)+1,active,next,nextDay,key:year+'-'+(active?.id||'none')};
 }
+function academyCalendarNpcScore(n,e){
+ const v=e.kind==='duel'?(Number(n.power||0)*2+Number(n.control||0)*2+Number(n.grade||1)*5):e.kind==='sport'?(Number(n.agility||0)*2+Number(n.energy||50)*.3):e.kind==='study'?(Number(n.knowledge||0)*2+Number(n.grade||1)*7):e.kind==='craft'?(Number(n.smithingLevel||n.forgeSkill||0)*3+Number(n.knowledge||0)):e.kind==='social'?(Number(n.friend||45)+Number(n.moodScore||60)+Number(n.adaptation||40)*.3):Number(n.moodScore||60)+Number(n.adaptation||40);
+ return Math.round(v+((String(n.name||'').length*7+state.day*3)%11));
+}
 function academyCalendarDaily(){
  const cal=state.academyCalendar,info=academyCalendarInfo();
  if(cal.lastNpcDay===state.day)return;cal.lastNpcDay=state.day;
- if(info.active){const key=info.year+'-'+info.active.id;if(!cal.history.some(x=>x.key===key)){const attendees=state.npcs.filter(n=>!n.graduated&&!n.constructionWorker);attendees.forEach(n=>{n.moodScore=Math.min(100,(n.moodScore||60)+2);if(info.active.kind==='study')n.knowledge=Math.min(100,(n.knowledge||40)+1);if(info.active.kind==='social')n.friend=Math.min(100,(n.friend||45)+1);});cal.history.unshift({key,day:state.day,title:info.active.name,attendees:attendees.length});cal.history=cal.history.slice(0,12);}}
+ if(info.active){
+  const e=info.active,key=info.year+'-'+e.id;
+  if(!cal.results[key]){
+   const attendees=state.npcs.filter(n=>!n.graduated&&!n.constructionWorker);
+   const ranked=attendees.map(n=>({name:n.name,score:academyCalendarNpcScore(n,e),element:n.element||'Arcane'})).sort((x,y)=>y.score-x.score);
+   const result={key,day:state.day,title:e.name,winner:ranked[0]?.name||'Belum ada peserta',podium:ranked.slice(0,3),attendees:attendees.length};
+   cal.results[key]=result;cal.history.unshift({key,day:state.day,title:e.name,attendees:attendees.length,winner:result.winner});cal.history=cal.history.slice(0,12);
+   if(ranked[0]){const winner=attendees.find(n=>n.name===ranked[0].name);if(winner){winner.moodScore=Math.min(100,(winner.moodScore||60)+8);winner.academyAwards=winner.academyAwards||[];winner.academyAwards.unshift({day:state.day,title:e.name});winner.academyAwards=winner.academyAwards.slice(0,8);recordNpcLifeEvent(winner,'Meraih penghargaan: '+e.name,'Menjadi peserta terbaik dalam acara tahunan akademi.');}}
+   attendees.forEach(n=>{n.moodScore=Math.min(100,(n.moodScore||60)+2);if(e.kind==='study')n.knowledge=Math.min(100,(n.knowledge||40)+1);if(e.kind==='social')n.friend=Math.min(100,(n.friend||45)+1);});
+  }
+ }
 }
 function academyCalendarJoin(){
  const info=academyCalendarInfo(),e=info.active,cal=state.academyCalendar;
  if(!e)return addNotice('Belum ada acara besar hari ini. Lihat jadwal acara berikutnya.');
  const key=info.year+'-'+e.id;if(cal.joined.includes(key))return addNotice('Kamu sudah mengikuti acara '+e.name+' tahun ini.');
  if(state.energy<e.energy)return addNotice('Energi belum cukup untuk mengikuti kegiatan ini.');
- state.energy-=e.energy;state.coins+=e.reward;state.student.xp=(state.student.xp||0)+18;
- if(e.kind==='duel'){state.student.power=(state.student.power||0)+1;state.student.control=(state.student.control||0)+2;state.housePoints=(state.housePoints||0)+8;}
+ const result=cal.results[key]||null,playerScore=academyCalendarPlayerScore(e),rivals=(result?.podium||[]).map(x=>x.score);
+ const placement=Math.max(1,Math.min(4,1+rivals.filter(x=>x>playerScore).length));
+ const bonus=placement===1?45:placement===2?25:placement===3?12:0;
+ state.energy-=e.energy;state.coins+=e.reward+bonus;state.student.xp=(state.student.xp||0)+18+(placement===1?12:placement===2?6:0);
+ if(e.kind==='duel'){state.student.power=(state.student.power||0)+1;state.student.control=(state.student.control||0)+2;state.housePoints=(state.housePoints||0)+(placement===1?15:8);}
  if(e.kind==='study'){state.student.knowledge=(state.student.knowledge||0)+3;state.student.gradeProgress=(state.student.gradeProgress||0)+2;}
  if(e.kind==='social'){state.student.mood=Math.min(100,(state.student.mood||60)+8);if(state.playerPartner)state.relationship=Math.min(100,(state.relationship||50)+3);}
  if(e.kind==='sport')state.student.agility=(state.student.agility||0)+2;
  if(e.kind==='craft')state.smithing.xp=(state.smithing.xp||0)+12;
  if(e.kind==='rest')state.energy=Math.min(100,state.energy+12);
  cal.joined.push(key);cal.joined=cal.joined.slice(-32);
- cal.history.unshift({key,day:state.day,title:e.name+' · Kamu ikut',attendees:1});cal.history=cal.history.slice(0,12);
- addNotice('Kegiatan selesai: '+e.name+'. Hadiah '+e.reward+' koin dan 18 XP.');saveGame();render();
+ cal.history.unshift({key,day:state.day,title:e.name+' · Kamu ikut',attendees:1,placement});cal.history=cal.history.slice(0,12);
+ const award=placement===1?'Juara 1':placement===2?'Juara 2':placement===3?'Juara 3':'Peserta';
+ addNotice('Kegiatan selesai: '+e.name+'. '+award+' — hadiah '+(e.reward+bonus)+' koin dan '+(18+(placement===1?12:placement===2?6:0))+' XP.');saveGame();render();
+}
+function academyCalendarPlayerScore(e){
+ const p=state.student;
+ const score=e.kind==='duel'?Number(p.power||0)*2+Number(p.control||0)*2+Number(p.grade||1)*5:e.kind==='sport'?Number(p.agility||0)*2+Number(state.energy||50)*.3:e.kind==='study'?Number(p.knowledge||0)*2+Number(p.grade||1)*7:e.kind==='craft'?Number(state.smithing?.level||1)*3+Number(p.knowledge||0):e.kind==='social'?Number(p.mood||60)+Number(state.relationship||50):Number(p.mood||60)+Number(p.adaptation||50);
+ return Math.round(score+((state.day*5+String(p.name||'Siswa').length*3)%11));
 }
 function academyCalendarPanel(){
  const info=academyCalendarInfo(),e=info.active,next=info.next,cal=state.academyCalendar,key=e?info.year+'-'+e.id:'';
- const joined=!!(e&&cal.joined.includes(key)),recent=cal.history.slice(0,3);
- return '<section class="academy-calendar-panel"><div class="calendar-head"><div><small>KALENDER AKADEMI · TAHUN '+info.year+'</small><b>▦ Kalender & Event Tahunan</b><p>Musim '+info.season+' · Hari '+info.dayInYear+'/112. Siswa dan staf ikut meramaikan agenda secara otomatis.</p></div><strong>'+ (e?'SEDANG BERLANGSUNG':'AGENDA BERIKUTNYA')+'</strong></div>'+(e?'<article class="calendar-active"><span>'+e.icon+'</span><div><b>'+e.name+'</b><small>'+e.desc+'</small><small>Hari '+(info.dayInYear-e.offset+1)+' dari 2 · Hadiah partisipasi '+e.reward+' koin</small></div><button data-calendar-join '+(joined?'disabled':'')+'>'+(joined?'Sudah ikut':e.activity)+'</button></article>':'<article class="calendar-next"><span>'+next.icon+'</span><div><b>'+next.name+'</b><small>'+next.desc+'</small><small>Dimulai dalam '+info.nextDay+' hari · Hadiah partisipasi '+next.reward+' koin</small></div></article>')+'<div class="calendar-list">'+academyAnnualEvents.map(x=>'<span class="'+(e&&e.id===x.id?'current':'')+'">'+x.icon+' '+x.name+'</span>').join('')+'</div>'+(recent.length?'<small class="calendar-history">Riwayat: '+recent.map(x=>'Hari '+x.day+' — '+x.title).join(' · ')+'</small>':'<small class="calendar-history">Belum ada catatan event tahun ini.</small>')+'</section>';
+ const joined=!!(e&&cal.joined.includes(key)),recent=cal.history.slice(0,3),result=e?cal.results[key]:null,podium=result?.podium||[];
+ return '<section class="academy-calendar-panel"><div class="calendar-head"><div><small>KALENDER AKADEMI · TAHUN '+info.year+'</small><b>▦ Kalender & Event Tahunan</b><p>Musim '+info.season+' · Hari '+info.dayInYear+'/112. NPC mengikuti acara dan bersaing meraih penghargaan.</p></div><strong>'+(e?'SEDANG BERLANGSUNG':'AGENDA BERIKUTNYA')+'</strong></div>'+(e?'<article class="calendar-active"><span>'+e.icon+'</span><div><b>'+e.name+'</b><small>'+e.desc+'</small><small>Hari '+(info.dayInYear-e.offset+1)+' dari 2 · Hadiah dasar '+e.reward+' koin</small></div><button data-calendar-join '+(joined?'disabled':'')+'>'+(joined?'Sudah ikut':e.activity)+'</button></article>'+(result?'<div class="calendar-results"><b>🏅 Papan penghargaan acara</b><div class="calendar-winner">Pemenang NPC: <strong>'+result.winner+'</strong></div>'+(podium.length?podium.map((x,i)=>'<span><b>'+(i+1)+'. '+x.name+'</b><small>'+x.score+' poin</small></span>').join(''):'<small>Belum ada peserta NPC.</small>')+(joined?'<small class="calendar-player-result">Partisipasimu tercatat. Peringkat dan hadiah sudah diberikan.</small>':'')+'</div>':''):'<article class="calendar-next"><span>'+next.icon+'</span><div><b>'+next.name+'</b><small>'+next.desc+'</small><small>Dimulai dalam '+info.nextDay+' hari · Hadiah partisipasi '+next.reward+' koin</small></div></article>')+'<div class="calendar-list">'+academyAnnualEvents.map(x=>'<span class="'+(e&&e.id===x.id?'current':'')+'">'+x.icon+' '+x.name+'</span>').join('')+'</div>'+(recent.length?'<small class="calendar-history">Riwayat: '+recent.map(x=>'Hari '+x.day+' — '+x.title+(x.winner?' · Pemenang '+x.winner:'')).join(' · ')+'</small>':'<small class="calendar-history">Belum ada catatan event tahun ini.</small>')+'</section>';
 }
 function academyLifeWeekly(){const l=state.academyLife;if(l.lastWeeklyDay===state.day||state.day%7!==3)return;l.lastWeeklyDay=state.day;const s=state.npcs.filter(n=>!n.graduated&&!n.constructionWorker);s.forEach(n=>{n.friends=n.friends||[];n.adaptation=Math.min(100,(n.adaptation||0)+8);if(!n.club)n.club=l.clubs[Math.floor(Math.random()*l.clubs.length)].id;});if(s.length>1){const a=s[Math.floor(Math.random()*s.length)],b=s.filter(n=>n!==a)[Math.floor(Math.random()*(s.length-1))];if(a.friends.includes(b.name)){a.friend=Math.min(100,(a.friend||0)+4);b.friend=Math.min(100,(b.friend||0)+4);l.events.unshift({day:state.day,title:'Persahabatan semakin erat',detail:a.name+' dan '+b.name+' menghabiskan waktu bersama.'});}else if(Math.random()<.62){a.friends.push(b.name);b.friends=b.friends||[];b.friends.push(a.name);a.friend=Math.min(100,(a.friend||0)+5);b.friend=Math.min(100,(b.friend||0)+5);l.events.unshift({day:state.day,title:'Dua siswa menjadi teman',detail:a.name+' dan '+b.name+' mulai akrab di akademi.'});}else if(!l.conflict&&Math.random()<.42){l.conflict={a:a.name,b:b.name,reason:['Perselisihan saat latihan duel','Perbedaan pendapat dalam eksperimen','Persaingan ketua klub'][Math.floor(Math.random()*3)],created:state.day};a.rival=b.name;b.rival=a.name;l.events.unshift({day:state.day,title:'Konflik antar siswa',detail:a.name+' dan '+b.name+' berselisih.'});}}l.events=l.events.slice(0,8);if(l.events[0])state.notices.unshift(l.events[0].title+': '+l.events[0].detail);saveGame();}
 function academyLifeJoinClub(id){const c=state.academyLife.clubs.find(x=>x.id===id);if(!c)return;state.student.club=id;state.student.clubSince=state.day;addNotice('Kamu bergabung dengan '+c.name+'.');saveGame();render();}
