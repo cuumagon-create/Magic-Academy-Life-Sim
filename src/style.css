@@ -275,3 +275,11 @@
 .dungeon-monster.mini-boss{border-color:rgba(232,190,111,.78);box-shadow:0 0 28px rgba(232,174,78,.2),inset 0 0 26px rgba(232,174,78,.1)}
 .dungeon-monster.mini-boss .monster-art{filter:drop-shadow(0 0 15px rgba(255,204,112,.72));color:#ffda91;animation:boss-aura 2.2s ease-in-out infinite}
 .dungeon-monster.elite .monster-info>small{color:#a8f2cb}.dungeon-monster.mini-boss .monster-info>small{color:#ffda91}
+
+
+/* Rarity styling for dungeon relics in the equipment bag */
+.gear-item[class*="rarity-legendary"]{border-color:rgba(224,177,91,.52);background:linear-gradient(110deg,rgba(111,78,34,.2),rgba(29,35,45,.76))}
+.gear-item[class*="rarity-mythical"]{border-color:rgba(190,139,255,.68);background:linear-gradient(110deg,rgba(88,54,126,.28),rgba(29,35,45,.82));box-shadow:inset 0 0 18px rgba(184,133,255,.08)}
+.gear-item[class*="rarity-legendary"] .gear-icon{color:#f4d18b;text-shadow:0 0 10px rgba(244,209,139,.38)}
+.gear-item[class*="rarity-mythical"] .gear-icon{color:#d9b7ff;text-shadow:0 0 12px rgba(205,161,255,.6)}
+.gear-item[class*="rarity-legendary"] small:first-of-type{color:#f4d18b}.gear-item[class*="rarity-mythical"] small:first-of-type{color:#d9b7ff}
