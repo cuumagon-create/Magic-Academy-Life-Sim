@@ -148,3 +148,16 @@
 .dungeon-actions button[data-dungeon-action="heal"]{border-color:rgba(111,190,151,.5);background:linear-gradient(135deg,rgba(35,100,75,.6),rgba(25,58,57,.8))}
 .dungeon-actions button[data-dungeon-action="bind"]{border-color:rgba(151,133,213,.5)}
 @media(max-width:390px){.dungeon-actions{grid-template-columns:1fr}}
+
+/* Distinct dungeon creatures and combat feedback */
+.monster-art{position:relative;display:grid;place-items:center;min-width:76px;min-height:76px;border-radius:22px;font-size:44px;animation:monster-idle 2.4s ease-in-out infinite;box-shadow:inset 0 0 24px rgba(255,255,255,.08),0 8px 24px rgba(0,0,0,.22)}
+.monster-stone{color:#d7c4a0;background:radial-gradient(circle at 40% 25%,#8d8069,#353b3b 70%)}
+.monster-shadow{color:#c7a8ee;background:radial-gradient(circle at 40% 25%,#75539a,#20172f 72%)}
+.monster-bone{color:#eee0c4;background:radial-gradient(circle at 40% 25%,#a89b7f,#443c36 72%)}
+.monster-crystal{color:#a9f1f2;background:radial-gradient(circle at 40% 25%,#4b9ba4,#18333f 72%)}
+.monster-mist{color:#d2d8e8;background:radial-gradient(circle at 40% 25%,#8797b2,#30364a 72%)}
+.monster-boss-stone,.monster-boss-shadow,.monster-boss-bone,.monster-boss-crystal,.monster-boss-mist{outline:2px solid rgba(233,183,100,.7);box-shadow:0 0 25px rgba(226,160,75,.32),inset 0 0 25px rgba(255,255,255,.12)}
+.monster-telegraph{animation:telegraph-glow 2s ease-in-out infinite}
+@keyframes monster-idle{50%{transform:translateY(-5px) scale(1.025)}}
+@keyframes telegraph-glow{50%{border-color:rgba(255,126,95,.8);box-shadow:0 0 14px rgba(255,126,95,.16)}}
+.dungeon-monster.boss .monster-art{min-width:88px;min-height:88px;font-size:52px}
