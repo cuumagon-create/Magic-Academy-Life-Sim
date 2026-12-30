@@ -170,12 +170,34 @@ function recordNpcAmbition(n,place){
  if(stage!==n.ambitionStage){n.ambitionStage=stage;n.ambitionHistory.unshift({day:state.day,stage});n.ambitionHistory=n.ambitionHistory.slice(0,6);}
 }
 state.npcs.forEach(n=>{const profile=npcProfiles[n.name];if(profile){n.personality=n.personality||profile[0];n.socialNote=n.socialNote||profile[1];n.gender=n.gender||profile[2];}n.ambition=n.ambition||npcAmbitionDefaults[n.name]||(n.personality==='Kutu Buku'?'magic_researcher':n.personality==='Kompetitif'?'duel_champion':n.personality==='Ambisius'?'elemental_master':'future_teacher');n.ambitionProgress=Number(n.ambitionProgress||0);n.ambitionStage=n.ambitionStage||npcAmbitionStage(n);n.grade=Math.max(1,Math.min(3,Number(n.grade||1)));n.power=Number(n.power||18);n.knowledge=Number(n.knowledge||12);n.control=Number(n.control||10);n.accuracy=Number(n.accuracy||9);n.defense=Number(n.defense||8);n.level=Number(n.level||1);n.academic=n.academic||{lastStudySlot:'',lastTrainingSlot:'',gradeSince:state.day,studyHours:0,trainingHours:0};n.academic.gradeSince=Number(n.academic.gradeSince||state.day);n.graduated=!!n.graduated;n.career=n.career||'';n.needs={hunger:72,energy:78,fun:65,stress:18,health:100,...(n.needs||{})};});
+function academyClassId(element,grade){return (element||'Api')+'-'+(Number(grade)||1);}
+function academyCurriculum(element,grade){
+ const core=[element+' · Teori Dasar',element+' · Kendali Mana','Pertahanan Sihir','Sejarah & Etika Sihir'];
+ return Number(grade)>=3?core.concat(['Strategi Duel','Riset Mantra Lanjutan']):Number(grade)===2?core.concat(['Kombinasi Mantra']):core;
+}
+function ensureAcademicRecord(person){
+ person.schoolRecord=person.schoolRecord||{attendance:0,lessons:0,marks:{},history:[]};
+ person.schoolRecord.marks=person.schoolRecord.marks||{};
+ person.schoolRecord.history=person.schoolRecord.history||[];
+ return person.schoolRecord;
+}
+function recordAcademicAttendance(person,subject,slot,score){
+ const record=ensureAcademicRecord(person);
+ record.attendance=(record.attendance||0)+1;record.lessons=(record.lessons||0)+1;
+ record.marks[subject]=Math.min(100,Math.round(((Number(record.marks[subject])||60)+score)/2));
+ record.history.unshift({day:state.day,subject,score:Math.round(score)});record.history=record.history.slice(0,12);
+ record.lastSlot=slot;
+}
 function npcAcademicRecord(n,place){
  if(n.graduated||!['class','library','training'].includes(place))return;
  const slot=state.day+'-'+state.hour,key=place==='training'?'lastTrainingSlot':'lastStudySlot';
  if(n.academic[key]===slot)return;n.academic[key]=slot;
- if(place==='training'){n.academic.trainingHours=(n.academic.trainingHours||0)+1;n.power+=1;n.control+=1;n.accuracy+=0.5;n.defense+=0.25;}
- else{n.academic.studyHours=(n.academic.studyHours||0)+1;n.knowledge+=1;}
+ if(place==='class'){
+  const subject=academyCurriculum(n.element,n.grade)[0];
+  recordAcademicAttendance(n,subject,slot,Math.min(100,40+(n.knowledge||0)*.45+(n.accuracy||0)*.2));
+ }else if(place==='training'){
+  n.academic.trainingHours=(n.academic.trainingHours||0)+1;n.power+=1;n.control+=1;n.accuracy+=0.5;n.defense+=0.25;
+ }else{n.academic.studyHours=(n.academic.studyHours||0)+1;n.knowledge+=1;}
  n.level=Math.min(99,n.level+0.15);
 }
 function npcAcademicRequirements(grade){return grade===1?{power:25,knowledge:20,control:18,accuracy:15,defense:15}:grade===2?{power:40,knowledge:35,control:30,accuracy:28,defense:28}:{power:60,knowledge:55,control:45,accuracy:42,defense:42};}
@@ -296,8 +318,11 @@ function runAcademyWeeklyReview(){
   else if(score>=target-8)recordNpcLifeEvent(n,'Hampir lulus evaluasi','Nilai '+score+'; perlu memperkuat kemampuan sebelum ujian berikutnya.');
  });
  const teachers=state.npcs.filter(n=>n.isTeacher);
- const passed=results.filter(x=>x.passed).length;
- const report={day:state.day,students:results.length,passed,teachers:teachers.length,results:results.sort((a,b)=>b.score-a.score).slice(0,6)};
+ const playerRecord=ensureAcademicRecord(state.student),playerScore=Math.round((Number(state.student.knowledge||0)*.4+Number(state.student.control||0)*.2+Number(state.student.accuracy||0)*.2+Number(state.student.power||0)*.1+Number(state.student.defense||0)*.1));
+ const playerTarget=state.student.grade===1?30:state.student.grade===2?45:60,playerPassed=playerScore>=playerTarget;
+ playerRecord.weeklyScore=playerScore;playerRecord.weeklyStatus=playerPassed?'Memenuhi standar':'Perlu peningkatan';
+ const passed=results.filter(x=>x.passed).length+(playerPassed?1:0);
+ const report={day:state.day,students:results.length+1,passed,teachers:teachers.length,player:{name:state.student.name,grade:state.student.grade,score:playerScore,target:playerTarget,passed:playerPassed,attendance:playerRecord.attendance||0},results:results.sort((a,b)=>b.score-a.score).slice(0,6)};
  ops.weeklyReports.unshift(report);ops.weeklyReports=ops.weeklyReports.slice(0,6);ops.lastReviewDay=state.day;
  state.notices.unshift('Evaluasi akademi pekan ini selesai: '+passed+'/'+results.length+' siswa memenuhi standar.');
 }
@@ -305,7 +330,10 @@ function academyManagementMarkup(){
  const ops=state.academyOps||{weeklyReports:[],meetings:[]},teachers=state.npcs.filter(n=>n.isTeacher);
  const students=state.npcs.filter(n=>!n.graduated),report=(ops.weeklyReports||[])[0];
  const schedule=[['08.00–12.00','Pelajaran teori elemen','Ruang kelas elemen'],['12.00–14.00','Istirahat & makan siang','Kantin akademi'],['14.00–17.00','Praktik terbimbing','Ruang latihan elemen'],['17.00–20.00','Persiapan materi & evaluasi','Perpustakaan']];
- return '<section class="academy-admin"><div class="academy-admin-head"><div><small>PUSAT ADMINISTRASI</small><h3>Manajemen Akademi</h3><p>Jadwal sekolah, tenaga pengajar, dan evaluasi siswa.</p></div><span>✦</span></div><div class="academy-admin-stats"><div><b>'+students.length+'</b><small>Siswa aktif</small></div><div><b>'+teachers.length+'</b><small>Guru aktif</small></div><div><b>'+((ops.meetings||[]).length)+'</b><small>Rapat guru</small></div></div><div class="academy-admin-section"><b>Jadwal akademi</b>'+schedule.map(x=>'<div class="academy-schedule-row"><strong>'+x[0]+'</strong><span>'+x[1]+'</span><small>'+x[2]+'</small></div>').join('')+'</div><div class="academy-admin-section"><b>Daftar tenaga pengajar</b>'+(teachers.length?teachers.map(t=>'<div class="academy-teacher-row"><span>♙</span><div><strong>'+t.name+'</strong><small>'+t.career+' · '+(t.teacherSubject||t.element)+'</small></div><em>'+(t.teacherClasses||0)+' kelas</em></div>').join(''):'<p class="academy-empty">Belum ada NPC yang menyelesaikan jalur karier guru. Kandidat guru akan muncul setelah lulus.</p>')+'</div><div class="academy-admin-section"><b>Evaluasi akademi mingguan</b>'+(report?'<div class="academy-report"><strong>Hari '+report.day+'</strong><span>'+report.passed+' dari '+report.students+' siswa memenuhi standar</span><small>'+report.teachers+' guru bertugas · hasil peringkat teratas</small>'+report.results.map(x=>'<div><span>'+x.name+' · Kelas '+x.grade+'</span><b>'+x.score+'/'+x.target+' · '+(x.passed?'Lulus':'Perlu bimbingan')+'</b></div>').join('')+'</div>':'<p class="academy-empty">Evaluasi pertama berlangsung setiap hari ke-7 dalam kalender akademi.</p>')+'</div><button class="academy-meeting-button" data-academy-meeting>▤ Adakan rapat staf hari ini</button><small class="academy-footnote">Rapat dapat diadakan sekali per hari. Evaluasi mingguan berjalan otomatis saat pergantian hari.</small></section>';
+ const roster=students.map(n=>{const rec=ensureAcademicRecord(n);return '<div class="academy-roster-row"><span>'+n.name+'</span><small>'+n.element+' · Kelas '+(n.grade||1)+'</small><b>'+Math.round(rec.attendance||0)+' hadir</b></div>';}).join('');
+ const player=ensureAcademicRecord(state.student),curriculum=academyCurriculum(state.student.element,state.student.grade);
+ const marks=curriculum.map(subject=>'<div class="academy-mark-row"><span>'+subject+'</span><b>'+(player.marks[subject]||'—')+'</b></div>').join('');
+ return '<section class="academy-admin"><div class="academy-admin-head"><div><small>PUSAT ADMINISTRASI</small><h3>Manajemen Akademi</h3><p>Jadwal sekolah, kurikulum, daftar siswa, dan rapor.</p></div><span>✦</span></div><div class="academy-admin-stats"><div><b>'+students.length+'</b><small>Siswa NPC aktif</small></div><div><b>'+teachers.length+'</b><small>Guru aktif</small></div><div><b>'+((ops.meetings||[]).length)+'</b><small>Rapat guru</small></div></div><div class="academy-admin-section"><b>Jadwal akademi</b>'+schedule.map(x=>'<div class="academy-schedule-row"><strong>'+x[0]+'</strong><span>'+x[1]+'</span><small>'+x[2]+'</small></div>').join('')+'</div><div class="academy-admin-section"><b>Kurikulum siswa · '+state.student.element+' · Kelas '+state.student.grade+'</b>'+marks+'</div><div class="academy-admin-section"><b>Rapor pribadi · '+state.student.name+'</b><div class="academy-report-personal"><span>Kehadiran tercatat</span><strong>'+(player.attendance||0)+' pelajaran</strong><span>Nilai evaluasi mingguan</span><strong>'+(player.weeklyScore??'Belum dinilai')+'</strong><small>'+(player.weeklyStatus||'Menunggu evaluasi hari ke-7')+'</small></div></div><div class="academy-admin-section"><b>Daftar siswa & kehadiran</b>'+(roster||'<p class="academy-empty">Belum ada siswa aktif.</p>')+'</div><div class="academy-admin-section"><b>Daftar tenaga pengajar</b>'+(teachers.length?teachers.map(t=>'<div class="academy-teacher-row"><span>♙</span><div><strong>'+t.name+'</strong><small>'+t.career+' · '+(t.teacherSubject||t.element)+'</small></div><em>'+(t.teacherClasses||0)+' kelas</em></div>').join(''):'<p class="academy-empty">Belum ada NPC yang menyelesaikan jalur karier guru.</p>')+'</div><div class="academy-admin-section"><b>Evaluasi akademi mingguan</b>'+(report?'<div class="academy-report"><strong>Hari '+report.day+'</strong><span>'+report.passed+' dari '+report.students+' siswa memenuhi standar</span><small>'+report.teachers+' guru bertugas · termasuk rapor pemain</small>'+(report.player?'<div><span>'+report.player.name+' · Kelas '+report.player.grade+'</span><b>'+report.player.score+'/'+report.player.target+' · '+(report.player.passed?'Lulus':'Perlu bimbingan')+'</b></div>':'')+report.results.map(x=>'<div><span>'+x.name+' · Kelas '+x.grade+'</span><b>'+x.score+'/'+x.target+' · '+(x.passed?'Lulus':'Perlu bimbingan')+'</b></div>').join('')+'</div>':'<p class="academy-empty">Evaluasi pertama berlangsung setiap hari ke-7.</p>')+'</div><button class="academy-meeting-button" data-academy-meeting>▤ Adakan rapat staf hari ini</button><small class="academy-footnote">Kehadiran dicatat saat mengikuti pelajaran. Evaluasi mingguan berjalan otomatis.</small></section>';
 }
 function evaluateNpcTeacherCareer(){
  state.npcs.forEach(n=>{
@@ -567,9 +595,16 @@ function action(type,extra){
   s.power+=type==='train'?2:1;s.control+=2;s.level++;gainMastery(state.masteryFocus||s.element,12);state.energy-=12;state.mana=Math.max(0,state.mana-8);advanceTime(60);completeQuest();return addNotice('Latihan berhasil! Kekuatan dan kendali sihirmu meningkat.');
  case'study':case'research':
   s.knowledge+=2;s.accuracy+=1;state.energy=Math.max(0,state.energy-6);advanceTime(45);completeQuest();return addNotice('Kamu menemukan wawasan baru. Pengetahuan +2.');
- case'lesson':
+ case'lesson':{
   if(state.energy<8)return addNotice('Kamu terlalu lelah mengikuti pelajaran.');
-  s.knowledge++;s.defense++;state.energy-=8;state.mana=Math.min(100,state.mana+5);advanceTime(60);completeQuest();return addNotice('Pelajaran selesai. Pengetahuan dan pertahanan meningkat.');
+  const subject=academyCurriculum(s.element,s.grade)[0],slot=state.day+'-'+state.hour;
+  ensureAcademicRecord(s);
+  if(s.schoolRecord.lastSlot===slot)return addNotice('Kehadiran pelajaran pada jam ini sudah tercatat.');
+  s.knowledge++;s.defense++;state.energy-=8;state.mana=Math.min(100,state.mana+5);
+  recordAcademicAttendance(s,subject,slot,Math.min(100,48+(s.knowledge||0)*.55+(s.defense||0)*.25));
+  state.studentLife=state.studentLife||[];state.studentLife.unshift({day:state.day,title:'Mengikuti pelajaran '+subject,detail:'Kehadiran dan hasil belajar tercatat dalam rapor.'});state.studentLife=state.studentLife.slice(0,20);
+  advanceTime(60);completeQuest();return addNotice('Pelajaran '+subject+' selesai. Kehadiran masuk rapor akademik.');
+ }
  case'rest':
   state.energy=Math.min(100,state.energy+38);state.mana=Math.min(100,state.mana+30);advanceTime(90);return addNotice('Kamu beristirahat. Energi dan mana pulih.');
  case'eat':
