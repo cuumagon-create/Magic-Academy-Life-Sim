@@ -770,7 +770,7 @@ function dungeonView(){
  const options=subroomsFor(r);
  if(!options.some(x=>x.id===state.subroom))state.subroom=options.length?options[0].id:null;
  const active=options.find(x=>x.id===state.subroom);
- const visitors=state.npcs.filter(n=>n.activityPlace===roomKey&&(!n.isTeacher||!['fire','water','wind','earth','light','dark'].includes(state.facility?.kind)||teacherElementKey(n.teacherSubject)===state.facility.kind)&&(state.subroom==='bedroom'?n.pose==='sleep':state.subroom==='tv'?n.pose==='relax':true));
+ const visitors=state.npcs.filter(n=>n.activityPlace===roomKey&&(!n.isTeacher||!['fire','water','wind','earth','light','dark'].includes(state.facility?.kind)||(teacherElementKey(n.teacherSubject)||teacherElementKey(n.element))===state.facility.kind)&&(state.subroom==='bedroom'?n.pose==='sleep':state.subroom==='tv'?n.pose==='relax':true));
  const activities=active?active.activities:r.activities;
  const roomName=active?active.name:r.title;
  const roomDesc=active?active.desc:r.desc;
