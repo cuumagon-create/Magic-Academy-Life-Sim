@@ -945,3 +945,14 @@
 .couple-history{display:grid;gap:4px;padding:10px;border-top:1px solid rgba(255,255,255,.09)}
 .couple-history>b{font-size:10px;color:#efc5d7}
 .couple-history span,.couple-history small{font-size:9px;line-height:1.45;color:#c7bec7}
+
+
+.npc-couples-panel{display:grid;gap:9px;margin:14px 0;padding:14px;border:1px solid rgba(214,170,194,.25);border-radius:14px;background:linear-gradient(145deg,rgba(47,39,55,.65),rgba(22,30,42,.88))}
+.npc-couples-panel>b{font-size:13px;color:#f0c5d9}
+.npc-couples-panel>small{font-size:10px;line-height:1.5;color:#c2bac4}
+.npc-couple-row{display:flex;align-items:center;gap:10px;padding:9px;border-radius:10px;background:rgba(255,255,255,.045)}
+.npc-couple-row>span{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:rgba(211,134,169,.16);color:#f1b8d0;font-size:16px}
+.npc-couple-row>div{display:grid;gap:4px}
+.npc-couple-row strong{font-size:11px;color:#f4e2eb}
+.npc-couple-row small{font-size:9px;color:#c5b8c5}
+.npc-couples-empty{padding:9px;border-radius:9px;background:rgba(255,255,255,.035);color:#d1c8d0;font-size:10px;line-height:1.5}
