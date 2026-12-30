@@ -224,14 +224,15 @@ function shopDailySimulation(){
  if(!stock.length)return;
  const activeNpcs=state.npcs.filter(n=>!n.graduated&&!n.isTeacher&&!n.shopEmployee);
  if(!activeNpcs.length)return;
- const customer=activeNpcs[Math.floor(Math.random()*activeNpcs.length)],wallet=shopCustomerWallet(customer);
+ activeNpcs.forEach(n=>{const cap=35+(n.grade||1)*45+(n.power||10)*3;n.shopWallet=Math.min(cap,shopCustomerWallet(n)+5+(n.grade||1)*2);});const customer=activeNpcs[Math.floor(Math.random()*activeNpcs.length)],wallet=shopCustomerWallet(customer);
  const affordable=stock.filter(item=>item.marketPrice<=wallet);
  if(!affordable.length)return;
  const preferred=affordable.filter(item=>shopItemFit(customer,item));
  const choices=preferred.length?preferred:affordable;
  const item=choices[Math.floor(Math.random()*choices.length)];
+ const academyPrice=55+(customer.grade||1)*28,pricePosition=item.marketPrice<=academyPrice*.9?.12:item.marketPrice>academyPrice*1.35?-.2:0;
  const competition=Math.min(.65,.18+(shop.level>1?0.04:0));
- const shopShare=Math.min(.92,.35+(shop.reputation||0)*.006+(shop.staff||[]).length*.12+(shop.floors>1?.1:0)-competition);
+ const shopShare=Math.min(.92,Math.max(.08,.35+(shop.reputation||0)*.006+(shop.staff||[]).length*.12+(shop.floors>1?.1:0)-competition+pricePosition));
  if(Math.random()>shopShare)return;
  const price=Math.max(1,Math.floor(item.marketPrice));customer.shopWallet=Math.max(0,wallet-price);
  const idx=state.gearBag.findIndex(x=>x.id===item.id);if(idx<0)return;
