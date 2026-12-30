@@ -795,3 +795,7 @@
 .npc-market .market-history-title{margin-top:13px}.npc-market-item small{overflow-wrap:anywhere}.npc-market .smith-item{gap:6px}.npc-market .smith-item span{min-width:0;line-height:1.4}
 
 .npc-store-card{align-items:center;padding:9px 10px;border:1px solid rgba(203,177,126,.16);border-radius:10px;background:rgba(20,34,28,.38);margin:5px 0}.npc-store-card span{display:grid;gap:3px;min-width:0}.npc-store-card small{font-size:9px;color:#aab8ac}.npc-store-card>b{white-space:nowrap;color:#e7c88c;font-size:10px}
+
+
+/* Forging target quality, failure feedback and individual item rolls */
+.smith-target-label{display:grid;gap:5px;margin-top:7px;color:#d9c69e;font-size:9px}.smith-target-label select{width:100%;max-width:170px;padding:7px;border:1px solid rgba(207,174,116,.4);border-radius:7px;background:#172b27;color:#f0dfbd;font-size:10px}.smith-recipe>div{flex:1}.smith-recipe{align-items:center}.smith-panel .smith-recipe small{overflow-wrap:anywhere}.smith-panel .smith-item span{line-height:1.5}
