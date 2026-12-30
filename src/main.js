@@ -27,7 +27,7 @@ state.academyAdmissions={open:true,capacity:12,applicants:[],nextId:1,enrolledTo
 state.academyLife={lastWeeklyDay:0,clubs:[{id:'duel',name:'Klub Duel & Taktik',icon:'⚔',desc:'Strategi duel, refleks, dan latihan elemen.'},{id:'alchemy',name:'Klub Alkimia',icon:'⚗',desc:'Ramuan, eksperimen, dan penelitian bahan.'},{id:'explore',name:'Klub Penjelajah',icon:'🧭',desc:'Ekspedisi, peta dungeon, dan kerja tim.'},{id:'arts',name:'Klub Seni Sihir',icon:'✧',desc:'Kreativitas, pertunjukan, dan ilusi.'}],conflict:null,events:[],lastInviteDay:0,pendingInvite:null,... (state.academyLife||{})};state.academyLife.lastInviteDay=state.academyLife.lastInviteDay||0;
 state.academyLife.clubCompetition={lastWeek:0,scores:{},history:[],participatedWeek:0,...(state.academyLife.clubCompetition||{})};
 state.academyLife.clubFestival={season:-1,active:false,joinedSeason:-1,results:[],history:[],trophies:{},...(state.academyLife.clubFestival||{})};
-state.academyLife.clubRivalry={lastWeek:0,incident:null,points:{duel:0,alchemy:0,explore:0,arts:0},seasonHistory:[],resolved:0,...(state.academyLife.clubRivalry||{})};
+state.academyLife.clubRivalry={lastWeek:0,season:Math.floor((state.day-1)/28),incident:null,points:{duel:0,alchemy:0,explore:0,arts:0},seasonHistory:[],resolved:0,...(state.academyLife.clubRivalry||{})};
 state.academyFamily={lastFamilyDay:0,lastVisitDay:0,mailbox:[],visits:[],... (state.academyFamily||{})};
 state.academyCalendar={lastNpcDay:0,joined:[],history:[],... (state.academyCalendar||{})};
 state.townLife={lastDay:0,visited:{},history:[],reputation:0,upgrades:{cafe:0,market:0,library:0,park:0},... (state.townLife||{})};state.townLife.visited=state.townLife.visited||{};state.townLife.upgrades={cafe:0,market:0,library:0,park:0,...(state.townLife.upgrades||{})};
@@ -1423,7 +1423,8 @@ function clubCompetitionParticipate(){
 }
 
 function clubRivalryWeekly(){
- const l=state.academyLife,r=l.clubRivalry,week=Math.floor(state.day/7);
+ const l=state.academyLife,r=l.clubRivalry,week=Math.floor(state.day/7),season=Math.floor((state.day-1)/28);
+ if(r.season!==season){const previous=l.clubs.slice().sort((a,b)=>(r.points[b.id]||0)-(r.points[a.id]||0))[0];if(previous){r.seasonHistory.unshift({season:r.season+1,club:previous.name,points:r.points[previous.id]||0});r.seasonHistory=r.seasonHistory.slice(0,8);state.notices.unshift('Juara rivalitas musim '+(r.season+1)+': '+previous.name+'.');}r.points={duel:0,alchemy:0,explore:0,arts:0};r.season=season;}
  if(r.lastWeek===week)return;r.lastWeek=week;
  const active=state.npcs.filter(n=>!n.graduated&&!n.constructionWorker&&n.club);
  l.clubs.forEach(c=>{const weekly=(l.clubCompetition.scores[c.id]||0);r.points[c.id]=(r.points[c.id]||0)+Math.floor(weekly*.35);});
@@ -1437,12 +1438,7 @@ function clubRivalryWeekly(){
    l.events.unshift({day:state.day,title:kind==='rumor'?'Isu sabotase antarklub':kind==='provocation'?'Provokasi antarklub':'Tantangan antarklub',detail:first.name+' ('+first.club+') dan '+second.name+' ('+second.club+'): '+details[kind]});
   }
  }
- const season=Math.floor((state.day-1)/28),seasonEnd=(state.day-1)%28===27;
- if(seasonEnd){
-  const winner=l.clubs.slice().sort((a,b)=>(r.points[b.id]||0)-(r.points[a.id]||0))[0];
-  if(winner){r.seasonHistory.unshift({season:season+1,club:winner.name,points:r.points[winner.id]||0});r.seasonHistory=r.seasonHistory.slice(0,8);state.notices.unshift('Peringkat persaingan musim: '+winner.name+' memimpin dengan '+(r.points[winner.id]||0)+' poin.');}
-  r.points={duel:0,alchemy:0,explore:0,arts:0};
- }
+
  l.events=l.events.slice(0,8);
 }
 function clubRivalryResolve(action){
