@@ -197,3 +197,14 @@
 .gear-item button{border:1px solid #b99862;background:#78603d;color:#fff3d9;border-radius:8px;padding:7px 9px;font-size:10px;white-space:nowrap}
 .gear-shop{background:linear-gradient(145deg,#292a30,#1b2025)}
 .muted{color:#b7b7ae;font-size:12px}
+
+.craft-panel{background:linear-gradient(145deg,#30291f,#1c2522);border:1px solid rgba(220,180,112,.34);border-radius:16px;padding:14px;margin:14px 0;color:#f4ead8}
+.material-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:12px 0 16px}
+.material-chip{background:#141d1b;border:1px solid rgba(218,184,126,.2);border-radius:10px;padding:8px 4px;text-align:center;min-width:0}
+.material-chip span{display:block;font-size:18px;color:#e5c58d}.material-chip small{display:block;font-size:9px;color:#bfc0b4;line-height:1.2;min-height:23px}.material-chip b{font-size:14px;color:#f5d99e}
+.craft-subtitle{font-size:11px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:#d5b57e;margin:14px 0 5px}
+.craft-recipe{display:flex;align-items:center;gap:9px;padding:10px 0;border-top:1px solid rgba(255,255,255,.09)}
+.craft-icon{width:35px;height:35px;flex:0 0 35px;border-radius:10px;display:grid;place-items:center;background:#3c382e;color:#f1cf8f;font-size:20px}
+.craft-copy{flex:1;min-width:0}.craft-copy b{display:block;font-size:12px;color:#f7ecd8}.craft-copy small{display:block;font-size:9px;line-height:1.4;color:#b8baae}
+.craft-copy .recipe-cost{color:#e4bd7d;margin-top:3px}.craft-copy .recipe-bonus{color:#a8d8b9}
+.craft-recipe button{border:1px solid #c4a16c;background:#79603c;color:#fff1d5;border-radius:8px;padding:8px 10px;font-size:10px;white-space:nowrap}
