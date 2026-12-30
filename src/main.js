@@ -20,7 +20,7 @@ state.championship=state.championship||{points:{Api:0,Air:0,Angin:0,Tanah:0,Caha
 state.academyOps={lastReviewDay:0,weeklyReports:[],meetings:[],...((state.academyOps)||{})};
 state.dungeonProgress=state.dungeonProgress||{floor:1,cleared:0,loot:[]};
 state.dungeonJournal=state.dungeonJournal||{monsters:[],artifacts:[],floors:[]};
-state.smithing={level:1,xp:0,workDays:0,crafted:[],...((state.smithing)||{})};state.playerShop={name:'Toko Arcanum',opened:false,reputation:0,level:1,floors:1,decor:'Kayu Klasik',staff:[],sales:[],orders:[],...((state.playerShop)||{})};state.gearBag=state.gearBag||[];state.equipment={weapon:null,armor:null,robe:null,accessory:null,...(state.equipment||{})};
+state.smithing={level:1,xp:0,workDays:0,crafted:[],...((state.smithing)||{})};state.playerShop={name:'Toko Arcanum',opened:false,reputation:0,level:1,floors:1,decor:'Kayu Klasik',staff:[],sales:[],orders:[],...((state.playerShop)||{})};state.npcMarket={listings:[],history:[],nextId:1,...(state.npcMarket||{})};state.gearBag=state.gearBag||[];state.equipment={weapon:null,armor:null,robe:null,accessory:null,...(state.equipment||{})};
 state.materials={runeDust:0,monsterCore:0,crystalShard:0,ancientEssence:0,stoneHeart:0,shadowFang:0,boneFragment:0,crystalWeb:0,mistCore:0,...(state.materials||{})};
 state.potions={health:0,mana:0,power:0,focus:0,ward:0,resonance:0,phoenix:0,...(state.potions||{})};
 state.alchemyFx=state.alchemyFx||null;
@@ -207,6 +207,51 @@ function shopListItem(id){const item=state.gearBag.find(x=>x.id===id&&x.craftedB
 function shopSetPrice(id,value){const item=state.gearBag.find(x=>x.id===id&&x.craftedByPlayer);if(!item)return;item.marketPrice=Math.max(1,Math.min(99999,Math.floor(Number(value)||1)));saveGame();}
 function shopDecorate(){const opts=[{name:'Lampu Kristal',cost:90},{name:'Etalase Rune',cost:150},{name:'Patung Familiar',cost:220}],shop=state.playerShop,next=opts.find(x=>x.name!==shop.decor);if(!next)return addNotice('Dekorasi toko sudah lengkap.');if(state.coins<next.cost)return addNotice('Koin belum mencukupi.');state.coins-=next.cost;shop.decor=next.name;shop.reputation+=3;saveGame();addNotice('Toko dihias dengan '+next.name+'.');render();}
 function shopHireStaff(name){const shop=state.playerShop,n=state.npcs.find(x=>x.name===name);if(!shop.opened)return addNotice('Buka toko terlebih dahulu.');if(!n||n.graduated||n.isTeacher||n.shopEmployee||shop.staff.length>=2)return addNotice('Kandidat pegawai tidak tersedia.');if(state.coins<100)return addNotice('Merekrut pegawai membutuhkan 100 koin.');state.coins-=100;shop.staff.push(name);n.shopEmployee=true;n.shopMorale=70;recordNpcLifeEvent(n,'Mulai bekerja di toko pemain','Direkrut sebagai pegawai '+shop.name+'.');saveGame();addNotice(name+' bergabung sebagai pegawai toko.');render();}
+function npcMarketSeed(){
+ const market=state.npcMarket; if(market.seeded)return;
+ const sellers=state.npcs.filter(n=>!n.graduated&&!n.isTeacher).slice(0,4);
+ const stockNames=[['Tongkat Pelajar Rune','weapon','⚚',{power:3,accuracy:2},'Uncommon',58],['Jubah Tenun Elemen','robe','♜',{defense:3,mana:8},'Rare',86],['Cincin Fokus Kecil','accessory','◇',{accuracy:3,control:2},'Uncommon',64],['Zirah Latihan','armor','⬡',{defense:5,health:7},'Rare',92],['Pedang Kristal Retak','weapon','⚔',{power:6,control:2},'Epic',138],['Jimat Persahabatan','accessory','♡',{health:12,defense:2},'Rare',105]];
+ sellers.forEach((n,i)=>{n.marketSeller=true;n.marketWallet=n.marketWallet||120+i*35;const base=stockNames[i%stockNames.length];market.listings.push({id:'npcgear_'+market.nextId++,seller:n.name,name:base[0],slot:base[1],icon:base[2],bonus:{...base[3]},rarity:base[4],element:n.element,price:base[5]+i*8,day:state.day});});
+ market.seeded=true;
+}
+function npcMarketDaily(){
+ const market=state.npcMarket; npcMarketSeed();
+ const sellers=state.npcs.filter(n=>n.marketSeller&&!n.isTeacher),buyers=state.npcs.filter(n=>!n.marketSeller&&!n.isTeacher);
+ if(!sellers.length||!buyers.length)return;
+ sellers.forEach(n=>{n.marketWallet=Math.min(450,(n.marketWallet||100)+12);});
+ const candidates=market.listings.slice();
+ if(!candidates.length)return;
+ const buyer=buyers[Math.floor(Math.random()*buyers.length)];
+ const affordable=candidates.filter(x=>x.seller!==buyer.name&&x.price<=(buyer.shopWallet||shopCustomerWallet(buyer)));
+ if(!affordable.length)return;
+ const item=affordable[Math.floor(Math.random()*affordable.length)],seller=state.npcs.find(n=>n.name===item.seller);
+ if(!seller)return;
+ const academyPrice=55+(buyer.grade||1)*28;
+ const buyChance=item.price>academyPrice*1.6?.12:item.price>academyPrice*1.25?.28:.48;
+ if(Math.random()>buyChance)return;
+ buyer.shopWallet=Math.max(0,(buyer.shopWallet||shopCustomerWallet(buyer))-item.price);
+ seller.marketWallet=(seller.marketWallet||0)+item.price;
+ market.listings=market.listings.filter(x=>x.id!==item.id);
+ market.history.unshift({day:state.day,item:item.name,seller:seller.name,buyer:buyer.name,price:item.price});
+ market.history=market.history.slice(0,12);
+}
+function npcMarketBuy(id){
+ npcMarketSeed();
+ const market=state.npcMarket,item=market.listings.find(x=>x.id===id);if(!item)return;
+ if(state.coins<item.price)return addNotice('Koinmu belum cukup untuk membeli '+item.name+'.');
+ state.coins-=item.price;
+ addGear({id:'market_'+item.id,name:item.name,slot:item.slot,icon:item.icon,cost:item.price,bonus:{...item.bonus},desc:'Perlengkapan yang diperdagangkan oleh '+item.seller+'.',level:1,rarity:item.rarity,element:item.element,marketBought:true});
+ market.listings=market.listings.filter(x=>x.id!==id);
+ const seller=state.npcs.find(n=>n.name===item.seller);if(seller)seller.marketWallet=(seller.marketWallet||0)+item.price;
+ market.history.unshift({day:state.day,item:item.name,seller:item.seller,buyer:state.student.name,price:item.price});market.history=market.history.slice(0,12);
+ saveGame();addNotice('Kamu membeli '+item.name+' dari '+item.seller+'.');render();
+}
+function npcMarketMarkup(){
+ npcMarketSeed();const market=state.npcMarket;
+ const rows=market.listings.map(x=>'<article class="smith-recipe npc-market-item"><div><b>'+x.icon+' '+x.name+'</b><small>'+x.rarity+' · '+x.slot+' · Elemen '+x.element+'</small><small>Penjual: '+x.seller+' · '+x.price+' koin</small></div><button data-market-buy="'+x.id+'">Beli</button></article>').join('');
+ const history=market.history.slice(0,4).map(x=>'<div class="smith-item"><span>'+x.item+' · '+x.seller+' → '+x.buyer+'</span><b>'+x.price+'</b></div>').join('');
+ return '<div class="smith-upgrades npc-market"><b>Pasar perlengkapan antar-siswa</b><p>Beberapa siswa membuka lapak sendiri. Mereka menentukan harga, mengumpulkan koin, dan saling membeli perlengkapan. Stok pasar dapat berubah setiap hari.</p>'+(rows||'<small>Lapak sedang kosong. Barang baru akan muncul saat aktivitas pasar berkembang.</small>')+'<b class="market-history-title">Transaksi pasar terbaru</b>'+(history||'<small>Belum ada transaksi antar-siswa.</small>')+'</div>';
+}
 function shopCustomerWallet(n){if(n.shopWallet==null)n.shopWallet=35+(n.grade||1)*45+(n.power||10)*3;return n.shopWallet;}
 function shopItemFit(n,item){const slotNeed=n.shopNeed||(n.shopNeed=['weapon','armor','robe','accessory'][Math.floor(Math.random()*4)]);const elementFit=!item.element||item.element===n.element;return item.slot===slotNeed&&elementFit;}
 function shopGenerateOrder(){
@@ -272,7 +317,7 @@ function shopPanel(){
  html+='<div class="smith-upgrades"><b>Pesanan khusus NPC</b>'+(orders||'<small>Belum ada pesanan. Pesanan baru dapat muncul setiap beberapa hari.</small>')+'</div>';
  html+='<div class="smith-upgrades"><b>Etalase barang</b>'+(itemRows||'<small>Tempa perlengkapan dahulu untuk mengisi etalase.</small>')+'</div>';
  html+='<div class="smith-upgrades"><b>Pegawai toko · '+shop.staff.length+'/2</b>'+(staffRows||'<small>Belum ada pegawai.</small>')+(shop.staff.length<2?hireRows:'')+'</div>';
- html+='<div class="smith-upgrades"><b>Penjualan terakhir</b>'+(sales||'<small>Belum ada transaksi.</small>')+'</div></section>';
+ html+='<div class="smith-upgrades"><b>Penjualan terakhir</b>'+(sales||'<small>Belum ada transaksi.</small>')+'</div>'+npcMarketMarkup()+'</section>';
  return html;
 }
 function smithingPanel(mode){
@@ -351,7 +396,7 @@ function evaluateNpcAcademicProgress(){
  });
 }
 
-function saveGame(){try{localStorage.setItem('arcanum-save-v1',JSON.stringify({day:state.day,hour:state.hour,minute:state.minute,coins:state.coins,gems:state.gems,energy:state.energy,mana:state.mana,hunger:state.hunger,mood:state.mood,student:state.student,appearance:state.appearance,npcs:state.npcs,inventory:state.inventory,gearBag:state.gearBag,equipment:state.equipment,materials:state.materials,potions:state.potions,potionQuality:state.potionQuality,discoveredAlchemy:state.discoveredAlchemy,alchemyBuffs:state.alchemyBuffs,quest:state.quest,weather:state.weather,player:state.player,socialTick:state.socialTick,bonds:state.bonds,romances:state.romances,giftHistory:state.giftHistory,talkHistory:state.talkHistory,playerPartner:state.playerPartner,jealousy:state.jealousy,eventHistory:state.eventHistory,socialEvents:state.socialEvents,socialEventTick:state.socialEventTick,championship:state.championship,dungeonProgress:state.dungeonProgress,dungeonJournal:state.dungeonJournal,studentLife:state.studentLife,academyOps:state.academyOps,smithing:state.smithing,playerShop:state.playerShop}))}catch(e){}}
+function saveGame(){try{localStorage.setItem('arcanum-save-v1',JSON.stringify({day:state.day,hour:state.hour,minute:state.minute,coins:state.coins,gems:state.gems,energy:state.energy,mana:state.mana,hunger:state.hunger,mood:state.mood,student:state.student,appearance:state.appearance,npcs:state.npcs,inventory:state.inventory,gearBag:state.gearBag,equipment:state.equipment,materials:state.materials,potions:state.potions,potionQuality:state.potionQuality,discoveredAlchemy:state.discoveredAlchemy,alchemyBuffs:state.alchemyBuffs,quest:state.quest,weather:state.weather,player:state.player,socialTick:state.socialTick,bonds:state.bonds,romances:state.romances,giftHistory:state.giftHistory,talkHistory:state.talkHistory,playerPartner:state.playerPartner,jealousy:state.jealousy,eventHistory:state.eventHistory,socialEvents:state.socialEvents,socialEventTick:state.socialEventTick,championship:state.championship,dungeonProgress:state.dungeonProgress,dungeonJournal:state.dungeonJournal,studentLife:state.studentLife,academyOps:state.academyOps,smithing:state.smithing,playerShop:state.playerShop,npcMarket:state.npcMarket}))}catch(e){}}
 const rooms=[
  {title:'Aula Utama',sub:'Resepsionis, ruang guru & kantor kepala sekolah',icon:'✦',color:'#c6a36e',kind:'lobby',desc:'Jantung akademi. Siswa berkumpul, menerima pengumuman, dan menemui staf sekolah.',activities:[['Sapa resepsionis','social'],['Temui kepala sekolah','headmaster']]},
  {title:'Gedung Api',sub:'Kelas, latihan, perpustakaan dan fasilitas elemen Api',icon:'♨',color:'#d97757',kind:'fire',desc:'Gedung Api memiliki ruang kelas hangat, aula latihan, perpustakaan elemen, dan fasilitas siswa.',activities:[['Latihan sihir Api','train'],['Pelajaran elemen Api','lesson'],['Belajar teori Api','study']]},
@@ -853,7 +898,7 @@ function timeLabel(){return String(state.hour).padStart(2,'0')+':'+String(state.
 function addNotice(msg){state.notices.unshift(msg);state.notices=state.notices.slice(0,3);render()}
 function advanceTime(min=30){
  state.minute+=min;while(state.minute>=60){state.minute-=60;state.hour++}
- if(state.hour>=24){state.hour=0;state.day++;state.hunger=Math.max(0,state.hunger-10);state.quest.done=Math.min(state.quest.total,state.quest.done+1);if(state.day%3===0)state.weather=['Cerah','Berawan','Kabut magis','Hujan ringan'][Math.floor(Math.random()*4)];evaluateNpcAcademicProgress();evaluateNpcTeacherCareer();runAcademyWeeklyReview();runAcademyStaffReview();shopDailySimulation();(state.playerShop?.staff||[]).forEach(name=>{if(state.coins>=8)state.coins-=8;else{const n=state.npcs.find(x=>x.name===name);if(n)n.shopMorale=Math.max(0,(n.shopMorale||70)-5);}});}
+ if(state.hour>=24){state.hour=0;state.day++;state.hunger=Math.max(0,state.hunger-10);state.quest.done=Math.min(state.quest.total,state.quest.done+1);if(state.day%3===0)state.weather=['Cerah','Berawan','Kabut magis','Hujan ringan'][Math.floor(Math.random()*4)];evaluateNpcAcademicProgress();evaluateNpcTeacherCareer();runAcademyWeeklyReview();runAcademyStaffReview();npcMarketDaily();shopDailySimulation();(state.playerShop?.staff||[]).forEach(name=>{if(state.coins>=8)state.coins-=8;else{const n=state.npcs.find(x=>x.name===name);if(n)n.shopMorale=Math.max(0,(n.shopMorale||70)-5);}});}
  if(state.hour>=22||state.hour<6)state.energy=Math.max(0,state.energy-1);
  state.hunger=Math.max(0,state.hunger-Math.floor(min/45));
 }
@@ -1252,6 +1297,7 @@ function render(){
  app.querySelectorAll('[data-shop-hire]').forEach(b=>b.addEventListener('click',()=>shopHireStaff(b.dataset.shopHire)));
  app.querySelectorAll('[data-shop-order]').forEach(b=>b.addEventListener('click',()=>shopFulfilOrder(b.dataset.shopOrder)));
  app.querySelector('[data-shop-expand]')?.addEventListener('click',shopExpand);
+ app.querySelectorAll('[data-market-buy]').forEach(b=>b.addEventListener('click',()=>npcMarketBuy(b.dataset.marketBuy)));
  app.querySelectorAll('[data-activity]').forEach(b=>b.addEventListener('click',()=>action(b.dataset.activity)));
  app.querySelector('[data-secret-claim]')?.addEventListener('click',()=>claimDungeonChest(true));
  app.querySelectorAll('[data-dungeon-action]').forEach(b=>b.addEventListener('click',()=>action(({attack:'dungeonAttack',spell:'dungeonSpell',burst:'dungeonBurst',heal:'dungeonHeal',bind:'dungeonBind',guard:'dungeonGuard',potion:'dungeonPotion',flee:'dungeonFlee'})[b.dataset.dungeonAction])));
