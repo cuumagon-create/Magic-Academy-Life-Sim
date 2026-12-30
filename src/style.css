@@ -161,3 +161,25 @@
 @keyframes monster-idle{50%{transform:translateY(-5px) scale(1.025)}}
 @keyframes telegraph-glow{50%{border-color:rgba(255,126,95,.8);box-shadow:0 0 14px rgba(255,126,95,.16)}}
 .dungeon-monster.boss .monster-art{min-width:88px;min-height:88px;font-size:52px}
+
+/* Animated spell impact, enemy strikes and boss aura */
+.dungeon-monster{position:relative;overflow:hidden}
+.dungeon-spell-effect,.dungeon-enemy-effect{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;z-index:4;opacity:0}
+.dungeon-spell-effect span,.dungeon-enemy-effect span{font-size:clamp(48px,13vw,78px);font-weight:900;text-shadow:0 0 12px currentColor,0 0 28px currentColor}
+.dungeon-spell-effect.spell-weapon{color:#fff0bd}.dungeon-spell-effect.spell-element{color:#a7e7ff}.dungeon-spell-effect.spell-burst{color:#ffb36c}.dungeon-spell-effect.spell-bind{color:#d2baff}.dungeon-spell-effect.spell-heal{color:#9bf0bf}.dungeon-spell-effect.spell-shield{color:#9fe6e5}
+.dungeon-monster.hit-weapon .dungeon-spell-effect,.dungeon-monster.hit-element .dungeon-spell-effect,.dungeon-monster.hit-burst .dungeon-spell-effect,.dungeon-monster.hit-bind .dungeon-spell-effect,.dungeon-monster.hit-heal .dungeon-spell-effect,.dungeon-monster.hit-shield .dungeon-spell-effect,.dungeon-monster.hit-potion .dungeon-spell-effect{animation:spell-impact .72s ease-out}
+.dungeon-monster.fx-impact .dungeon-enemy-effect,.dungeon-monster.fx-shadow .dungeon-enemy-effect,.dungeon-monster.fx-crystal .dungeon-enemy-effect,.dungeon-monster.fx-curse .dungeon-enemy-effect,.dungeon-monster.fx-rune .dungeon-enemy-effect,.dungeon-monster.fx-shield .dungeon-enemy-effect{animation:enemy-impact .62s ease-out}
+.dungeon-monster.fx-impact .monster-art,.dungeon-monster.fx-rune .monster-art{animation:enemy-lunge .52s ease-in-out}
+.dungeon-monster.fx-shadow .monster-art{animation:shadow-lunge .65s ease-in-out}
+.dungeon-monster.fx-crystal .monster-art{animation:crystal-shake .58s ease-in-out}
+.dungeon-monster.fx-curse .monster-art{animation:curse-pulse .8s ease-in-out}
+.dungeon-monster.boss:after{content:"";position:absolute;inset:5px;border:1px solid rgba(246,190,103,.38);border-radius:inherit;pointer-events:none;animation:boss-aura 2.3s ease-in-out infinite}
+.dungeon-monster.boss .monster-art{filter:drop-shadow(0 0 13px rgba(245,170,89,.55))}
+@keyframes spell-impact{0%{opacity:0;transform:scale(.25) rotate(-25deg)}35%{opacity:1;transform:scale(1.18) rotate(8deg)}100%{opacity:0;transform:scale(1.7) rotate(28deg)}}
+@keyframes enemy-impact{0%{opacity:0;transform:scale(.3)}40%{opacity:1;transform:scale(1.2)}100%{opacity:0;transform:scale(1.8)}}
+@keyframes enemy-lunge{0%,100%{transform:translateX(0)}35%{transform:translateX(-10px) scale(1.08)}70%{transform:translateX(7px)}}
+@keyframes shadow-lunge{0%,100%{transform:translateX(0);filter:blur(0)}45%{transform:translateX(-12px);filter:blur(2px)}}
+@keyframes crystal-shake{0%,100%{transform:rotate(0)}25%{transform:rotate(-9deg) scale(1.08)}75%{transform:rotate(9deg) scale(.96)}}
+@keyframes curse-pulse{50%{filter:drop-shadow(0 0 15px #a88be7) brightness(1.45);transform:scale(1.1)}}
+@keyframes boss-aura{50%{opacity:.35;transform:scale(.96);box-shadow:0 0 26px rgba(245,170,89,.3)}}
+@media(prefers-reduced-motion:reduce){.dungeon-monster,.dungeon-monster *,.dungeon-spell-effect,.dungeon-enemy-effect{animation:none!important}}
