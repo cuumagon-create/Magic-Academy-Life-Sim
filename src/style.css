@@ -739,3 +739,9 @@
 .academy-roster-row small{display:block;line-height:1.45;color:#b8c4b7}
 .academy-staff-review small{display:block;flex-basis:100%;color:#c4b28e;font-size:9px;line-height:1.45}
 .academy-governance .academy-staff-review{flex-wrap:wrap}
+
+
+/* Autonomous student social life and class organization */
+.academy-governance .academy-staff-review{align-items:flex-start;gap:6px}
+.academy-governance .academy-staff-review small{max-width:100%;overflow-wrap:anywhere}
+.academy-governance-subhead{margin-top:13px}
