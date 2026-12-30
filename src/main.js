@@ -1454,6 +1454,8 @@ function drawAcademy(){
  const px=pad+12+(bw-24)*(Math.max(0,Math.min(100,state.player.x||50))/100),py=top+fh*4+3;
  drawCampusCharacter(ctx,px,py,{skin:state.appearance.skin,hair:state.appearance.hairColor,color:state.student.element==='Api'?'#a9543f':state.student.element==='Air'?'#477f91':'#4d7180',robe:!!state.equipment.robe,armor:!!state.equipment.armor,weapon:!!state.equipment.weapon,trim:'#e1c58a',scale:1.08,phase:8});
  ctx.fillStyle='#fff0d4';ctx.font='bold 9px system-ui';ctx.textAlign='center';ctx.fillText(state.student.name,px,py+14);
+ const outbreak=state.dungeonOutbreak?.active;
+ if(outbreak){const colors=['#8a9b86','#a58acb','#b08c68'];for(let i=0;i<3;i++){const mx=pad+bw*(.18+i*.31)+Math.sin(state.day*2+i)*7,my=top+fh*4-18+Math.cos(state.hour+i)*3;ctx.fillStyle=colors[i];ctx.beginPath();ctx.arc(mx,my,8+i%2*2,0,Math.PI*2);ctx.fill();ctx.fillStyle='#f4d58d';ctx.beginPath();ctx.arc(mx-3,my-2,1.5,0,7);ctx.arc(mx+3,my-2,1.5,0,7);ctx.fill();ctx.fillStyle='#1b2624';ctx.font='bold 7px system-ui';ctx.textAlign='center';ctx.fillText('MONSTER',mx,my+16);}ctx.textAlign='left';}
  ctx.textAlign='left';ctx.fillStyle='#101c23c9';ctx.fillRect(9,h-31,w-18,22);ctx.fillStyle='#f0d9a8';ctx.font='600 9px system-ui';ctx.fillText('AKADEMI ARCANUM  •  '+state.weather.toUpperCase(),17,h-16);
 }
 function subroomsFor(r){
