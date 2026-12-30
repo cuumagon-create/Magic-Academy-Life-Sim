@@ -9,6 +9,23 @@
   </head>
   <body>
     <div id="app"></div>
-    <script type="module" src="/src/main.js"></script>
+    <script type="module">
+      import('/src/main.js').catch((error) => {
+        const app = document.querySelector('#app');
+        if (!app) return;
+        const panel = document.createElement('main');
+        panel.style.cssText = 'max-width:480px;margin:0 auto;padding:28px 18px;color:#f3ead9;background:#17242d;min-height:100vh;font:14px system-ui';
+        const heading = document.createElement('h2');
+        heading.textContent = 'Akademi belum berhasil dimuat';
+        heading.style.color = '#f0c987';
+        const message = document.createElement('p');
+        message.textContent = 'Kesalahan terjadi saat memulai game. Detail teknis:';
+        const detail = document.createElement('pre');
+        detail.style.cssText = 'white-space:pre-wrap;overflow-wrap:anywhere;background:#0b141b;padding:12px;border-radius:8px;color:#ffd6a5;font-size:11px';
+        detail.textContent = String(error?.stack || error?.message || error);
+        panel.append(heading, message, detail);
+        app.replaceChildren(panel);
+      });
+    </script>
   </body>
 </html>
