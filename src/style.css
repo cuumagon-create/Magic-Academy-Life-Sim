@@ -799,3 +799,7 @@
 
 /* Forging target quality, failure feedback and individual item rolls */
 .smith-target-label{display:grid;gap:5px;margin-top:7px;color:#d9c69e;font-size:9px}.smith-target-label select{width:100%;max-width:170px;padding:7px;border:1px solid rgba(207,174,116,.4);border-radius:7px;background:#172b27;color:#f0dfbd;font-size:10px}.smith-recipe>div{flex:1}.smith-recipe{align-items:center}.smith-panel .smith-recipe small{overflow-wrap:anywhere}.smith-panel .smith-item span{line-height:1.5}
+
+
+/* Academy smithing tournament */
+.smith-tournament{margin-top:14px;border:1px solid rgba(211,174,112,.28);background:linear-gradient(145deg,rgba(104,76,43,.14),rgba(19,39,34,.45))}.smith-tournament [data-tournament-item]{display:block;width:100%;max-width:100%;margin:8px 0;padding:10px;border:1px solid rgba(207,174,116,.4);border-radius:8px;background:#172b27;color:#f0dfbd;font-size:12px}.tournament-entry{padding:10px;border-radius:8px;background:rgba(199,165,105,.1);color:#ead7b4;font-size:12px}.smith-tournament .smith-materials span{display:block;margin-top:5px}
