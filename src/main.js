@@ -193,9 +193,9 @@ function evaluateNpcAcademicProgress(){
    if(n.grade===3)n.socialNote='Mempersiapkan ujian kelulusan';
   }else if(n.grade===3&&daysInGrade>=5&&npcMeetsAcademicRequirements(n,npcAcademicRequirements(3))){
    n.graduated=true;n.graduationDay=state.day;recordNpcLifeEvent(n,'Lulus Akademi Arcanum','Berhasil menyelesaikan pendidikan tingkat tiga.');
-   n.career=n.ambition==='future_teacher'||(n.growthTraits||[]).includes('scholar')?'Asisten Pengajar':'Alumni Akademi';
-   if(n.career==='Asisten Pengajar'){n.ambitionProgress=20;n.ambitionStage='Calon profesional';}
-   n.socialNote=n.career==='Asisten Pengajar'?'Memulai perjalanan sebagai asisten pengajar':'Telah lulus dan menjadi alumni';
+   n.career=n.ambition==='future_teacher'||(n.growthTraits||[]).includes('scholar')?'Guru Magang':'Alumni Akademi';
+   if(n.career==='Guru Magang'){n.ambitionProgress=20;n.ambitionStage='Calon profesional';n.teacherSince=state.day;n.teacherDays=0;n.teacherSubject=npcTeacherSubject(n);n.teacherClasses=0;n.teacherStudents=0;}
+   n.socialNote=n.career==='Guru Magang'?'Memulai karier sebagai guru magang':'Telah lulus dan menjadi alumni';
   }
  });
 }
@@ -238,6 +238,61 @@ function ambitionRoutine(n,slot){
  const p=plans[a];if(!p)return null;
  return {...p,y:p.place==='training'?1:p.place==='class'?0:2,goal:p.place==='training'?.72:p.place==='class'?.3:.7};
 }
+function npcTeacherSubject(n){
+ const ambition=n.ambition;
+ if(ambition==='potion_expert')return 'Alkimia';
+ if(ambition==='duel_champion')return 'Duel & Pertahanan';
+ if(ambition==='dungeon_explorer')return 'Dungeon & Monster';
+ if(ambition==='magic_researcher')return 'Teori Sihir';
+ return n.element||'Api';
+}
+function teacherElementKey(subject){
+ const map={Api:'fire',Air:'water',Angin:'wind',Tanah:'earth',Cahaya:'light',Bayangan:'dark'};
+ return map[subject]||null;
+}
+function npcTeacherRoutine(n){
+ const h=state.hour,subject=n.teacherSubject||npcTeacherSubject(n);
+ if(h>=8&&h<12)return {mood:'Mengajar '+subject,y:0,goal:.3,place:'class',label:'Mengajar '+subject,teacher:true};
+ if(h>=14&&h<17)return {mood:'Membimbing praktik '+subject,y:1,goal:.72,place:'training',label:'Praktik terbimbing · '+subject,teacher:true};
+ if(h>=6&&h<8)return {mood:'Menyiapkan materi pelajaran',y:2,goal:.7,place:'library',label:'Menyiapkan materi',teacher:true};
+ if(h>=17&&h<20)return {mood:'Menyusun evaluasi siswa',y:2,goal:.7,place:'library',label:'Menyusun evaluasi',teacher:true};
+ return {mood:h<6||h>=22?'Beristirahat':'Waktu pribadi',y:3,goal:.5,place:'dorm',label:'Istirahat guru',teacher:true};
+}
+function recordNpcTeacherClass(teacher,place){
+ if(!teacher.graduated||!['class','training'].includes(place))return;
+ const slot=state.day+'-'+state.hour+'-'+place;
+ teacher.teacherSlots=teacher.teacherSlots||[];
+ if(teacher.teacherSlots.includes(slot))return;
+ teacher.teacherSlots.unshift(slot);teacher.teacherSlots=teacher.teacherSlots.slice(0,12);
+ if(place==='class'){
+  teacher.teacherClasses=(teacher.teacherClasses||0)+1;
+  let taught=0;
+  state.npcs.forEach(student=>{
+   if(student===teacher||student.graduated||student.element!==teacher.element)return;
+   student.teacherStudySlots=student.teacherStudySlots||[];
+   if(student.teacherStudySlots.includes(state.day+'-'+state.hour))return;
+   student.teacherStudySlots.unshift(state.day+'-'+state.hour);student.teacherStudySlots=student.teacherStudySlots.slice(0,8);
+   student.knowledge=Math.min(100,(student.knowledge||0)+0.35);
+   student.accuracy=Math.min(100,(student.accuracy||0)+0.12);
+   taught++;
+  });
+  teacher.teacherStudents=(teacher.teacherStudents||0)+taught;
+  if(taught)teacher.lastClassSummary='Membimbing '+taught+' siswa '+teacher.element;
+ }else{
+  state.npcs.forEach(student=>{if(student!==teacher&&!student.graduated&&student.element===teacher.element){student.control=Math.min(100,(student.control||0)+0.12);}});
+ }
+}
+function evaluateNpcTeacherCareer(){
+ state.npcs.forEach(n=>{
+  if(!n.graduated||!['Guru Magang','Guru'].includes(n.career))return;
+  n.teacherSubject=n.teacherSubject||npcTeacherSubject(n);
+  n.teacherDays=Number(n.teacherDays||0);
+  if(n.career==='Guru Magang'&&state.day-Number(n.teacherSince||state.day)>=5){
+   n.career='Guru';recordNpcLifeEvent(n,'Diangkat menjadi Guru','Menyelesaikan masa pengabdian dan dipercaya mengajar '+n.teacherSubject+'.');
+   n.socialNote='Guru tetap bidang '+n.teacherSubject;
+  }
+ });
+}
 function routineFor(n){
  const h=state.hour;const needs=n.needs||{hunger:70,energy:70,fun:60,stress:20};
  if(needs.health<=25)return {mood:'Pemulihan di klinik',y:2,goal:.5,place:'clinic',label:'Memulihkan diri'};
@@ -245,6 +300,7 @@ function routineFor(n){
  if(needs.energy<22)return {mood:'Sangat lelah',y:3,goal:.5,place:'dorm',label:'Beristirahat'};
  if(needs.stress>78)return {mood:'Menenangkan diri',y:3,goal:.35,place:'dorm',label:'Menenangkan diri'};
  if(needs.fun<18&&h>=17&&h<22)return {mood:'Mencari hiburan',y:3,goal:.65,place:'dorm',label:'Bersantai bersama teman'};
+ if(n.graduated&&['Guru Magang','Guru'].includes(n.career))return npcTeacherRoutine(n);
  if(h<6||h>=22)return {mood:'Tidur',y:3,goal:.5,place:'dorm',label:'Tidur'};
  if(h<8)return {mood:'Sarapan',y:3,goal:.25,place:'canteen',label:'Sarapan'};
  if(h<12){const plan=ambitionRoutine(n,n.ambition==='duel_champion'?'class':'training');return plan|| (n.element==='Api'?{mood:'Latihan sihir',y:1,goal:.72,place:'training',label:'Berlatih'}:{mood:'Mengikuti kelas',y:0,goal:.3,place:'class',label:'Belajar di kelas'});}
@@ -448,10 +504,12 @@ function updateNpcRoutines(){
   }
   if(n.interactionTicks>0){n.interactionTicks--;if(n.interactionTicks===0){n.interactionCue='';n.interactionPartner='';}}
   if(n.activityPlace!==routine.place){n.activityPlace=routine.place;n.activityLabel=routine.label;recordNpcAmbition(n,routine.place);}
+  n.isTeacher=!!(n.graduated&&['Guru Magang','Guru'].includes(n.career));
+  if(n.isTeacher){n.teacherSubject=n.teacherSubject||npcTeacherSubject(n);recordNpcTeacherClass(n,routine.place);if(routine.place==='class'&&n.teacherDays!==state.day){n.teacherDays=state.day;n.teacherTeachingDays=(n.teacherTeachingDays||0)+1;}}
   npcAcademicRecord(n,routine.place);
   n.mood=routine.mood;n.y=routine.y;n.goal=routine.goal;
   const poses={dorm:(state.hour>=22||state.hour<6)?'sleep':'relax',canteen:'eat',class:'study',library:'read',training:'practice',clinic:'recover'};
-  n.pose=poses[routine.place]||'idle';
+  n.pose=n.isTeacher&&routine.place==='class'?'teach':n.isTeacher&&routine.place==='training'?'teach':poses[routine.place]||'idle';
   // Place each student beside the prop used by the current activity.
   const targets={training:[62,49],class:[27,50],library:[27,50],canteen:[50,51],dorm:n.pose==='sleep'?[52,48]:[48,57],clinic:[50,50]};
   const target=targets[routine.place]||[50,58];
@@ -471,7 +529,7 @@ function timeLabel(){return String(state.hour).padStart(2,'0')+':'+String(state.
 function addNotice(msg){state.notices.unshift(msg);state.notices=state.notices.slice(0,3);render()}
 function advanceTime(min=30){
  state.minute+=min;while(state.minute>=60){state.minute-=60;state.hour++}
- if(state.hour>=24){state.hour=0;state.day++;state.hunger=Math.max(0,state.hunger-10);state.quest.done=Math.min(state.quest.total,state.quest.done+1);if(state.day%3===0)state.weather=['Cerah','Berawan','Kabut magis','Hujan ringan'][Math.floor(Math.random()*4)];evaluateNpcAcademicProgress();}
+ if(state.hour>=24){state.hour=0;state.day++;state.hunger=Math.max(0,state.hunger-10);state.quest.done=Math.min(state.quest.total,state.quest.done+1);if(state.day%3===0)state.weather=['Cerah','Berawan','Kabut magis','Hujan ringan'][Math.floor(Math.random()*4)];evaluateNpcAcademicProgress();evaluateNpcTeacherCareer();}
  if(state.hour>=22||state.hour<6)state.energy=Math.max(0,state.energy-1);
  state.hunger=Math.max(0,state.hunger-Math.floor(min/45));
 }
@@ -712,7 +770,7 @@ function dungeonView(){
  const options=subroomsFor(r);
  if(!options.some(x=>x.id===state.subroom))state.subroom=options.length?options[0].id:null;
  const active=options.find(x=>x.id===state.subroom);
- const visitors=state.npcs.filter(n=>n.activityPlace===roomKey&&(state.subroom==='bedroom'?n.pose==='sleep':state.subroom==='tv'?n.pose==='relax':true));
+ const visitors=state.npcs.filter(n=>n.activityPlace===roomKey&&(!n.isTeacher||!['fire','water','wind','earth','light','dark'].includes(state.facility?.kind)||teacherElementKey(n.teacherSubject)===state.facility.kind)&&(state.subroom==='bedroom'?n.pose==='sleep':state.subroom==='tv'?n.pose==='relax':true));
  const activities=active?active.activities:r.activities;
  const roomName=active?active.name:r.title;
  const roomDesc=active?active.desc:r.desc;
@@ -739,7 +797,7 @@ function render(){
     <div class="section-head compact"><div><small>AREA AKADEMI</small><h2>Jelajahi Kampus</h2></div><span class="muted">${rooms.length} lokasi</span></div>
     <div class="room-list">${rooms.map((r,i)=>`<button class="room" data-room="${i}"><span class="room-icon" style="--room:${r.color}">${r.icon}</span><span class="room-copy"><b>${r.title}</b><small>${r.sub}</small></span><span class="chevron">›</span></button>`).join('')}</div>
     <div class="section-head compact npc-head"><div><small>KEHIDUPAN SOSIAL</small><h2>Siswa di kampus</h2></div><span class="muted">NPC aktif</span></div>
-    <div class="social-feed">${(state.socialEvents||[]).slice(0,3).map(e=>'<div class="social-feed-item"><small>HARI '+e.day+' · '+e.time+'</small><span>'+e.text+'</span></div>').join('')||'<small class="event-foot">Belum ada kabar sosial. Siswa mulai membangun hubungan seiring waktu.</small>'}</div><div class="npc-strip">${state.npcs.map(n=>`<div class="npc-card"><i style="--npc:${n.color}"></i><b>${n.name}</b><small>${n.gender||'Siswa'} · ${n.element} · ${n.personality||'Siswa'}</small><small class="npc-academic">${n.graduated?'🎓 Alumni':'Kelas '+n.grade} · Lv ${Math.floor(n.level||1)} · Kekuatan ${Math.floor(n.power||0)} · Pengetahuan ${Math.floor(n.knowledge||0)}</small>${n.graduated?'<small class="npc-career">✦ '+(n.career||'Alumni Akademi')+'</small>':''}<small>${n.socialNote||n.mood}</small><small class="npc-growth">✦ Berkembang: ${npcGrowthSummary(n)}</small><small class="npc-ambition">✦ Cita-cita: ${npcAmbitionLabel(n)} · ${npcAmbitionStage(n)} (${n.ambitionProgress||0}/20)</small><small class="npc-life-story">▤ Kisah: ${(n.lifeStory||[])[0]?.title||'Menunggu pengalaman pertama'}${(n.lifeStory||[])[0]?.detail?' — '+(n.lifeStory||[])[0].detail:''}</small><small>${bondSummary(n)}</small><small class="npc-memory">✧ ${npcMemorySummary(n)}</small><small class="romance-link">${romanceSummary(n)}</small><small class="friendship">Kedekatan ${n.friend}/100</small><div class="npc-needs"><span>Lapar <i><em style="width:${Math.round(n.needs?.hunger??70)}%"></em></i></span><span>Energi <i><em style="width:${Math.round(n.needs?.energy??70)}%"></em></i></span><span>Senang <i><em style="width:${Math.round(n.needs?.fun??60)}%"></em></i></span></div><small class="romance-link">${playerRomanceLabel(n)}</small>${n.gender&&n.gender!==state.appearance.gender?`<button class="talk-button date-button" data-date="${n.name}" ${Number(n.friend||0)<65?'disabled':''}>♡ Ajak kencan · 25 koin</button><button class="talk-button confess-button" data-confess="${n.name}" ${Number(n.friend||0)<85||state.playerPartner?'disabled':''}>♥ Ungkapkan perasaan</button>`:''}<button class="talk-button" data-talk="${n.name}">☏ Ajak bicara</button><div class="npc-gifts"><button data-gift="${n.name}" data-gift-kind="flower">Bunga · 20</button><button data-gift="${n.name}" data-gift-kind="book">Buku · 35</button><button data-gift="${n.name}" data-gift-kind="crystal">Kristal · 60</button></div><div class="npc-invites"><button data-invite="${n.name}" data-invite-kind="study">Belajar</button><button data-invite="${n.name}" data-invite-kind="train">Latihan</button><button data-invite="${n.name}" data-invite-kind="meal">Makan</button><button data-invite="${n.name}" data-invite-kind="hangout">Santai</button></div></div>`).join('')}</div>
+    <div class="social-feed">${(state.socialEvents||[]).slice(0,3).map(e=>'<div class="social-feed-item"><small>HARI '+e.day+' · '+e.time+'</small><span>'+e.text+'</span></div>').join('')||'<small class="event-foot">Belum ada kabar sosial. Siswa mulai membangun hubungan seiring waktu.</small>'}</div><div class="npc-strip">${state.npcs.map(n=>`<div class="npc-card"><i style="--npc:${n.color}"></i><b>${n.name}</b><small>${n.gender||'Siswa'} · ${n.element} · ${n.personality||'Siswa'}</small><small class="npc-academic">${n.graduated?'🎓 Alumni':'Kelas '+n.grade} · Lv ${Math.floor(n.level||1)} · Kekuatan ${Math.floor(n.power||0)} · Pengetahuan ${Math.floor(n.knowledge||0)}</small>${n.graduated?'<small class="npc-career">✦ '+(n.career||'Alumni Akademi')+(n.isTeacher?' · Bidang '+(n.teacherSubject||n.element)+' · '+(n.teacherClasses||0)+' kelas':'')+'</small>':''}${n.isTeacher?'<small class="npc-teacher">▣ Mengajar · '+(n.teacherStudents||0)+' bimbingan siswa</small>':''}<small>${n.socialNote||n.mood}</small><small class="npc-growth">✦ Berkembang: ${npcGrowthSummary(n)}</small><small class="npc-ambition">✦ Cita-cita: ${npcAmbitionLabel(n)} · ${npcAmbitionStage(n)} (${n.ambitionProgress||0}/20)</small><small class="npc-life-story">▤ Kisah: ${(n.lifeStory||[])[0]?.title||'Menunggu pengalaman pertama'}${(n.lifeStory||[])[0]?.detail?' — '+(n.lifeStory||[])[0].detail:''}</small><small>${bondSummary(n)}</small><small class="npc-memory">✧ ${npcMemorySummary(n)}</small><small class="romance-link">${romanceSummary(n)}</small><small class="friendship">Kedekatan ${n.friend}/100</small><div class="npc-needs"><span>Lapar <i><em style="width:${Math.round(n.needs?.hunger??70)}%"></em></i></span><span>Energi <i><em style="width:${Math.round(n.needs?.energy??70)}%"></em></i></span><span>Senang <i><em style="width:${Math.round(n.needs?.fun??60)}%"></em></i></span></div><small class="romance-link">${playerRomanceLabel(n)}</small>${n.gender&&n.gender!==state.appearance.gender?`<button class="talk-button date-button" data-date="${n.name}" ${Number(n.friend||0)<65?'disabled':''}>♡ Ajak kencan · 25 koin</button><button class="talk-button confess-button" data-confess="${n.name}" ${Number(n.friend||0)<85||state.playerPartner?'disabled':''}>♥ Ungkapkan perasaan</button>`:''}<button class="talk-button" data-talk="${n.name}">☏ Ajak bicara</button><div class="npc-gifts"><button data-gift="${n.name}" data-gift-kind="flower">Bunga · 20</button><button data-gift="${n.name}" data-gift-kind="book">Buku · 35</button><button data-gift="${n.name}" data-gift-kind="crystal">Kristal · 60</button></div><div class="npc-invites"><button data-invite="${n.name}" data-invite-kind="study">Belajar</button><button data-invite="${n.name}" data-invite-kind="train">Latihan</button><button data-invite="${n.name}" data-invite-kind="meal">Makan</button><button data-invite="${n.name}" data-invite-kind="hangout">Santai</button></div></div>`).join('')}</div>
    `:state.selected==='student'?`
     <div class="profile-card"><div class="avatar avatar-player equipped-avatar" style="--skin:${state.appearance.skin};--hair:${state.appearance.hairColor}">${avatarBodyMarkup()}<i></i><b>${state.appearance.gender==='Perempuan'?'♀':'♂'}</b>${equippedVisualMarkup()}</div><div><small>SISWA TAHUN PERTAMA</small><h2>${state.student.name}</h2><p>Elemen ${state.student.element} · Kelas ${state.student.grade}</p><small class="equipped-caption">✦ ${equippedVisualLabel()}</small></div></div>
     <div class="customize-card"><div class="customize-head"><div><small>IDENTITAS SISWA</small><h3>Penampilan karakter</h3></div><div class="avatar-preview equipped-avatar" id="avatar-preview" style="--skin:${state.appearance.skin};--hair:${state.appearance.hairColor}">${avatarBodyMarkup()}<i></i><b>${state.appearance.gender==='Perempuan'?'♀':'♂'}</b>${equippedVisualMarkup()}</div></div><label>Nama karakter<input data-appearance="name" maxlength="18" value="${state.student.name}"></label><div class="customize-grid"><label>Gender<select data-appearance="gender"><option>Perempuan</option><option>Laki-laki</option></select></label><label>Elemen awal<select data-appearance="element"><option>Api</option><option>Air</option><option>Angin</option><option>Tanah</option><option>Cahaya</option><option>Bayangan</option></select></label><label>Seragam<select data-appearance="uniform"><option>Jubah klasik</option><option>Seragam akademi</option><option>Jubah bangsawan</option><option>Seragam olahraga</option></select></label><label>Bentuk wajah<select data-appearance="face"><option>Oval</option><option>Bulat</option><option>Tegas</option></select></label><label>Gaya rambut<select data-appearance="hair"><option>Rambut pendek</option><option>Rambut panjang</option><option>Bergelombang</option><option>Keriting</option></select></label><label>Warna rambut<select data-appearance="hairColor"><option value="#49332e">Cokelat</option><option value="#17191e">Hitam</option><option value="#d8b76d">Pirang</option><option value="#b8c2c8">Perak</option><option value="#6489bb">Biru</option><option value="#a94e4e">Merah</option><option value="#9274b9">Ungu</option></select></label><label>Warna kulit<select data-appearance="skin"><option value="#f0c9a5">Terang</option><option value="#d9a47e">Sawo matang</option><option value="#a96f50">Cokelat</option><option value="#704832">Gelap</option></select></label></div><p class="customize-note">Penampilan hanya kosmetik dan tidak mengubah statistik atau kekuatan sihir.</p></div>
