@@ -87,6 +87,30 @@ const dungeonMonsterCatalog=[
 ];
 function journalDiscoverMonster(name,variant='normal',floor=state.dungeonProgress.floor){const j=state.dungeonJournal;j.monsters=j.monsters||[];const id=name+'|'+variant;if(!j.monsters.some(x=>x.id===id))j.monsters.push({id,name,variant,floor,day:state.day});j.floors=j.floors||[];if(!j.floors.includes(floor))j.floors.push(floor);}
 function journalDiscoverArtifact(item,floor=state.dungeonProgress.floor){const j=state.dungeonJournal;j.artifacts=j.artifacts||[];if(!j.artifacts.some(x=>x.name===item.name))j.artifacts.push({name:item.name,rarity:item.rarity||'Rare',floor,day:state.day,desc:item.desc||'Artefak dungeon yang berhasil ditemukan.'});}
+
+function rollDungeonTreasure(secret=false){
+ const roll=Math.random()*100,weights=secret?[15,25,25,20,12,3]:[52,27,14,5,1.5,.5],tiers=['Common','Uncommon','Rare','Epic','Legendary','Mythical'];let tier='Common',sum=0;
+ for(let i=0;i<weights.length;i++){sum+=weights[i];if(roll<sum){tier=tiers[i];break;}}
+ let reward='';
+ if(tier==='Common'){const coins=secret?65:35+Math.floor(Math.random()*21);state.coins+=coins;reward=coins+' koin kuno';}
+ if(tier==='Uncommon'){const key=['runeDust','monsterCore','crystalShard'][Math.floor(Math.random()*3)];state.materials[key]=(state.materials[key]||0)+2;state.coins+=25;reward='2 '+materialNames[key]+' + 25 koin';}
+ if(tier==='Rare'){const gems=secret?3:2;state.gems+=gems;state.materials.crystalShard=(state.materials.crystalShard||0)+2;reward=gems+' kristal sihir + 2 Pecahan Kristal';}
+ if(tier==='Epic'){addPotion(Math.random()<.5?'resonance':'phoenix','Epic');state.gems+=2;state.materials.ancientEssence=(state.materials.ancientEssence||0)+1;reward='Ramuan Epic + 2 kristal + Esensi Purba';}
+ if(tier==='Legendary'||tier==='Mythical'){const pool=dungeonArtifacts.filter(a=>tier==='Mythical'?a.rarity==='Mythical':a.rarity==='Legendary');const item=pool[Math.floor(Math.random()*pool.length)]||dungeonArtifacts[0];const found={...item,id:item.id+'_chest_'+Date.now()};addGear(found);journalDiscoverArtifact(found,state.dungeonProgress.floor);reward=item.name+' · '+item.rarity;}
+ return {tier,reward};
+}
+function claimDungeonChest(secret=false){
+ const d=state.dungeonProgress,m=d.map||(d.map={});
+ if(secret){if(!m.secretFound||m.secretClaimed)return addNotice('Ruang rahasia belum terbuka atau petinya sudah diklaim.');m.secretClaimed=true;}
+ else{if(m.chest)return addNotice('Peti lantai ini sudah dibuka.');m.chest=true;}
+ const drop=rollDungeonTreasure(secret);
+ if(secret){state.dungeonJournal.secrets=state.dungeonJournal.secrets||[];if(!state.dungeonJournal.secrets.includes(d.floor))state.dungeonJournal.secrets.push(d.floor);}
+ m[secret?'secretReward':'chestReward']={tier:drop.tier,reward:drop.reward};
+ d.loot=d.loot||[];d.loot.push((secret?'Ruang rahasia · ':'Peti · ')+drop.tier+': '+drop.reward);
+ d.log=(secret?'Peti rahasia terbuka! ':'Peti harta terbuka! ')+'Kelangkaan '+drop.tier+'. Kamu memperoleh '+drop.reward+'.';
+ saveGame();return addNotice(d.log);
+}
+
 function codexView(){
 const j=state.dungeonJournal,monsters=j.monsters||[],artifacts=j.artifacts||[],catalogArtifacts=artifacts.filter(x=>dungeonArtifacts.some(a=>a.name===x.name)),foundGear=state.gearBag||[];
 const monsterCards=dungeonMonsterCatalog.map(m=>{const records=monsters.filter(x=>x.name===m.name);return '<article class="codex-card '+(records.length?'discovered':'undiscovered')+'"><div class="codex-symbol">'+(records.length?'✦':'?')+'</div><div class="codex-copy"><b>'+(records.length?m.name:'Monster belum dikenal')+'</b><small>'+(records.length?m.element+' · '+m.habitat:'Temukan monster ini di dungeon untuk membuka catatannya.')+'</small><p>'+(records.length?m.lore:'Catatan masih disegel.')+'</p><small class="codex-record">'+(records.length?'Ditemukan '+records.length+' varian · pertama lantai '+Math.min(...records.map(x=>x.floor)):'Belum ditemukan')+'</small></div></article>';}).join('');
