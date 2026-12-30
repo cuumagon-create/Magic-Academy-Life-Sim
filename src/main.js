@@ -27,7 +27,7 @@ state.academyAdmissions={open:true,capacity:12,applicants:[],nextId:1,enrolledTo
 state.academyLife={lastWeeklyDay:0,clubs:[{id:'duel',name:'Klub Duel & Taktik',icon:'⚔',desc:'Strategi duel, refleks, dan latihan elemen.'},{id:'alchemy',name:'Klub Alkimia',icon:'⚗',desc:'Ramuan, eksperimen, dan penelitian bahan.'},{id:'explore',name:'Klub Penjelajah',icon:'🧭',desc:'Ekspedisi, peta dungeon, dan kerja tim.'},{id:'arts',name:'Klub Seni Sihir',icon:'✧',desc:'Kreativitas, pertunjukan, dan ilusi.'}],conflict:null,events:[],... (state.academyLife||{})};
 state.academyFamily={lastFamilyDay:0,lastVisitDay:0,mailbox:[],visits:[],... (state.academyFamily||{})};
 state.academyCalendar={lastNpcDay:0,joined:[],history:[],... (state.academyCalendar||{})};
-state.townLife={lastDay:0,visited:{},history:[],reputation:0,...(state.townLife||{})};state.townLife.visited=state.townLife.visited||{};
+state.townLife={lastDay:0,visited:{},history:[],reputation:0,upgrades:{cafe:0,market:0,library:0,park:0},... (state.townLife||{})};state.townLife.visited=state.townLife.visited||{};state.townLife.upgrades={cafe:0,market:0,library:0,park:0,...(state.townLife.upgrades||{})};
 state.dungeonJournal=state.dungeonJournal||{monsters:[],artifacts:[],floors:[]};
 state.forgeGuild={name:'Serikat Palu Arkanum',founded:false,level:1,reputation:0,treasury:0,members:[],contracts:[],history:[],rivals:[{name:'Ordo Tempa Bara',score:0},{name:'Koven Kristal',score:0},{name:'Serikat Rune Senja',score:0}],...(state.forgeGuild||{})};
 state.smithing={level:1,xp:0,workDays:0,crafted:[],mastery:0,masterpieces:0,failedAttempts:0,...((state.smithing)||{})};state.playerShop={name:'Toko Arcanum',opened:false,reputation:0,level:1,floors:1,decor:'Kayu Klasik',staff:[],sales:[],orders:[],...((state.playerShop)||{})};state.npcMarket={listings:[],history:[],nextId:1,...(state.npcMarket||{})};state.gearBag=state.gearBag||[];state.equipment={weapon:null,armor:null,robe:null,accessory:null,...(state.equipment||{})};
@@ -1303,6 +1303,22 @@ function townNpcOutingsDaily(){
  if(chosen.length>1){const a=chosen[0],b=chosen[1];a.friends=a.friends||[];b.friends=b.friends||[];if(!a.friends.includes(b.name))a.friends.push(b.name);if(!b.friends.includes(a.name))b.friends.push(a.name);a.friend=Math.min(100,(a.friend||0)+4);b.friend=Math.min(100,(b.friend||0)+4);detail+=' Mereka mengobrol dan semakin akrab.';}
  t.npcHistory=t.npcHistory||[];t.npcHistory.unshift({day:state.day,place,names:chosen.map(n=>n.name),detail});t.npcHistory=t.npcHistory.slice(0,10);t.reputation=Math.min(100,(t.reputation||0)+1);
 }
+const townUpgradeDefs=[
+{id:'cafe',name:'Renovasi Kafe',icon:'☕',desc:'Kafe lebih nyaman; kunjungan memberi tambahan mood dan pemulihan energi.',cost:100,mat:'crystalShard'},
+{id:'market',name:'Perluasan Pasar',icon:'🛍',desc:'Kios bertambah; kunjungan pasar memberi bahan tambahan.',cost:130,mat:'runeDust'},
+{id:'library',name:'Sayap Perpustakaan',icon:'📚',desc:'Koleksi arsip bertambah; belajar di kota memberi pengetahuan ekstra.',cost:150,mat:'ancientEssence'},
+{id:'park',name:'Taman Kota',icon:'🌿',desc:'Area hijau diperluas; kegiatan taman memberi mood dan adaptasi ekstra.',cost:110,mat:'stoneHeart'}
+];
+function townUpgrade(id){
+ const d=townUpgradeDefs.find(x=>x.id===id),t=state.townLife;if(!d)return;const level=t.upgrades[id]||0;
+ if(level>=3)return addNotice(d.name+' sudah mencapai level maksimum.');
+ const coins=Math.round(d.cost*Math.pow(1.7,level)),materials=level+1;
+ if((t.reputation||0)<(level+1)*3)return addNotice('Reputasi kota belum cukup. Butuh '+((level+1)*3)+' reputasi.');
+ if(state.coins<coins)return addNotice('Koin belum cukup. Butuh '+coins+' koin.');
+ if((state.materials[d.mat]||0)<materials)return addNotice('Bahan belum cukup. Butuh '+materials+' '+d.mat+'.');
+ state.coins-=coins;state.materials[d.mat]-=materials;t.upgrades[id]=level+1;t.reputation=Math.min(100,t.reputation+2);
+ addNotice(d.name+' berhasil ditingkatkan ke level '+(level+1)+'!');saveGame();render();
+}
 function townActivity(id){
  const p=townPlaces.find(x=>x.id===id),t=state.townLife;if(!p)return;
  const key=String(state.day),used=t.visited[key]||[];
@@ -1312,10 +1328,10 @@ function townActivity(id){
  state.coins-=p.cost;state.energy-=p.energy;used.push(id);t.visited[key]=used;
  const eligible=state.npcs.filter(n=>!n.graduated&&!n.constructionWorker),meet=eligible.length&&Math.random()<.68?eligible[Math.floor(Math.random()*eligible.length)]:null;
  let detail='';
- if(id==='cafe'){state.mood=Math.min(100,state.mood+9);state.hunger=Math.min(100,state.hunger+14);detail='Mood +9 dan rasa lapar berkurang.';}
- if(id==='park'){state.mood=Math.min(100,state.mood+8);state.student.adaptation=Math.min(100,(state.student.adaptation||0)+2);detail='Mood +8 dan adaptasi +2.';}
- if(id==='market'){const mats=['runeDust','crystalShard','monsterCore'];const mat=mats[Math.floor(Math.random()*mats.length)];state.materials[mat]=(state.materials[mat]||0)+1;detail='Menemukan 1 '+({runeDust:'Rune Dust',crystalShard:'Crystal Shard',monsterCore:'Monster Core'}[mat])+' dari pedagang.';}
- if(id==='library'){state.student.knowledge=(state.student.knowledge||0)+2;state.student.xp=(state.student.xp||0)+5;detail='Pengetahuan +2 dan XP +5.';}
+ if(id==='cafe'){const bonus=state.townLife.upgrades.cafe||0;state.mood=Math.min(100,state.mood+9+bonus*3);state.energy=Math.min(100,state.energy+bonus*2);state.hunger=Math.min(100,state.hunger+14);detail='Mood +'+(9+bonus*3)+', energi +'+(bonus*2)+' dan rasa lapar berkurang.';}
+ if(id==='park'){const bonus=state.townLife.upgrades.park||0;state.mood=Math.min(100,state.mood+8+bonus*2);state.student.adaptation=Math.min(100,(state.student.adaptation||0)+2+bonus);detail='Mood +'+(8+bonus*2)+' dan adaptasi +'+(2+bonus)+'.';}
+ if(id==='market'){const mats=['runeDust','crystalShard','monsterCore'];const mat=mats[Math.floor(Math.random()*mats.length)],qty=1+(state.townLife.upgrades.market||0);state.materials[mat]=(state.materials[mat]||0)+qty;detail='Menemukan '+qty+' '+({runeDust:'Rune Dust',crystalShard:'Crystal Shard',monsterCore:'Monster Core'}[mat])+' dari pedagang.';}
+ if(id==='library'){const bonus=state.townLife.upgrades.library||0;state.student.knowledge=(state.student.knowledge||0)+2+bonus;state.student.xp=(state.student.xp||0)+5+bonus*2;detail='Pengetahuan +'+(2+bonus)+' dan XP +'+(5+bonus*2)+'.';}
  if(id==='arcade'){const win=Math.random()<.58;if(win){state.coins+=28;state.student.agility=(state.student.agility||0)+2;detail='Menang permainan! Hadiah 28 koin dan kelincahan +2.';}else{state.student.agility=(state.student.agility||0)+1;detail='Belum menang, tetapi kelincahan meningkat +1.';}}
  if(id==='plaza'){state.mood=Math.min(100,state.mood+6);detail='Mood +6 setelah menikmati pertunjukan kota.';}
  if(meet){meet.friend=Math.min(100,(meet.friend||0)+5);meet.moodScore=Math.min(100,(meet.moodScore||60)+2);meet.socialNote='Bertemu '+state.student.name+' di '+p.name;rememberNpc(meet,'places',p.name);recordNpcLifeEvent(meet,'Bertemu di '+p.name,'Menghabiskan waktu bersama '+state.student.name+' di kota.');detail+=' Bertemu '+meet.name+'; kedekatan +5.';}
@@ -1324,7 +1340,7 @@ function townActivity(id){
 }
 function townDistrictPanel(){
  const t=state.townLife,used=t.visited[String(state.day)]||[],recent=t.history.slice(0,3);
- return '<section class="town-district-panel"><div class="town-head"><div><small>KEHIDUPAN DI LUAR KAMPUS</small><b>🏙 Distrik Kota Arcanum</b><p>Keluar dari akademi untuk beristirahat, berbelanja, belajar, dan bertemu teman.</p></div><strong>'+t.reputation+'<small>reputasi kota</small></strong></div><div class="town-grid">'+townPlaces.map(p=>'<article class="town-place"><span>'+p.icon+'</span><div><b>'+p.name+'</b><small>'+p.desc+'</small><small>Biaya '+(p.cost?p.cost+' koin':'Gratis')+' · Energi '+p.energy+' · '+p.time+' menit</small></div><button data-town-visit="'+p.id+'" '+(used.includes(p.id)?'disabled':'')+'>'+(used.includes(p.id)?'Dikunjungi':'Kunjungi')+'</button></article>').join('')+'</div>'+(recent.length?'<div class="town-history"><b>Aktivitas kota terakhir</b>'+recent.map(x=>'<small>Hari '+x.day+' · '+x.place+' — '+x.detail+'</small>').join('')+'</div>':'<small class="town-history">Belum ada kunjungan. Setiap tempat dapat dikunjungi sekali per hari.</small>')+'</section>';
+ return '<section class="town-district-panel"><div class="town-head"><div><small>KEHIDUPAN DI LUAR KAMPUS</small><b>🏙 Distrik Kota Arcanum</b><p>Keluar dari akademi untuk beristirahat, berbelanja, belajar, dan bertemu teman.</p></div><strong>'+t.reputation+'<small>reputasi kota</small></strong></div><div class="town-upgrades"><b>Pengembangan distrik</b>'+townUpgradeDefs.map(d=>{const lv=t.upgrades[d.id]||0,cost=Math.round(d.cost*Math.pow(1.7,lv));return '<article class="town-upgrade"><span>'+d.icon+'</span><div><b>'+d.name+' · Lv.'+lv+'/3</b><small>'+d.desc+'</small><small>Biaya berikutnya: '+(lv>=3?'Maksimum':cost+' koin · '+(lv+1)+' '+d.mat+' · '+((lv+1)*3)+' reputasi')+'</small></div><button data-town-upgrade="'+d.id+'" '+(lv>=3?'disabled':'')+'>Tingkatkan</button></article>';}).join('')+'</div><div class="town-grid">'+townPlaces.map(p=>'<article class="town-place"><span>'+p.icon+'</span><div><b>'+p.name+'</b><small>'+p.desc+'</small><small>Biaya '+(p.cost?p.cost+' koin':'Gratis')+' · Energi '+p.energy+' · '+p.time+' menit</small></div><button data-town-visit="'+p.id+'" '+(used.includes(p.id)?'disabled':'')+'>'+(used.includes(p.id)?'Dikunjungi':'Kunjungi')+'</button></article>').join('')+'</div>'+(recent.length?'<div class="town-history"><b>Aktivitas kota terakhir</b>'+recent.map(x=>'<small>Hari '+x.day+' · '+x.place+' — '+x.detail+'</small>').join('')+'</div>':'<small class="town-history">Belum ada kunjungan. Setiap tempat dapat dikunjungi sekali per hari.</small>')+'</section>';
 }
 function academyLifeWeekly(){const l=state.academyLife;if(l.lastWeeklyDay===state.day||state.day%7!==3)return;l.lastWeeklyDay=state.day;const s=state.npcs.filter(n=>!n.graduated&&!n.constructionWorker);s.forEach(n=>{n.friends=n.friends||[];n.adaptation=Math.min(100,(n.adaptation||0)+8);if(!n.club)n.club=l.clubs[Math.floor(Math.random()*l.clubs.length)].id;});if(s.length>1){const a=s[Math.floor(Math.random()*s.length)],b=s.filter(n=>n!==a)[Math.floor(Math.random()*(s.length-1))];if(a.friends.includes(b.name)){a.friend=Math.min(100,(a.friend||0)+4);b.friend=Math.min(100,(b.friend||0)+4);l.events.unshift({day:state.day,title:'Persahabatan semakin erat',detail:a.name+' dan '+b.name+' menghabiskan waktu bersama.'});}else if(Math.random()<.62){a.friends.push(b.name);b.friends=b.friends||[];b.friends.push(a.name);a.friend=Math.min(100,(a.friend||0)+5);b.friend=Math.min(100,(b.friend||0)+5);l.events.unshift({day:state.day,title:'Dua siswa menjadi teman',detail:a.name+' dan '+b.name+' mulai akrab di akademi.'});}else if(!l.conflict&&Math.random()<.42){l.conflict={a:a.name,b:b.name,reason:['Perselisihan saat latihan duel','Perbedaan pendapat dalam eksperimen','Persaingan ketua klub'][Math.floor(Math.random()*3)],created:state.day};a.rival=b.name;b.rival=a.name;l.events.unshift({day:state.day,title:'Konflik antar siswa',detail:a.name+' dan '+b.name+' berselisih.'});}}l.events=l.events.slice(0,8);if(l.events[0])state.notices.unshift(l.events[0].title+': '+l.events[0].detail);saveGame();}
 function academyLifeJoinClub(id){const c=state.academyLife.clubs.find(x=>x.id===id);if(!c)return;state.student.club=id;state.student.clubSince=state.day;addNotice('Kamu bergabung dengan '+c.name+'.');saveGame();render();}
@@ -1898,6 +1914,7 @@ function render(){
  app.querySelectorAll('[data-family-read]').forEach(b=>b.addEventListener('click',()=>academyFamilyRead(b.dataset.familyRead)));
  app.querySelector('[data-calendar-join]')?.addEventListener('click',academyCalendarJoin);
  app.querySelectorAll('[data-town-visit]').forEach(b=>b.addEventListener('click',()=>townActivity(b.dataset.townVisit)));
+ app.querySelectorAll('[data-town-upgrade]').forEach(b=>b.addEventListener('click',()=>townUpgrade(b.dataset.townUpgrade)));
  app.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>{state.selected=b.dataset.tab;state.facility=null;state.subroom=null;render()}));
  app.querySelectorAll('[data-room]').forEach(b=>b.addEventListener('click',()=>{state.facility=rooms[Number(b.dataset.room)];state.subroom=null;state.selected='facility';render()}));
  app.querySelectorAll('[data-subroom]').forEach(b=>b.addEventListener('click',()=>{state.subroom=b.dataset.subroom;state.player={x:50,y:72};render()}));
