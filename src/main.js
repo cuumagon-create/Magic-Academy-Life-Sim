@@ -1976,21 +1976,31 @@ function render(){
    ${state.selected==='campus'?`
     <div class="campus-frame"><canvas id="academy" aria-label="Ilustrasi kampus akademi sihir"></canvas><div class="canvas-tag"><span class="live-dot"></span> SIMULASI BERJALAN</div></div>
     ${outbreakMarkup()}
-    ${academyDefensePanel()}
-    ${dungeonGuildPanel()}
-    ${territoryWarPanel()}
-    ${academyExpansionPanel()}
-    ${academyFinancePanel()}
-    ${academyAdmissionsPanel()}
-    ${academyLifePanel()}
-    ${academyFamilyPanel()}
-    ${academyCalendarPanel()}
-    ${townDistrictPanel()}
+    <details class="campus-management">
+     <summary><span class="management-mark">✧</span><span><b>Manajemen Akademi</b><small>Guild · Pertahanan · Keuangan · Kalender · Kota</small></span><strong>＋</strong></summary>
+     <div class="management-content">
+      ${academyDefensePanel()}
+      ${dungeonGuildPanel()}
+      ${territoryWarPanel()}
+      ${academyExpansionPanel()}
+      ${academyFinancePanel()}
+      ${academyAdmissionsPanel()}
+      ${academyLifePanel()}
+      ${academyFamilyPanel()}
+      ${academyCalendarPanel()}
+      ${townDistrictPanel()}
+     </div>
+    </details>
+    <details class="campus-management secondary-management">
+     <summary><span class="management-mark">▤</span><span><b>Agenda & Peringkat</b><small>Rutinitas · Festival · Kejuaraan</small></span><strong>＋</strong></summary>
+     <div class="management-content">
     <div class="schedule-card"><div class="schedule-heading"><small>JADWAL HARI INI</small><b>Rutinitas akademi</b></div><div class="schedule-line"><span>06.00</span><i></i><b>Bangun & sarapan</b></div><div class="schedule-line"><span>08.00</span><i></i><b>Pelajaran elemen</b></div><div class="schedule-line"><span>12.00</span><i></i><b>Makan siang</b></div><div class="schedule-line"><span>14.00</span><i></i><b>Latihan & perpustakaan</b></div><div class="schedule-line"><span>18.00</span><i></i><b>Waktu sosial di asrama</b></div><div class="schedule-line"><span>22.00</span><i></i><b>Istirahat malam</b></div></div>\n    <div class="academy-events"><div class="event-heading"><small>AGENDA KHUSUS</small><b>Acara kehidupan akademi</b><span>Ikuti kegiatan bersama siswa lain</span></div><div class="event-buttons"><button data-event="festival"><i>✿</i><b>Festival Musim</b><small>Persahabatan & suasana meriah</small></button><button data-event="dance"><i>♫</i><b>Pesta Dansa</b><small>Habiskan waktu dengan teman atau pasangan</small></button><button data-event="tournament"><i>⚔</i><b>Turnamen Sihir</b><small>Uji kekuatan dan raih hadiah</small></button></div><small class="event-foot">${state.eventHistory?.[state.day]?'Kamu sudah mengikuti satu acara hari ini.':'Acara dapat diikuti sekali setiap hari.'}</small></div>
     <section class="championship-card"><div class="event-heading"><small>PERINGKAT INDIVIDU</small><b>Jalur menuju dungeon</b><span>Jumlah kemenangan duel menentukan posisi siswa.</span></div><div class="house-rankings">${individualRankings().map((r,i)=>'<div class="house-rank"><b>#'+(i+1)+'</b><span>'+r.name+' · '+r.element+'</span><strong>'+r.wins+' menang</strong></div>').join('')}</div><small class="event-foot">Peringkatmu: #${individualRankings().findIndex(x=>x.player)+1} · Tingkat ${state.student.grade} · ${playerDungeonEligible()?'Memenuhi syarat dungeon':'Belum memenuhi syarat dungeon'}</small></section>
     <section class="championship-card"><div class="event-heading"><small>KEJUARAAN ANTAR ELEMEN</small><b>Papan peringkat akademi</b><span>Poin diperoleh dari duel dan pertandingan resmi.</span></div><div class="house-rankings">${championshipRankings().map((r,i)=>`<div class="house-rank"><b>#${i+1}</b><span>${r.house}</span><strong>${r.points} poin</strong></div>`).join('')}</div><div class="championship-history">${(state.championship.history||[]).slice(0,3).map(e=>`<small>Hari ${e.day} · ${e.house} +${e.points} · ${e.reason}</small>`).join('')||'<small>Belum ada pertandingan tercatat.</small>'}</div></section>
     <div class="quick-actions"><button data-action="train"><span>✧</span><b>Latihan</b><small>+ Kekuatan</small></button><button data-action="study"><span>▤</span><b>Belajar</b><small>+ Pengetahuan</small></button><button data-action="rest"><span>☾</span><b>Istirahat</b><small>+ Energi</small></button><button data-action="duel"><span>⚔</span><b>Duel</b><small>+ Koin</small></button></div>
     <div class="quest-card"><div><small>MISI HARIAN</small><b>${state.quest.title}</b><span>${state.quest.done}/${state.quest.total} aktivitas · Hadiah ${state.quest.reward} koin</span></div><div class="quest-progress"><i style="width:${state.quest.done/state.quest.total*100}%"></i></div></div>
+     </div>
+    </details>
     <div class="section-head compact"><div><small>AREA AKADEMI</small><h2>Jelajahi Kampus</h2></div><span class="muted">${rooms.length} lokasi</span></div>
     <div class="room-list">${rooms.map((r,i)=>`<button class="room" data-room="${i}"><span class="room-icon" style="--room:${r.color}">${r.icon}</span><span class="room-copy"><b>${r.title}</b><small>${r.sub}</small></span><span class="chevron">›</span></button>`).join('')}</div>
     <div class="section-head compact npc-head"><div><small>KEHIDUPAN SOSIAL</small><h2>Siswa di kampus</h2></div><span class="muted">NPC aktif</span></div>
