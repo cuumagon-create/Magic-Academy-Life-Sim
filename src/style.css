@@ -956,3 +956,5 @@
 .npc-couple-row strong{font-size:11px;color:#f4e2eb}
 .npc-couple-row small{font-size:9px;color:#c5b8c5}
 .npc-couples-empty{padding:9px;border-radius:9px;background:rgba(255,255,255,.035);color:#d1c8d0;font-size:10px;line-height:1.5}
+
+.npc-couple-memory{display:block;margin-top:3px;color:#e3b9cc!important;font-size:9px!important;line-height:1.45}
