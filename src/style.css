@@ -768,3 +768,12 @@
 .smith-upgrades{display:grid;gap:8px;margin-top:14px}
 .smith-upgrades>b{font-size:12px;color:#e4c78d}
 .smith-item{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-top:1px solid rgba(255,255,255,.07);font-size:10px;color:#d8d7cb}
+
+
+/* Player-owned equipment shop management */
+.player-shop-panel .shop-field{display:grid;gap:6px;margin:12px 0;color:#e4c78d;font-size:11px}
+.player-shop-panel input{width:100%;min-width:0;padding:9px;border:1px solid rgba(198,163,110,.38);border-radius:8px;background:#17211e;color:#f3ead9}
+.player-shop-panel .shop-summary,.player-shop-panel .shop-decor{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:10px 0;padding:10px;border-radius:10px;background:rgba(255,255,255,.04);font-size:10px;color:#d8cfbd}
+.player-shop-panel button{border:1px solid rgba(207,174,116,.5);border-radius:9px;background:#8b6840;color:#fff3db;padding:8px 11px;font-size:10px;font-weight:700}
+.player-shop-panel .smith-recipe label{display:grid;gap:4px;color:#cbbd9f;font-size:9px}
+.player-shop-panel .smith-recipe input{max-width:130px;padding:6px}
