@@ -1383,7 +1383,7 @@ function clubCompetitionWeekly(){
  active.forEach(n=>{if(!n.club)n.club=l.clubs[Math.floor(Math.random()*l.clubs.length)].id;const gain=4+Math.floor((n.knowledge||0)/18)+Math.floor((n.power||0)/20)+Math.floor(Math.random()*7);n.clubWeeklyPoints=(n.clubWeeklyPoints||0)+gain;});
  l.clubs.forEach(club=>{c.scores[club.id]=active.filter(n=>n.club===club.id).reduce((sum,n)=>sum+(n.clubWeeklyPoints||0),0)+(state.student.club===club.id?(state.student.clubWeeklyPoints||0):0);});
  const ranked=l.clubs.slice().sort((a,b)=>(c.scores[b.id]||0)-(c.scores[a.id]||0)),winner=ranked[0];
- const topNpc=active.slice().sort((a,b)=>(b.clubWeeklyPoints||0)-(a.clubWeeklyPoints||0))[0];
+ const topNpc=winner?active.filter(n=>n.club===winner.id).sort((a,b)=>(b.clubWeeklyPoints||0)-(a.clubWeeklyPoints||0))[0]:null;
  if(winner&&(c.scores[winner.id]||0)>0){c.history.unshift({week,day:state.day,club:winner.name,score:c.scores[winner.id],member:topNpc?.name||'—'});c.history=c.history.slice(0,8);if(state.student.club===winner.id){state.coins+=45;state.student.xp=(state.student.xp||0)+18;addNotice('Klubmu memenangkan kompetisi mingguan! Hadiah 45 koin dan 18 XP.');}else state.notices.unshift('Kompetisi klub: '+winner.name+' menjadi juara pekan ini.');if(topNpc){topNpc.clubAwards=(topNpc.clubAwards||0)+1;topNpc.moodScore=Math.min(100,(topNpc.moodScore||60)+5);}}
  active.forEach(n=>{n.clubWeeklyPoints=0;});state.student.clubWeeklyPoints=0;c.participatedWeek=0;
  l.events.unshift({day:state.day,title:'Hasil kompetisi klub',detail:winner?winner.name+' memenangkan pekan ini. Anggota terbaik: '+(topNpc?.name||'belum ada')+'.':'Belum ada klub yang memperoleh poin.'});l.events=l.events.slice(0,8);
