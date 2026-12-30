@@ -38,7 +38,7 @@ Every push to `main` and every pull request targeting `main` runs the production
    - `CLOUDFLARE_ACCOUNT_ID`: the Cloudflare account ID.
 4. Push to `main`, or manually run **Deploy Magic Academy Life Sim to Cloudflare Pages** from the Actions tab.
 
-The deployment workflow builds `dist/` and publishes it to the `main` branch deployment on Cloudflare Pages. If the Cloudflare secrets are not configured, the workflow still builds the app but skips deployment and reports what is missing.
+The deployment workflow builds `dist/` and publishes it to the `main` branch deployment on Cloudflare Pages. Once both repository secrets are configured, every push to `main` automatically starts a fresh Cloudflare Pages deployment. If either secret is missing, the workflow still builds the app but skips deployment and reports what is missing.
 
 ### Build locally
 
