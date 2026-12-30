@@ -254,3 +254,10 @@
 .alchemy-consume b{font-size:10px;letter-spacing:.08em}
 .alchemy-consume.potion-health{color:#a8f0c0}.alchemy-consume.potion-mana{color:#9edfff}.alchemy-consume.potion-power,.alchemy-consume.potion-resonance{color:#ffd18a}.alchemy-consume.potion-focus{color:#c7b5ff}.alchemy-consume.potion-ward{color:#9fe7e2}
 @keyframes alchemy-toast{0%{opacity:0;transform:translateY(8px) scale(.96)}25%{opacity:1;transform:translateY(0) scale(1)}78%{opacity:1}100%{opacity:.88;transform:translateY(-2px)}}
+
+/* Persistent alchemy aura: clear potion feedback, retain readable buff indicators */
+.active-alchemy.aura-charged{position:relative;overflow:hidden;border-color:rgba(213,177,255,.68);background:linear-gradient(115deg,rgba(100,72,139,.32),rgba(43,83,70,.26));box-shadow:0 0 18px rgba(180,137,237,.16),inset 0 0 22px rgba(180,137,237,.1)}
+.active-alchemy.aura-charged:before{content:"";position:absolute;inset:-40% auto -40% -25%;width:28%;background:linear-gradient(90deg,transparent,rgba(228,205,255,.15),transparent);transform:rotate(18deg);animation:alchemy-aura-sweep 3.8s ease-in-out infinite;pointer-events:none}
+.alchemy-effect-list{display:flex;flex-wrap:wrap;gap:6px}.alchemy-effect-list span{padding:5px 8px;border:1px solid rgba(226,202,255,.24);border-radius:999px;background:rgba(20,24,32,.42);color:#f3e4ff;font-size:10px;font-weight:750}
+@keyframes alchemy-aura-sweep{0%,30%{transform:translateX(-30px) rotate(18deg);opacity:0}65%{opacity:1}100%{transform:translateX(250px) rotate(18deg);opacity:0}}
+@media(prefers-reduced-motion:reduce){.active-alchemy.aura-charged:before{animation:none}}
