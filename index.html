@@ -22,7 +22,7 @@
         message.textContent = 'Kesalahan terjadi saat memulai game. Detail teknis:';
         const detail = document.createElement('pre');
         detail.style.cssText = 'white-space:pre-wrap;overflow-wrap:anywhere;background:#0b141b;padding:12px;border-radius:8px;color:#ffd6a5;font-size:11px';
-        detail.textContent = String(error?.stack || error?.message || error);
+        detail.textContent = ['Nama: ' + (error?.name || 'Error tidak diketahui'), 'Pesan: ' + (error?.message || String(error)), 'Stack: ' + (error?.stack || '(tidak tersedia)')].join('\\n\\n');
         panel.append(heading, message, detail);
         app.replaceChildren(panel);
       });
