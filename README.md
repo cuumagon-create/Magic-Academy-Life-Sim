@@ -23,3 +23,29 @@ npm run preview
 - Campus facility navigation
 
 The project uses original academy-themed visuals and code. It takes broad structural inspiration from classic portrait life-simulation games; it does not include their proprietary art or code.
+
+
+## Automated build and deployment
+
+Every push to `main` and every pull request targeting `main` runs the production build through GitHub Actions.
+
+### Cloudflare Pages setup
+
+1. In Cloudflare, create a **Pages** project named `magic-academy-life-sim`.
+2. In GitHub, open **Settings → Secrets and variables → Actions** for this repository.
+3. Add these repository secrets:
+   - `CLOUDFLARE_API_TOKEN`: an API token with Cloudflare Pages edit permission for the account.
+   - `CLOUDFLARE_ACCOUNT_ID`: the Cloudflare account ID.
+4. Push to `main`, or manually run **Deploy Magic Academy Life Sim to Cloudflare Pages** from the Actions tab.
+
+The deployment workflow builds `dist/` and publishes it to the `main` branch deployment on Cloudflare Pages. If the Cloudflare secrets are not configured, the workflow still builds the app but skips deployment and reports what is missing.
+
+### Build locally
+
+```bash
+npm install
+npm run build
+npm run preview
+```
+
+The production output is generated in `dist/`.
