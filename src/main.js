@@ -273,13 +273,31 @@ function teacherElementKey(subject){
  const map={Api:'fire',Air:'water',Angin:'wind',Tanah:'earth',Cahaya:'light',Bayangan:'dark'};
  return map[subject]||null;
 }
+function teacherSubjectMatchesStudent(teacher,student){
+ const subject=teacher.teacherSubject||teacher.element;
+ if(['Duel & Pertahanan','Alkimia & Ramuan','Dungeon & Monster','Teori Sihir'].includes(subject))return true;
+ return student.element===subject;
+}
+function teacherScheduleFor(n){
+ const subject=n.teacherSubject||n.element||'Teori Sihir',elemental=['Api','Air','Angin','Tanah','Cahaya','Bayangan'].includes(subject);
+ const room=elemental?subject:'Aula Utama';
+ return [
+  {start:6,end:8,place:'library',title:'Persiapan materi',room:'Perpustakaan guru'},
+  {start:8,end:10,place:'class',title:'Pelajaran '+subject,room:'Kelas '+room},
+  {start:10,end:12,place:'class',title:'Diskusi & penilaian '+subject,room:'Kelas '+room},
+  {start:12,end:14,place:'canteen',title:'Istirahat makan siang',room:'Kantin'},
+  {start:14,end:16,place:'training',title:'Praktik terbimbing '+subject,room:elemental?'Ruang latihan '+room:'Arena latihan'},
+  {start:16,end:17,place:'library',title:'Konsultasi & koreksi tugas',room:'Perpustakaan guru'},
+  {start:17,end:19,place:'library',title:'Evaluasi perkembangan siswa',room:'Ruang guru'},
+  {start:19,end:22,place:'dorm',title:'Waktu pribadi',room:'Asrama staf'},
+  {start:22,end:24,place:'dorm',title:'Istirahat malam',room:'Asrama staf'},
+  {start:0,end:6,place:'dorm',title:'Istirahat malam',room:'Asrama staf'}
+ ];
+}
 function npcTeacherRoutine(n){
- const h=state.hour,subject=n.teacherSubject||npcTeacherSubject(n);
- if(h>=8&&h<12)return {mood:'Mengajar '+subject,y:0,goal:.3,place:'class',label:'Mengajar '+subject,teacher:true};
- if(h>=14&&h<17)return {mood:'Membimbing praktik '+subject,y:1,goal:.72,place:'training',label:'Praktik terbimbing · '+subject,teacher:true};
- if(h>=6&&h<8)return {mood:'Menyiapkan materi pelajaran',y:2,goal:.7,place:'library',label:'Menyiapkan materi',teacher:true};
- if(h>=17&&h<20)return {mood:'Menyusun evaluasi siswa',y:2,goal:.7,place:'library',label:'Menyusun evaluasi',teacher:true};
- return {mood:h<6||h>=22?'Beristirahat':'Waktu pribadi',y:3,goal:.5,place:'dorm',label:'Istirahat guru',teacher:true};
+ const slot=teacherScheduleFor(n).find(x=>state.hour>=x.start&&state.hour<x.end)||teacherScheduleFor(n)[0];
+ const poses={class:{y:0,goal:.3},training:{y:1,goal:.72},library:{y:2,goal:.7},canteen:{y:3,goal:.5},dorm:{y:3,goal:.5}};
+ return {mood:slot.title,y:poses[slot.place].y,goal:poses[slot.place].goal,place:slot.place,label:slot.title+' · '+slot.room,teacher:true,teacherRoom:slot.room};
 }
 function recordNpcTeacherClass(teacher,place){
  if(!teacher.graduated||!['class','training'].includes(place))return;
@@ -291,18 +309,18 @@ function recordNpcTeacherClass(teacher,place){
   teacher.teacherClasses=(teacher.teacherClasses||0)+1;
   let taught=0;
   state.npcs.forEach(student=>{
-   if(student===teacher||student.graduated||student.element!==teacher.element)return;
+   if(student===teacher||student.graduated||!teacherSubjectMatchesStudent(teacher,student))return;
    student.teacherStudySlots=student.teacherStudySlots||[];
    if(student.teacherStudySlots.includes(state.day+'-'+state.hour))return;
    student.teacherStudySlots.unshift(state.day+'-'+state.hour);student.teacherStudySlots=student.teacherStudySlots.slice(0,8);
    student.knowledge=Math.min(100,(student.knowledge||0)+0.35);
-   student.accuracy=Math.min(100,(student.accuracy||0)+0.12);
+   student.accuracy=Math.min(100,(student.accuracy||0)+0.12);student.favoriteTeacher=student.favoriteTeacher||teacher.name;
    taught++;
   });
   teacher.teacherStudents=(teacher.teacherStudents||0)+taught;
   if(taught)teacher.lastClassSummary='Membimbing '+taught+' siswa '+teacher.element;
  }else{
-  state.npcs.forEach(student=>{if(student!==teacher&&!student.graduated&&student.element===teacher.element){student.control=Math.min(100,(student.control||0)+0.12);}});
+  state.npcs.forEach(student=>{if(student!==teacher&&!student.graduated&&teacherSubjectMatchesStudent(teacher,student)){student.control=Math.min(100,(student.control||0)+0.12);student.favoriteTeacher=teacher.name;}});
  }
 }
 function runAcademyStaffReview(){
@@ -323,8 +341,8 @@ function staffGovernanceMarkup(){
  const subjects=['Api','Air','Angin','Tanah','Cahaya','Bayangan','Duel & Pertahanan','Alkimia & Ramuan','Dungeon & Monster','Teori Sihir'];
  const staffRows=staff.map(n=>'<div class="academy-staff-row"><div><b>'+n.name+'</b><small>'+n.career+' · '+(n.teacherSubject||n.element)+'</small><small>Morale '+Math.round(n.teacherMorale??60)+'/100 · '+(n.lastStaffScore===undefined?'Belum dievaluasi':n.lastStaffScore+'/100')+'</small><div class="academy-staff-actions"><button data-teacher-award="'+n.name+'">Beri penghargaan</button><button data-teacher-warning="'+n.name+'">Tegur guru</button></div></div><select data-staff-subject="'+n.name+'">'+subjects.map(x=>'<option value="'+x+'" '+((n.teacherSubject||n.element)===x?'selected':'')+'>'+x+'</option>').join('')+'</select></div>').join('');
  const candidates=graduates.map(n=>'<div class="academy-staff-row"><div><b>'+n.name+'</b><small>Alumni · '+n.element+' · Pengetahuan '+Math.round(n.knowledge||0)+'</small></div><button data-staff-hire="'+n.name+'">Rekrut magang</button></div>').join('');
- const latest=(ops.staffReports||[])[0],favorites=state.npcs.filter(n=>!n.graduated).map(n=>{const t=staff.find(x=>(x.teacherSubject||x.element)===n.element)||staff[0];return t?'<div class="academy-staff-review"><span>'+n.name+' · '+n.element+'</span><b>Guru favorit: '+t.name+'</b><button data-student-consult="'+n.name+'">Konsultasi siswa</button></div>':''}).join('');
- return '<div class="academy-admin-section academy-governance"><b>Manajemen tenaga pengajar</b><p>Atur spesialisasi pengajar, rekrut alumni potensial, dan pantau kualitas pengajaran.</p>'+(staffRows||'<p class="academy-empty">Belum ada guru aktif.</p>')+'<div class="academy-governance-subhead">Kandidat pengajar</div>'+(candidates||'<p class="academy-empty">Belum ada alumni yang tersedia untuk direkrut.</p>')+'<div class="academy-governance-subhead">Guru favorit & konsultasi siswa</div>'+(favorites||'<p class="academy-empty">Belum ada guru untuk konsultasi.</p>')+'<div class="academy-governance-subhead">Evaluasi kinerja pengajar</div>'+(latest?'<p class="academy-empty">Evaluasi hari '+latest.day+'</p>'+latest.staff.map(x=>'<div class="academy-staff-review"><span>'+x.name+' · '+x.subject+'</span><b>'+x.score+'/100 · '+x.status+'</b></div>').join(''):'<p class="academy-empty">Evaluasi staf otomatis setiap 7 hari.</p>')+'</div><div class="academy-admin-section academy-governance"><b>Rapat staf dan kebijakan akademi</b><p>Pilih agenda rapat harian. Setiap agenda memberi dampak berbeda pada warga akademi.</p><select data-meeting-agenda><option value="curriculum">Penyempurnaan kurikulum</option><option value="welfare">Kesejahteraan siswa</option><option value="discipline">Disiplin dan tata tertib</option></select><button class="academy-career-primary" data-academy-meeting>▤ Adakan rapat staf hari ini</button><small class="academy-footnote">'+(ops.meetings||[]).slice(0,3).map(x=>'Hari '+x.day+' · '+(x.agenda||'Rapat staf')).join(' · ')+'</small></div>';
+ const latest=(ops.staffReports||[])[0],favorites=state.npcs.filter(n=>!n.graduated).map(n=>{const t=staff.find(x=>x.name===n.favoriteTeacher)||staff.find(x=>(x.teacherSubject||x.element)===n.element)||staff[0];return t?'<div class="academy-staff-review"><span>'+n.name+' · '+n.element+'</span><b>Guru favorit: '+(n.favoriteTeacher||t.name)+'</b><button data-student-consult="'+n.name+'">Konsultasi siswa</button></div>':''}).join(''),schedules=staff.map(t=>{const slot=teacherScheduleFor(t).find(x=>state.hour>=x.start&&state.hour<x.end)||teacherScheduleFor(t)[0];return '<div class="academy-staff-review"><span>'+t.name+' · '+(t.teacherSubject||t.element)+'</span><b>'+String(slot.start).padStart(2,'0')+'.00–'+String(slot.end).padStart(2,'0')+'.00 · '+slot.title+'</b><small>'+slot.room+'</small></div>'}).join('');
+ return '<div class="academy-admin-section academy-governance"><b>Manajemen tenaga pengajar</b><p>Atur spesialisasi pengajar, rekrut alumni potensial, dan pantau kualitas pengajaran.</p>'+(staffRows||'<p class="academy-empty">Belum ada guru aktif.</p>')+'<div class="academy-governance-subhead">Kandidat pengajar</div>'+(candidates||'<p class="academy-empty">Belum ada alumni yang tersedia untuk direkrut.</p>')+'<div class="academy-governance-subhead">Jadwal mengajar hari ini</div>'+(schedules||'<p class="academy-empty">Belum ada jadwal pengajar.</p>')+'<div class="academy-governance-subhead">Guru favorit & konsultasi siswa</div>'+(favorites||'<p class="academy-empty">Belum ada guru untuk konsultasi.</p>')+'<div class="academy-governance-subhead">Evaluasi kinerja pengajar</div>'+(latest?'<p class="academy-empty">Evaluasi hari '+latest.day+'</p>'+latest.staff.map(x=>'<div class="academy-staff-review"><span>'+x.name+' · '+x.subject+'</span><b>'+x.score+'/100 · '+x.status+'</b></div>').join(''):'<p class="academy-empty">Evaluasi staf otomatis setiap 7 hari.</p>')+'</div><div class="academy-admin-section academy-governance"><b>Rapat staf dan kebijakan akademi</b><p>Pilih agenda rapat harian. Setiap agenda memberi dampak berbeda pada warga akademi.</p><select data-meeting-agenda><option value="curriculum">Penyempurnaan kurikulum</option><option value="welfare">Kesejahteraan siswa</option><option value="discipline">Disiplin dan tata tertib</option></select><button class="academy-career-primary" data-academy-meeting>▤ Adakan rapat staf hari ini</button><small class="academy-footnote">'+(ops.meetings||[]).slice(0,3).map(x=>'Hari '+x.day+' · '+(x.agenda||'Rapat staf')).join(' · ')+'</small></div>';
 }
 function runAcademyWeeklyReview(){
  const ops=state.academyOps=state.academyOps||{lastReviewDay:0,weeklyReports:[],meetings:[]};
