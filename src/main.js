@@ -629,7 +629,7 @@ function render(){
  app.querySelectorAll('[data-dungeon-action]').forEach(b=>b.addEventListener('click',()=>action(({attack:'dungeonAttack',spell:'dungeonSpell',burst:'dungeonBurst',heal:'dungeonHeal',bind:'dungeonBind',guard:'dungeonGuard',potion:'dungeonPotion',flee:'dungeonFlee'})[b.dataset.dungeonAction])));
  app.querySelectorAll('[data-dungeon-move]').forEach(b=>b.addEventListener('click',()=>{
   const d=state.dungeonProgress,m=d.map||(d.map=makeDungeonMap(d.floor||1)),delta={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]}[b.dataset.dungeonMove];
-  if(!delta||d.battle)return;const nx=m.x+delta[0],ny=m.y+delta[1],walls=new Set(['4,1','4,2','1,4','2,4','5,4','6,4','7,4']);
+  if(!delta||d.battle)return;const nx=m.x+delta[0],ny=m.y+delta[1],walls=new Set(m.walls||makeDungeonMap(d.floor||1).walls);
   if(nx<=0||nx>=8||ny<=0||ny>=6||walls.has(nx+','+ny))return;
   m.x=nx;m.y=ny;
   if(m.monsterX===undefined)m.monsterX=7;if(m.monsterY===undefined)m.monsterY=3;
