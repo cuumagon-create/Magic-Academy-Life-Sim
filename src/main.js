@@ -16,9 +16,10 @@ const state = {
   quest:{title:'Kenali kehidupan akademi',done:0,total:3,reward:35},socialTick:0,bonds:{},romances:{},giftHistory:{},talkHistory:{},playerPartner:null,jealousy:{},eventHistory:{},socialEvents:[],socialEventTick:0
 };
 try{const saved=JSON.parse(localStorage.getItem('arcanum-save-v1')||'null');if(saved){Object.assign(state,saved);state.student={...state.student,...saved.student};state.appearance={...state.appearance,...saved.appearance};state.npcs=saved.npcs||state.npcs;state.romances=saved.romances||state.romances||{};state.bonds=saved.bonds||state.bonds||{}}}catch(e){}
+state.championship=state.championship||{points:{Api:0,Air:0,Angin:0,Tanah:0,Cahaya:0,Bayangan:0},wins:{},history:[]};
 const npcProfiles={Leon:['Kompetitif','Mencari teman latihan','Laki-laki'],Elena:['Kutu Buku','Membahas buku mantra','Perempuan'],Darius:['Pendiam','Mengamati sekitar','Laki-laki'],Mira:['Ramah','Senang bertemu teman','Perempuan'],Kael:['Ambisius','Ingin menjadi penyihir hebat','Laki-laki']};
 state.npcs.forEach(n=>{const profile=npcProfiles[n.name];if(profile){n.personality=n.personality||profile[0];n.socialNote=n.socialNote||profile[1];n.gender=n.gender||profile[2];}n.needs={hunger:72,energy:78,fun:65,stress:18,health:100,...(n.needs||{})};});
-function saveGame(){try{localStorage.setItem('arcanum-save-v1',JSON.stringify({day:state.day,hour:state.hour,minute:state.minute,coins:state.coins,gems:state.gems,energy:state.energy,mana:state.mana,hunger:state.hunger,mood:state.mood,student:state.student,appearance:state.appearance,npcs:state.npcs,inventory:state.inventory,quest:state.quest,weather:state.weather,player:state.player,socialTick:state.socialTick,bonds:state.bonds,romances:state.romances,giftHistory:state.giftHistory,talkHistory:state.talkHistory,playerPartner:state.playerPartner,jealousy:state.jealousy,eventHistory:state.eventHistory,socialEvents:state.socialEvents,socialEventTick:state.socialEventTick}))}catch(e){}}
+function saveGame(){try{localStorage.setItem('arcanum-save-v1',JSON.stringify({day:state.day,hour:state.hour,minute:state.minute,coins:state.coins,gems:state.gems,energy:state.energy,mana:state.mana,hunger:state.hunger,mood:state.mood,student:state.student,appearance:state.appearance,npcs:state.npcs,inventory:state.inventory,quest:state.quest,weather:state.weather,player:state.player,socialTick:state.socialTick,bonds:state.bonds,romances:state.romances,giftHistory:state.giftHistory,talkHistory:state.talkHistory,playerPartner:state.playerPartner,jealousy:state.jealousy,eventHistory:state.eventHistory,socialEvents:state.socialEvents,socialEventTick:state.socialEventTick,championship:state.championship}))}catch(e){}}
 const rooms=[
  {title:'Aula Utama',sub:'Resepsionis, ruang guru & kantor kepala sekolah',icon:'✦',color:'#c6a36e',kind:'lobby',desc:'Jantung akademi. Siswa berkumpul, menerima pengumuman, dan menemui staf sekolah.',activities:[['Sapa resepsionis','social'],['Temui kepala sekolah','headmaster']]},
  {title:'Gedung Api',sub:'Kelas, latihan, perpustakaan dan fasilitas elemen Api',icon:'♨',color:'#d97757',kind:'fire',desc:'Gedung Api memiliki ruang kelas hangat, aula latihan, perpustakaan elemen, dan fasilitas siswa.',activities:[['Latihan sihir Api','train'],['Pelajaran elemen Api','lesson'],['Belajar teori Api','study']]},
@@ -78,6 +79,9 @@ function roomActivityKey(){
  if(['fire','water','wind','earth','light','dark'].includes(r.kind))return 'class';
  return r.kind;
 }
+function houseOf(element){const map={Api:'Api',Air:'Air',Angin:'Angin',Tanah:'Tanah',Cahaya:'Cahaya',Bayangan:'Bayangan'};return map[element]||'Api';}
+function addHousePoints(element,points,reason){const board=state.championship=state.championship||{points:{},wins:{},history:[]};const house=houseOf(element);board.points[house]=(board.points[house]||0)+points;board.history.unshift({day:state.day,house,points,reason});board.history=board.history.slice(0,8);}
+function championshipRankings(){const board=state.championship||{points:{}};return ['Api','Air','Angin','Tanah','Cahaya','Bayangan'].map(house=>({house,points:Number(board.points?.[house]||0)})).sort((a,b)=>b.points-a.points);}
 function bondKey(a,b){return [a,b].sort().join('::')}
 function bondValue(a,b){return Number(state.bonds?.[bondKey(a,b)]||0)}
 function bondStatus(a,b){
@@ -121,6 +125,7 @@ function updateNpcSocial(){
     const scoreB=(b.power||18)+(b.control||15)*.6+(b.accuracy||15)*.35+Math.random()*15;
     const winner=scoreA>=scoreB?a:b,loser=winner===a?b:a,key=bondKey(a.name,b.name);
     state.bonds[key]=Math.max(-100,Math.min(100,bondValue(a.name,b.name)+(bondValue(a.name,b.name)<0?2:-1)));
+    addHousePoints(winner.element,3,'Menang duel persahabatan');addHousePoints(loser.element,1,'Partisipasi duel persahabatan');
     winner.socialNote='Menang duel persahabatan melawan '+loser.name;
     loser.socialNote='Kalah duel persahabatan dari '+winner.name;
     winner.lastDuel='Menang';loser.lastDuel='Kalah';
@@ -265,10 +270,10 @@ function action(type){
   const rivalScore=(opponent?.power||18)+(opponent?.control||15)*.55+(opponent?.accuracy||15)*.35+Math.random()*18;
   state.energy-=15;advanceTime(45);
   if(playerScore>=rivalScore){
-   state.coins+=25;if(opponent){const key=bondKey(state.student.name,opponent.name);state.bonds=state.bonds||{};state.bonds[key]=Math.min(100,bondValue(state.student.name,opponent.name)+(bondValue(state.student.name,opponent.name)<0?4:2));opponent.socialNote='Kalah duel dari '+state.student.name;opponent.lastDuel='Kalah';}
+   state.coins+=25;addHousePoints(state.student.element,3,'Menang duel pemain');if(opponent){const key=bondKey(state.student.name,opponent.name);state.bonds=state.bonds||{};state.bonds[key]=Math.min(100,bondValue(state.student.name,opponent.name)+(bondValue(state.student.name,opponent.name)<0?4:2));opponent.socialNote='Kalah duel dari '+state.student.name;opponent.lastDuel='Kalah';}
    completeQuest();return addNotice('Kamu memenangkan duel'+(opponent?' melawan '+opponent.name:'')+'! +25 koin. Lawan mengakui kemampuanmu.');
   }
-  if(opponent){const key=bondKey(state.student.name,opponent.name);state.bonds=state.bonds||{};state.bonds[key]=Math.max(-100,bondValue(state.student.name,opponent.name)-5);opponent.socialNote='Menang duel melawan '+state.student.name;opponent.lastDuel='Menang';}
+  addHousePoints(state.student.element,1,'Partisipasi duel pemain');if(opponent){const key=bondKey(state.student.name,opponent.name);state.bonds=state.bonds||{};state.bonds[key]=Math.max(-100,bondValue(state.student.name,opponent.name)-5);opponent.socialNote='Menang duel melawan '+state.student.name;opponent.lastDuel='Menang';}
   state.mood=Math.max(0,state.mood-5);return addNotice('Kamu kalah dalam duel'+(opponent?' melawan '+opponent.name:'')+'. Jadikan ini motivasi untuk berlatih lagi.');
  }
  case'defend':
@@ -368,6 +373,7 @@ function render(){
    ${state.selected==='campus'?`
     <div class="campus-frame"><canvas id="academy" aria-label="Ilustrasi kampus akademi sihir"></canvas><div class="canvas-tag"><span class="live-dot"></span> SIMULASI BERJALAN</div></div>
     <div class="schedule-card"><div class="schedule-heading"><small>JADWAL HARI INI</small><b>Rutinitas akademi</b></div><div class="schedule-line"><span>06.00</span><i></i><b>Bangun & sarapan</b></div><div class="schedule-line"><span>08.00</span><i></i><b>Pelajaran elemen</b></div><div class="schedule-line"><span>12.00</span><i></i><b>Makan siang</b></div><div class="schedule-line"><span>14.00</span><i></i><b>Latihan & perpustakaan</b></div><div class="schedule-line"><span>18.00</span><i></i><b>Waktu sosial di asrama</b></div><div class="schedule-line"><span>22.00</span><i></i><b>Istirahat malam</b></div></div>\n    <div class="academy-events"><div class="event-heading"><small>AGENDA KHUSUS</small><b>Acara kehidupan akademi</b><span>Ikuti kegiatan bersama siswa lain</span></div><div class="event-buttons"><button data-event="festival"><i>✿</i><b>Festival Musim</b><small>Persahabatan & suasana meriah</small></button><button data-event="dance"><i>♫</i><b>Pesta Dansa</b><small>Habiskan waktu dengan teman atau pasangan</small></button><button data-event="tournament"><i>⚔</i><b>Turnamen Sihir</b><small>Uji kekuatan dan raih hadiah</small></button></div><small class="event-foot">${state.eventHistory?.[state.day]?'Kamu sudah mengikuti satu acara hari ini.':'Acara dapat diikuti sekali setiap hari.'}</small></div>
+    <section class="championship-card"><div class="event-heading"><small>KEJUARAAN ANTAR ELEMEN</small><b>Papan peringkat akademi</b><span>Poin diperoleh dari duel dan pertandingan resmi.</span></div><div class="house-rankings">${championshipRankings().map((r,i)=>`<div class="house-rank"><b>#${i+1}</b><span>${r.house}</span><strong>${r.points} poin</strong></div>`).join('')}</div><div class="championship-history">${(state.championship.history||[]).slice(0,3).map(e=>`<small>Hari ${e.day} · ${e.house} +${e.points} · ${e.reason}</small>`).join('')||'<small>Belum ada pertandingan tercatat.</small>'}</div></section>
     <div class="quick-actions"><button data-action="train"><span>✧</span><b>Latihan</b><small>+ Kekuatan</small></button><button data-action="study"><span>▤</span><b>Belajar</b><small>+ Pengetahuan</small></button><button data-action="rest"><span>☾</span><b>Istirahat</b><small>+ Energi</small></button><button data-action="duel"><span>⚔</span><b>Duel</b><small>+ Koin</small></button></div>
     <div class="quest-card"><div><small>MISI HARIAN</small><b>${state.quest.title}</b><span>${state.quest.done}/${state.quest.total} aktivitas · Hadiah ${state.quest.reward} koin</span></div><div class="quest-progress"><i style="width:${state.quest.done/state.quest.total*100}%"></i></div></div>
     <div class="section-head compact"><div><small>AREA AKADEMI</small><h2>Jelajahi Kampus</h2></div><span class="muted">${rooms.length} lokasi</span></div>
