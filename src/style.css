@@ -217,3 +217,12 @@
 .potion-use-grid button{border:1px solid #7da88b;background:#294638;color:#e8f3e8;border-radius:9px;padding:9px 6px;font-size:10px}
 .potion-use-grid button:disabled{opacity:.38;filter:grayscale(1)}
 .alchemy-note{display:block;color:#b9c6bb;font-size:10px;line-height:1.5;margin-top:9px}
+
+.potion-shop-panel{background:linear-gradient(145deg,#28283a,#1d222d);border:1px solid rgba(184,163,224,.35);border-radius:16px;padding:14px;margin:14px 0;color:#f1eafa}
+.potion-shop-panel>p{font-size:11px;line-height:1.5;color:#c7c0d6}
+.shop-potion{display:flex;align-items:center;gap:9px;padding:10px 0;border-top:1px solid rgba(255,255,255,.09)}
+.shop-potion>span{width:35px;height:35px;flex:0 0 35px;display:grid;place-items:center;border-radius:10px;background:#3b3450;color:#e4d1ff;font-size:20px}
+.shop-potion>div{flex:1;min-width:0}.shop-potion b{display:block;font-size:12px}.shop-potion small{display:block;font-size:9px;line-height:1.4;color:#c5bfd0}
+.shop-potion .recipe-cost{color:#e5c78f}
+.shop-potion button{border:1px solid #b7a0da;background:#65527e;color:#fff2ff;border-radius:8px;padding:8px 12px;font-size:10px}
+.active-alchemy{margin-top:9px;padding:8px 10px;border:1px solid rgba(182,148,230,.4);border-radius:9px;background:rgba(93,65,129,.22);color:#e6d2ff;font-size:10px;line-height:1.4}
