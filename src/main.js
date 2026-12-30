@@ -331,6 +331,8 @@ function recordNpcTeacherClass(teacher,place){
    student.teacherStudySlots.unshift(state.day+'-'+state.hour);student.teacherStudySlots=student.teacherStudySlots.slice(0,8);
    student.knowledge=Math.min(100,(student.knowledge||0)+0.35);
    student.accuracy=Math.min(100,(student.accuracy||0)+0.12);recordTeacherBond(student,teacher,1);
+   if(student.supportRequest?.status==='Menunggu'&&student.supportRequest.teacher===teacher.name){student.supportRequest.status='Dibimbing';student.supportRequest.lastSessionDay=state.day;teacher.pendingConsultations=Math.max(0,(teacher.pendingConsultations||1)-1);}
+   if(student.remedialPlan?.status==='Aktif'){student.remedialPlan.sessions=(student.remedialPlan.sessions||0)+1;if(student.remedialPlan.sessions>=3){student.remedialPlan=null;recordNpcLifeEvent(student,'Remedial selesai','Tiga sesi pembelajaran tambahan berhasil diselesaikan bersama '+teacher.name+'.');}}
    taught++;
   });
   teacher.teacherStudents=(teacher.teacherStudents||0)+taught;
