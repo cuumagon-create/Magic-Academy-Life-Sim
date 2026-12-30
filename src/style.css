@@ -366,3 +366,38 @@
 .dungeon-tile.elite-room{border-color:rgba(204,142,76,.75);color:#ffd08a;background:radial-gradient(circle,rgba(160,95,44,.35),rgba(55,43,38,.8))}
 .dungeon-tile.boss-room{border-color:rgba(213,91,79,.82);color:#ffb2a4;background:radial-gradient(circle,rgba(150,49,48,.42),rgba(54,34,38,.9));box-shadow:inset 0 0 15px rgba(220,76,65,.2),0 0 10px rgba(220,76,65,.13)}
 .dungeon-tile.exit-gate{color:#9fd8c3}
+
+
+/* Living dungeon atmosphere and creature silhouettes */
+.dungeon-screen{position:relative;isolation:isolate}
+.dungeon-screen:before{content:"";position:absolute;z-index:-1;inset:-8px -8px 0;border-radius:22px;pointer-events:none;background:radial-gradient(ellipse at 12% 18%,rgba(110,91,145,.13),transparent 34%),radial-gradient(ellipse at 92% 52%,rgba(71,121,132,.1),transparent 38%),linear-gradient(180deg,rgba(13,17,27,.18),transparent 70%)}
+.dungeon-banner{position:relative;overflow:hidden}
+.dungeon-banner:after{content:"✦  ·  ⟡  ·  ✧";position:absolute;right:12px;top:13px;color:rgba(226,205,164,.24);font-size:17px;letter-spacing:7px;text-shadow:0 0 18px rgba(208,175,126,.35);animation:dungeon-rune-float 5s ease-in-out infinite}
+.dungeon-map{position:relative;background-color:#111722;background-image:radial-gradient(circle at 20% 20%,rgba(131,112,151,.13),transparent 30%),radial-gradient(circle at 80% 75%,rgba(88,135,142,.1),transparent 32%),linear-gradient(135deg,#171a27,#10141f 65%,#20202c)}
+.dungeon-tile.wall{background-image:linear-gradient(145deg,rgba(255,255,255,.08),transparent 38%),repeating-linear-gradient(0deg,transparent 0 12px,rgba(0,0,0,.12) 13px 14px),linear-gradient(145deg,#55505b,#302e3a)}
+.dungeon-tile.floor{background-image:radial-gradient(circle at 30% 28%,rgba(255,255,255,.09) 0 1px,transparent 2px),repeating-linear-gradient(135deg,#4c4651 0 7px,#57505a 8px 10px)}
+.dungeon-tile.hero{position:relative;z-index:1;box-shadow:inset 0 0 0 2px rgba(255,225,157,.55),0 0 14px rgba(255,206,115,.35)}
+.dungeon-tile.monster{position:relative;z-index:1;box-shadow:inset 0 0 0 1px rgba(255,145,128,.48),0 0 13px rgba(205,83,82,.28)}
+.dungeon-tile.boss-room{animation:boss-tile-pulse 2.8s ease-in-out infinite}
+.dungeon-monster{position:relative;overflow:hidden;isolation:isolate;background:radial-gradient(ellipse at 18% 0,rgba(143,116,174,.2),transparent 48%),linear-gradient(135deg,#28263b,#171c29)}
+.dungeon-monster:before{content:"";position:absolute;z-index:-1;inset:0;opacity:.32;background:repeating-linear-gradient(125deg,transparent 0 18px,rgba(255,255,255,.025) 19px 20px);pointer-events:none}
+.monster-art{position:relative;isolation:isolate;overflow:hidden;border:1px solid rgba(236,213,171,.22);box-shadow:inset 0 0 18px rgba(255,255,255,.08),0 8px 20px rgba(0,0,0,.28)}
+.monster-art:before{content:"";position:absolute;z-index:-1;inset:9px 13px 8px;background:radial-gradient(ellipse at 50% 25%,rgba(255,255,255,.45),transparent 18%),linear-gradient(145deg,rgba(240,220,180,.72),rgba(93,78,104,.82));clip-path:polygon(50% 0,78% 13%,92% 43%,80% 76%,68% 100%,32% 100%,20% 76%,8% 43%,22% 13%);filter:drop-shadow(0 3px 4px #0008);transition:filter .2s}
+.monster-art:after{content:"";position:absolute;left:32%;right:32%;top:40%;height:6px;background:radial-gradient(ellipse at 20% 50%,#fff6d7 0 2px,transparent 3px),radial-gradient(ellipse at 80% 50%,#fff6d7 0 2px,transparent 3px);filter:drop-shadow(0 0 5px #f6c77b)}
+.monster-art[class*="monster-stone"]{background:radial-gradient(circle at 50% 35%,#9c927d,#34323c 72%);color:#f0d9a5;text-shadow:0 2px 12px #d7bd82}
+.monster-art[class*="monster-stone"]:before{inset:8px 10px 6px;background:linear-gradient(135deg,#b7aa91,#5e5a58 55%,#34343d);clip-path:polygon(50% 0,84% 18%,100% 62%,78% 100%,22% 100%,0 62%,16% 18%);box-shadow:inset 0 0 0 3px #d6c5a0}
+.monster-art[class*="monster-shadow"]{background:radial-gradient(circle at 50% 40%,#6d5a8d,#171728 72%);color:#d8c5ff;text-shadow:0 0 13px #a98aff}
+.monster-art[class*="monster-shadow"]:before{inset:5px 15px 4px;background:linear-gradient(160deg,#a28ac7,#352b53 70%);clip-path:polygon(50% 0,69% 17%,100% 8%,83% 55%,96% 100%,50% 78%,4% 100%,17% 55%,0 8%,31% 17%)}
+.monster-art[class*="monster-bone"]{background:radial-gradient(circle at 50% 40%,#9d8c73,#302a29 72%);color:#fff0cb;text-shadow:0 0 12px #e7d4a8}
+.monster-art[class*="monster-bone"]:before{inset:8px 16px 5px;background:linear-gradient(145deg,#f1dfb7,#81715d);clip-path:polygon(50% 0,70% 12%,66% 34%,88% 42%,78% 100%,22% 100%,12% 42%,34% 34%,30% 12%)}
+.monster-art[class*="monster-crystal"]{background:radial-gradient(circle at 50% 40%,#557e9b,#1c293a 72%);color:#bcecff;text-shadow:0 0 13px #78d8ff}
+.monster-art[class*="monster-crystal"]:before{inset:6px 13px 5px;background:linear-gradient(135deg,#d0f7ff,#4e9cbb 48%,#344d83);clip-path:polygon(50% 0,83% 28%,72% 100%,28% 100%,17% 28%);filter:drop-shadow(0 0 8px #76dfff)}
+.monster-art[class*="monster-mist"]{background:radial-gradient(circle at 50% 40%,#8497a9,#30384a 72%);color:#e1f0ff;text-shadow:0 0 14px #c4e0ff}
+.monster-art[class*="monster-mist"]:before{inset:8px 8px 8px;background:linear-gradient(145deg,#e0e8eeaa,#758ba5aa);clip-path:polygon(50% 0,82% 17%,100% 48%,76% 74%,92% 100%,8% 100%,24% 74%,0 48%,18% 17%);filter:blur(1px)}
+.dungeon-monster.boss .monster-art{width:88px;height:88px;border-radius:22px;box-shadow:0 0 22px rgba(209,104,79,.22),inset 0 0 22px rgba(255,255,255,.12)}
+.dungeon-monster.mini-boss .monster-art{border-color:rgba(238,184,107,.6);box-shadow:0 0 17px rgba(238,184,107,.18)}
+.dungeon-monster.elite .monster-art{border-color:rgba(164,132,220,.6);box-shadow:0 0 17px rgba(164,132,220,.18)}
+@keyframes dungeon-rune-float{0%,100%{transform:translateY(0);opacity:.55}50%{transform:translateY(-4px);opacity:1}}
+@keyframes boss-tile-pulse{0%,100%{box-shadow:inset 0 0 15px rgba(220,76,65,.16)}50%{box-shadow:inset 0 0 22px rgba(220,76,65,.38)}}
+@media(max-width:420px){.dungeon-monster{gap:10px;padding:12px}.monster-art{width:68px;height:68px;flex-basis:68px}.dungeon-monster.boss .monster-art{width:76px;height:76px;flex-basis:76px}.monster-art:before{inset:8px 11px 7px}}
+@media(prefers-reduced-motion:reduce){.dungeon-banner:after,.dungeon-tile.boss-room{animation:none!important}}
