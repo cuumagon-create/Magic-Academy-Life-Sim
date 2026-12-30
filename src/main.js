@@ -1382,7 +1382,7 @@ function academyLifeInviteResolve(accept){
 function npcRomanceWeekly(){
  const couples=state.npcCouples||(state.npcCouples=[]),active=state.npcs.filter(n=>!n.graduated&&!n.constructionWorker&&!n.isTeacher&&n.gender);
  const paired=new Set(couples.filter(c=>!c.endedDay).flatMap(c=>[c.a,c.b])),candidates=[];
- for(let i=0;i<active.length;i++)for(let j=i+1;j<active.length;j++){const a=active[i],b=active[j];if(a.gender===b.gender||paired.has(a.name)||paired.has(b.name))continue;const friendship=Math.min(Number(a.friend||0),Number(b.friend||0));if(friendship>=25)candidates.push({a,b,friendship,key:bondKey(a.name,b.name)});}
+ for(let i=0;i<active.length;i++)for(let j=i+1;j<active.length;j++){const a=active[i],b=active[j];if(a.gender===b.gender||paired.has(a.name)||paired.has(b.name))continue;const peerBond=Math.min(Number(a.peerBonds?.[b.name]||0),Number(b.peerBonds?.[a.name]||0));const mutualFriends=(a.friends||[]).includes(b.name)&&(b.friends||[]).includes(a.name);const friendship=peerBond*15+(mutualFriends?12:0);if(friendship>=25)candidates.push({a,b,friendship,key:bondKey(a.name,b.name)});}
  candidates.sort((x,y)=>y.friendship-x.friendship);
  candidates.slice(0,Math.max(1,Math.ceil(candidates.length*.55))).forEach(p=>{
   const {a,b,key,friendship}=p;if(paired.has(a.name)||paired.has(b.name))return;state.romances=state.romances||{};let score=Number(state.romances[key]||0);
