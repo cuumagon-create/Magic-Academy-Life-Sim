@@ -387,7 +387,9 @@ function houseOf(element){const map={Api:'Api',Air:'Air',Angin:'Angin',Tanah:'Ta
 function addHousePoints(element,points,reason){const board=state.championship=state.championship||{points:{},wins:{},history:[]};const house=houseOf(element);board.points[house]=(board.points[house]||0)+points;board.history.unshift({day:state.day,house,points,reason});board.history=board.history.slice(0,8);}
 function individualRankings(){const entries=[{name:state.student.name,element:state.student.element,wins:Number(state.student.duelWins||0),power:Number(state.student.power||0),player:true},...state.npcs.map(n=>({name:n.name,element:n.element,wins:Number(n.duelWins||0),power:Number(n.power||18),player:false}))];return entries.sort((a,b)=>b.wins-a.wins||b.power-a.power||(a.player?-1:1));}
 function playerDungeonEligible(){const rank=individualRankings().findIndex(x=>x.player)+1;return state.student.grade>=3&&rank>0&&rank<=5;}
-function gradeExamRequirements(){return state.student.grade===1?{power:25,knowledge:20,control:18,accuracy:15,defense:15}:{power:40,knowledge:35,control:30,accuracy:28,defense:28};}
+function gradeExamRequirements(){return state.student.grade===1?{power:25,knowledge:20,control:18,accuracy:15,defense:15}:state.student.grade===2?{power:40,knowledge:35,control:30,accuracy:28,defense:28}:{power:60,knowledge:55,control:45,accuracy:42,defense:42};}
+function academyExamScore(student){const theory=Math.min(100,Number(student.knowledge||0)*1.1+Number(student.accuracy||0)*.45),practical=Math.min(100,Number(student.power||0)*.55+Number(student.control||0)*.7+Number(student.defense||0)*.35),balance=Math.min(100,Number(student.control||0)*.5+Number(student.accuracy||0)*.5+Number(student.defense||0)*.35);return Math.round(theory*.35+practical*.45+balance*.2);}
+function academyExamName(grade){return grade===3?'Ujian Kelulusan Akademi':grade===2?'Ujian Kenaikan ke Kelas 3':'Ujian Kenaikan ke Kelas 2';}
 function championshipRankings(){const board=state.championship||{points:{}};return ['Api','Air','Angin','Tanah','Cahaya','Bayangan'].map(house=>({house,points:Number(board.points?.[house]||0)})).sort((a,b)=>b.points-a.points);}
 function bondKey(a,b){return [a,b].sort().join('::')}
 function bondValue(a,b){return Number(state.bonds?.[bondKey(a,b)]||0)}
@@ -627,7 +629,24 @@ function action(type,extra){
   addHousePoints(state.student.element,1,'Partisipasi duel pemain');if(opponent){const key=bondKey(state.student.name,opponent.name);state.bonds=state.bonds||{};state.bonds[key]=Math.max(-100,bondValue(state.student.name,opponent.name)-5);opponent.socialNote='Menang duel melawan '+state.student.name;opponent.lastDuel='Menang';}
   state.mood=Math.max(0,state.mood-5);return addNotice('Kamu kalah dalam duel'+(opponent?' melawan '+opponent.name:'')+'. Jadikan ini motivasi untuk berlatih lagi.');
  }
- case'gradeTest':{if(!state.facility||!['fire','water','wind','earth','light','dark'].includes(state.facility.kind)||state.subroom!=='training')return addNotice('Ujian hanya tersedia di ruang latihan gedung elemenmu.');if(state.student.grade>=3)return addNotice('Kamu sudah mencapai tingkat tertinggi sebagai siswa.');const req=gradeExamRequirements(),missing=Object.keys(req).filter(k=>Number(s[k]||0)<req[k]);if(missing.length)return addNotice('Ujian belum bisa dimulai. Tingkatkan: '+missing.map(k=>({power:'Kekuatan',knowledge:'Pengetahuan',control:'Kendali',accuracy:'Akurasi',defense:'Pertahanan'}[k]+' '+req[k])).join(', ')+'.');if(state.energy<25||state.mana<20)return addNotice('Ujian membutuhkan minimal 25 energi dan 20 mana.');state.energy-=25;state.mana-=20;advanceTime(90);s.grade++;s.level+=2;s.power+=3;s.knowledge+=3;state.studentLife=state.studentLife||[];state.studentLife.unshift({day:state.day,title:'Naik ke tingkat '+s.grade,detail:'Lulus ujian kenaikan tingkat di Gedung '+s.element});state.studentLife=state.studentLife.slice(0,20);addHousePoints(s.element,5,'Lulus ujian kenaikan tingkat');return addNotice('Selamat! Kamu lulus ujian dan naik ke tingkat '+s.grade+'. Statistik sihirmu berkembang.');}
+ case'gradeTest':{
+  if(!state.facility||!['fire','water','wind','earth','light','dark'].includes(state.facility.kind)||state.subroom!=='training')return addNotice('Ujian hanya tersedia di ruang latihan gedung elemenmu.');
+  const record=ensureAcademicRecord(s),examGrade=Number(s.grade||1),examName=academyExamName(examGrade);
+  if(record.examCooldownDay&&state.day<record.examCooldownDay)return addNotice('Persiapan remedial diperlukan. Ujian ulang tersedia mulai hari ke-'+record.examCooldownDay+'.');
+  const req=gradeExamRequirements(),missing=Object.keys(req).filter(k=>Number(s[k]||0)<req[k]);
+  if(missing.length)return addNotice('Persyaratan '+examName+' belum terpenuhi: '+missing.map(k=>({power:'Kekuatan',knowledge:'Pengetahuan',control:'Kendali',accuracy:'Akurasi',defense:'Pertahanan'}[k]+' '+req[k])).join(', ')+'.');
+  if(state.energy<25||state.mana<20)return addNotice('Ujian membutuhkan minimal 25 energi dan 20 mana.');
+  state.energy-=25;state.mana-=20;advanceTime(90);
+  const score=academyExamScore(s),pass=score>=65;
+  record.examHistory=record.examHistory||[];record.examHistory.unshift({day:state.day,grade:examGrade,name:examName,score,pass,theory:Math.round(Math.min(100,s.knowledge*1.1+s.accuracy*.45)),practical:Math.round(Math.min(100,s.power*.55+s.control*.7+s.defense*.35))});record.examHistory=record.examHistory.slice(0,10);
+  record.lastExamScore=score;record.lastExamStatus=pass?'Lulus':'Remedial';
+  if(!pass){record.examCooldownDay=state.day+1;state.studentLife=state.studentLife||[];state.studentLife.unshift({day:state.day,title:'Remedial '+examName,detail:'Nilai '+score+'/100. Standar kelulusan 65. Kamu dapat mengulang setelah memperkuat kemampuan.'});state.studentLife=state.studentLife.slice(0,20);return addNotice('Ujian belum berhasil. Nilai '+score+'/100. Kamu dapat mengikuti remedial mulai besok.');}
+  record.examCooldownDay=0;record.lastPassedGrade=examGrade;
+  if(examGrade<3){s.grade=examGrade+1;s.level+=2;s.power+=3;s.knowledge+=3;state.studentLife=state.studentLife||[];state.studentLife.unshift({day:state.day,title:'Upacara kenaikan kelas '+s.grade,detail:'Lulus '+examName+' dengan nilai '+score+'/100. Upacara kenaikan kelas diselenggarakan di Aula Utama.'});state.studentLife=state.studentLife.slice(0,20);addHousePoints(s.element,5,'Lulus ujian kenaikan kelas');return addNotice('Selamat! Nilai '+score+'/100. Kamu resmi naik ke kelas '+s.grade+'.');}
+  s.graduated=true;s.graduationDay=state.day;s.career='Alumni Akademi';s.level+=3;
+  state.academyOps=state.academyOps||{weeklyReports:[],meetings:[]};state.academyOps.ceremonies=state.academyOps.ceremonies||[];state.academyOps.ceremonies.unshift({day:state.day,name:s.name,element:s.element,score});state.academyOps.ceremonies=state.academyOps.ceremonies.slice(0,12);
+  state.studentLife=state.studentLife||[];state.studentLife.unshift({day:state.day,title:'Wisuda Akademi Arcanum',detail:'Lulus dengan nilai '+score+'/100. Seluruh akademi merayakan pencapaianmu dalam upacara wisuda.'});state.studentLife=state.studentLife.slice(0,20);addHousePoints(s.element,10,'Lulus dan wisuda Akademi Arcanum');return addNotice('🎓 Selamat wisuda! Kamu resmi lulus dari Akademi Arcanum dengan nilai '+score+'/100.');
+ }
  case'dungeon':{
  const rank=individualRankings().findIndex(x=>x.player)+1,d=state.dungeonProgress,floor=d.floor||1;
  if(s.grade<3||rank>5)return addNotice('Akses ditolak. Dungeon hanya untuk siswa tingkat tiga yang berada di lima besar peringkat duel. Peringkatmu saat ini: #'+rank+'.');
@@ -776,7 +795,7 @@ function drawAcademy(){
 function subroomsFor(r){
  if(['fire','water','wind','earth','light','dark'].includes(r.kind))return [
   {id:'class',name:'Ruang Kelas',icon:'▤',desc:'Kelas teori dan pelajaran elemen.',activities:[['Ikuti pelajaran elemen','lesson'],['Diskusi dengan teman','social']]},
-  {id:'training',name:'Ruang Latihan',icon:'✧',desc:'Arena latihan untuk mengasah kendali dan kekuatan sihir.',activities:[['Latihan sihir elemen','train'],['Latihan kendali','control'],['Ujian kenaikan tingkat','gradeTest']]},
+  {id:'training',name:'Ruang Latihan',icon:'✧',desc:'Arena latihan untuk mengasah kendali dan kekuatan sihir. Ujian memadukan teori, kendali mana, dan praktik elemen.',activities:[['Latihan sihir elemen','train'],['Latihan kendali','control'],[state.student.grade>=3?'Ujian kelulusan akademi':'Ujian teori & praktik','gradeTest']]},
   {id:'library',name:'Perpustakaan Elemen',icon:'书',desc:'Rak buku mantra, catatan guru, dan pengetahuan elemen.',activities:[['Baca buku mantra','study'],['Riset sihir','research']]},
   {id:'toilet',name:'Toilet',icon:'♧',desc:'Fasilitas kebersihan di gedung elemen.',activities:[['Segarkan diri','relax']]}
  ];
