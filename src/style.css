@@ -331,3 +331,10 @@
 .secret-claimed{font-size:10px;color:#9bd5b4;font-weight:700}
 .dungeon-map-legend span:last-child{color:#e4c37f}
 @media(max-width:380px){.secret-room-panel{align-items:flex-start;flex-direction:column}.secret-room-panel button{width:100%}}
+
+/* Distinct combat tells for dungeon creature patterns */
+.dungeon-monster.fx-mist .monster-art{animation:mist-phase .8s ease-in-out;filter:blur(1.5px) drop-shadow(0 0 15px #a9c9e8)}
+.dungeon-monster.fx-shield .monster-art{animation:bone-guard .7s ease-out;filter:drop-shadow(0 0 13px #e7d4a8)}
+.monster-telegraph{transition:background .2s,border-color .2s}
+@keyframes mist-phase{0%,100%{opacity:1;filter:blur(0) drop-shadow(0 0 3px #a9c9e8)}45%{opacity:.35;filter:blur(5px) drop-shadow(0 0 18px #a9c9e8)}}
+@keyframes bone-guard{0%,100%{transform:translateX(0) scale(1)}35%{transform:translateX(4px) scale(1.1)}70%{transform:translateX(-2px) scale(.98)}}
