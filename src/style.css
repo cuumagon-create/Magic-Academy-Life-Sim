@@ -1005,3 +1005,48 @@
 .cutaway-room-people{position:absolute;left:7px;bottom:13px;display:flex;gap:4px;z-index:2}.cutaway-room-people i{width:10px;height:17px;border-radius:5px 5px 2px 2px;background:var(--person);border:1px solid #e6d0a5;position:relative}.cutaway-room-people i:before{content:"";position:absolute;top:-7px;left:1px;width:7px;height:7px;border-radius:50%;background:#e7bd91;border:1px solid #40352e}.cutaway-room-people .empty-person{opacity:0}
 .cutaway-room>small{position:absolute;bottom:1px;right:5px;z-index:3;font-size:6px;color:#f1d8aa;letter-spacing:1px;text-shadow:0 1px 2px #000}.cutaway-foundation{height:20px;background:#5d4c3d;border:2px solid #9b7952;border-top:0;display:flex;align-items:center;justify-content:space-around;color:#e3c28b;font-size:7px;letter-spacing:2px}
 @media(max-width:380px){.cutaway-room{height:92px}.cutaway-room-label{font-size:7px}}
+
+
+/* Life-sim world pass: make the building and its rooms the primary play surface. */
+.facility-hero{padding:9px 12px;gap:10px;margin-bottom:8px;background:linear-gradient(110deg,color-mix(in srgb,var(--accent) 16%,#263740),#1c2c32)}
+.facility-symbol{width:42px;height:42px;border-radius:8px;font-size:22px}
+.facility-hero h2{font-size:17px;margin:2px 0}
+.facility-hero p{font-size:9px}
+.cutaway-wrap{margin:7px 0 10px;padding:9px 8px 11px;border-radius:8px;background:linear-gradient(180deg,#26383d,#142329);box-shadow:inset 0 0 0 1px #b9976244,0 8px 18px #0005}
+.cutaway-heading{margin-bottom:7px}
+.cutaway-heading b{font-size:17px}
+.cutaway-roof{height:31px}
+.cutaway-roof:before{height:29px;background:linear-gradient(135deg,#b28a55,#59412f);filter:drop-shadow(0 3px 0 #30271f)}
+.cutaway-building{gap:2px;padding:5px;border:4px solid #a27b4d;border-top:3px solid #e0bc7c;background:#795d43;box-shadow:0 8px 0 #302820,0 13px 22px #0007}
+.cutaway-room{height:138px;border:2px solid #47372d;border-radius:0;background:linear-gradient(180deg,#71858a 0%,#53696d 69%,#987b58 70%,#76583e 100%);box-shadow:inset 0 0 0 2px #d2b17b,inset 0 0 18px #101c2466}
+.cutaway-room:nth-child(4n+2){background:linear-gradient(180deg,#77717b 0%,#575663 69%,#987b58 70%,#76583e 100%)}
+.cutaway-room:before{content:"";position:absolute;left:0;right:0;top:0;height:5px;background:linear-gradient(90deg,#d4b57c,#80613e,#d4b57c);opacity:.9}
+.cutaway-room:after{content:"";position:absolute;right:8px;bottom:13px;width:23px;height:42px;background:linear-gradient(90deg,#49362b,#76533a);border:2px solid #c19a63;border-bottom:0;box-shadow:inset 3px 0 #a57e50}
+.cutaway-room-label{top:6px;left:6px;right:6px;padding:4px;background:#17262be8;border:1px solid #a78a5e;font-size:9px;letter-spacing:.3px}
+.cutaway-room-window{top:34px;left:10px;right:auto;width:31px;height:33px;border:4px solid #b18b58;background:linear-gradient(135deg,#b6d5d3,#6c9298 55%,#3b5a66);box-shadow:inset 0 0 0 2px #d7bd8a,3px 3px 0 #29383b}
+.cutaway-prop{bottom:20px;left:16%;height:30px;width:42%;font-size:20px;border:2px solid #d0a76a;box-shadow:0 5px 0 #433124, inset 0 0 0 2px #916b45}
+.prop-shelf{height:63px;width:29%;background:repeating-linear-gradient(180deg,#543a2b 0 13px,#bd945c 14px 17px);border:2px solid #d0a76a}
+.prop-bed{height:34px;width:55%;background:linear-gradient(180deg,#ead9b7 0 28%,#6d8fa0 29% 100%)}
+.prop-sofa{height:31px;background:linear-gradient(180deg,#ad8ca7,#69516d);border-color:#d0a76a}
+.prop-washbasin{height:28px;background:linear-gradient(180deg,#d4e5dc,#71999a);border-color:#c6b17f}
+.cutaway-room-floor{height:15px;background:repeating-linear-gradient(90deg,#65452f 0 24px,#a17a4e 25px 27px);border-top:2px solid #d7b77b}
+.cutaway-room-people{left:9px;bottom:17px;gap:5px}
+.cutaway-room-people i{width:12px;height:20px;border:1px solid #f0d9ad;box-shadow:0 2px 0 #30271f;animation:room-idle 1.8s ease-in-out infinite alternate}
+.cutaway-room-people i:before{width:9px;height:9px;left:1px;top:-8px;background:#e8bd91}
+.cutaway-room>small{bottom:2px;right:5px;font-size:7px}
+.cutaway-room.active{outline:3px solid #f3d18a;outline-offset:-3px;filter:brightness(1.2)}
+.cutaway-foundation{height:24px;background:repeating-linear-gradient(90deg,#584533 0 28px,#806347 29px 31px);border:2px solid #a98250;border-top:0;font-size:8px}
+.room-scene{height:275px;margin-top:10px;border-radius:7px;background:linear-gradient(180deg,#536970 0 68%,#967a56 69% 100%);box-shadow:inset 0 0 0 3px #c19a63,inset 0 0 35px #0007}
+.scene-ceiling{height:32px;font-size:9px;background:linear-gradient(90deg,#192a31,#31464b,#192a31)}
+.scene-window{top:48px;left:22px;right:auto}
+.scene-window span{width:38px;height:55px;border-width:4px}
+.scene-floor{height:35px;background:repeating-linear-gradient(90deg,#5c432f 0 42px,#98744c 43px 46px);border-top:3px solid #c19a63}
+.scene-visitors{bottom:36px;gap:24px;align-items:end}
+.scene-person{background:transparent;padding:0 4px;min-width:54px;filter:drop-shadow(0 2px 2px #17232a)}
+.scene-person i{width:20px;height:30px;border-radius:8px 8px 2px 2px;border:1px solid #f1d5a5;box-shadow:inset 0 -7px #0002;animation:room-idle 1.6s ease-in-out infinite alternate}
+.scene-person i:before{width:13px;height:13px;top:-13px;left:2px}
+.scene-person b{padding:2px 5px;border-radius:4px;background:#17272ddd;font-size:9px}
+.scene-person small{padding:2px 4px;border-radius:4px;background:#17272dbb;font-size:7px}
+.player-walker{filter:drop-shadow(0 2px 2px #17232a)}
+@keyframes room-idle{from{transform:translateY(0)}to{transform:translateY(-2px)}}
+@media(max-width:380px){.cutaway-room{height:124px}.cutaway-room-label{font-size:8px}.room-scene{height:250px}}
