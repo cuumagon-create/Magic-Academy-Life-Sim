@@ -208,3 +208,12 @@
 .craft-copy{flex:1;min-width:0}.craft-copy b{display:block;font-size:12px;color:#f7ecd8}.craft-copy small{display:block;font-size:9px;line-height:1.4;color:#b8baae}
 .craft-copy .recipe-cost{color:#e4bd7d;margin-top:3px}.craft-copy .recipe-bonus{color:#a8d8b9}
 .craft-recipe button{border:1px solid #c4a16c;background:#79603c;color:#fff1d5;border-radius:8px;padding:8px 10px;font-size:10px;white-space:nowrap}
+
+.alchemy-panel{background:linear-gradient(145deg,#24352f,#18231f);border:1px solid rgba(130,190,157,.32);border-radius:16px;padding:14px;margin:14px 0;color:#f1eadb}
+.potion-stock{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:12px 0 16px}
+.potion-stock-item{min-width:0;text-align:center;background:#111c19;border:1px solid rgba(157,203,174,.2);border-radius:10px;padding:8px 3px}
+.potion-stock-item span{display:block;font-size:19px;color:#b9e1c4}.potion-stock-item b{display:block;font-size:15px;color:#f2d49b}.potion-stock-item small{display:block;font-size:8px;line-height:1.2;color:#bdc7bc;min-height:20px}
+.potion-use-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:8px 0}
+.potion-use-grid button{border:1px solid #7da88b;background:#294638;color:#e8f3e8;border-radius:9px;padding:9px 6px;font-size:10px}
+.potion-use-grid button:disabled{opacity:.38;filter:grayscale(1)}
+.alchemy-note{display:block;color:#b9c6bb;font-size:10px;line-height:1.5;margin-top:9px}
