@@ -529,8 +529,8 @@ function drawCampusCharacter(ctx,x,y,opt={}){
  if(opt.armor){ctx.fillStyle='#b8c2bd';ctx.strokeStyle='#5b6260';ctx.lineWidth=.8;ctx.beginPath();ctx.moveTo(-4,-15);ctx.lineTo(0,-17);ctx.lineTo(4,-15);ctx.lineTo(5,-7);ctx.lineTo(-5,-7);ctx.closePath();ctx.fill();ctx.stroke();ctx.fillStyle='#e2c77d';ctx.beginPath();ctx.arc(0,-12,1.5,0,Math.PI*2);ctx.fill();}
  // arms: raised for spell practice, lifted for reading, otherwise swing
  ctx.strokeStyle=skin;ctx.lineWidth=2.5;
- const raised=pose==='practice'||pose==='cast';
- ctx.beginPath();ctx.moveTo(-4,-13);ctx.lineTo(raised?-8:-6+walk*2,raised?-21:-7);ctx.moveTo(4,-13);ctx.lineTo(raised?8:6-walk*2,raised?-21:-7);ctx.stroke();
+ const raised=pose==='practice'||pose==='cast',talking=pose==='talk'||pose==='social'||pose==='group';
+ ctx.beginPath();ctx.moveTo(-4,-13);ctx.lineTo(raised?-8:talking?-9+Math.sin(t)*2:-6+walk*2,raised?-21:talking?-16:-7);ctx.moveTo(4,-13);ctx.lineTo(raised?8:talking?9-Math.sin(t)*2:6-walk*2,raised?-21:talking?-16:-7);ctx.stroke();
  if(opt.weapon){ctx.strokeStyle='#e6d09b';ctx.lineWidth=1.8;ctx.beginPath();ctx.moveTo(6-walk*2,-8);ctx.lineTo(10-walk*2,-22);ctx.stroke();ctx.strokeStyle='#493b2c';ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(5-walk*2,-10);ctx.lineTo(8-walk*2,-9);ctx.stroke();}
  // magical practice spark
  if(raised){ctx.fillStyle=opt.magic||'#8edbff';ctx.shadowColor=ctx.fillStyle;ctx.shadowBlur=9;ctx.beginPath();ctx.arc(9,-23,2.5+Math.sin(t)*.7,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;}
@@ -538,6 +538,7 @@ function drawCampusCharacter(ctx,x,y,opt={}){
  ctx.fillStyle=skin;ctx.beginPath();ctx.arc(0,-19,4.5,0,Math.PI*2);ctx.fill();
  ctx.fillStyle=hair;ctx.beginPath();ctx.arc(0,-21,4.7,Math.PI,Math.PI*2);ctx.lineTo(4.5,-18);ctx.lineTo(2,-20);ctx.lineTo(-4.5,-18);ctx.closePath();ctx.fill();
  if(pose==='study'||pose==='read'){ctx.strokeStyle='#e7d6a8';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(-6,-9);ctx.lineTo(0,-7);ctx.lineTo(6,-9);ctx.stroke();}
+ if(pose==='talk'||pose==='social'||pose==='group'){ctx.fillStyle='#f5e5bd';ctx.beginPath();ctx.arc(0,-8,1.4,0,Math.PI*2);ctx.fill();}
  if(pose==='eat'){ctx.fillStyle='#d6b477';ctx.beginPath();ctx.arc(7,-10,2,0,Math.PI*2);ctx.fill();}
  ctx.restore();
 }
@@ -555,7 +556,7 @@ function drawAcademy(){
  const colors=['#d8c8a7','#d1c2a5','#d9c9a9','#c8b9a0'],names=['AULA UTAMA','KELAS ELEMEN','PERPUSTAKAAN','ASRAMA SISWA'];
  for(let i=0;i<4;i++){const y=top+i*fh;ctx.fillStyle='#a78b65';ctx.fillRect(pad,y,bw,fh);ctx.fillStyle=colors[i];ctx.fillRect(pad+3,y+3,bw-6,fh-7);ctx.fillStyle='#765d43';ctx.fillRect(pad+bw*.46,y+fh*.25,bw*.045,fh*.72);ctx.fillStyle='#a7c6c5';ctx.fillRect(pad+bw*.09,y+fh*.3,bw*.19,fh*.38);ctx.fillStyle='#8a6749';ctx.fillRect(pad+bw*.72,y+fh*.28,bw*.16,fh*.6);ctx.fillStyle='#554534';ctx.font='700 8px system-ui';ctx.fillText(names[i],pad+9,y+12);ctx.fillStyle='#ad8d61';ctx.fillRect(pad,y+fh-5,bw,5);}
  ctx.fillStyle='#51463d';ctx.beginPath();ctx.moveTo(pad-10,top);ctx.lineTo(w/2,top-43);ctx.lineTo(pad+bw+10,top);ctx.fill();ctx.fillStyle='#d4b77f';ctx.fillRect(w/2-3,top-48,6,22);
- state.npcs.forEach((n,i)=>{if(!Number.isFinite(n.visualX))n.visualX=n.x;n.visualX+=(n.x-n.visualX)*.085;const x=pad+12+(bw-24)*n.visualX,y=top+fh*(n.y+.72);const walking=Math.abs((n.goal||n.x)-n.x)>.025;drawCampusCharacter(ctx,x,y,{color:n.color,phase:i,walk:walking,pose:walking?'walk':n.pose,magic:({'Api':'#f29a62','Air':'#70c8e8','Angin':'#a7dfbb','Tanah':'#c5a16d','Cahaya':'#f6e6a0','Bayangan':'#b7a1dc'})[n.element]||'#8edbff',trim:'#d5bd8c',scale:.86});ctx.fillStyle='#fff0d4';ctx.font='9px system-ui';ctx.textAlign='center';ctx.fillText(n.name,x,y+13);});
+ state.npcs.forEach((n,i)=>{if(!Number.isFinite(n.visualX))n.visualX=n.x;n.visualX+=(n.x-n.visualX)*.085;const x=pad+12+(bw-24)*n.visualX,y=top+fh*(n.y+.72);const walking=Math.abs((n.goal||n.x)-n.x)>.025;const pose=walking?'walk':(n.interactionTicks>0?'talk':n.pose);drawCampusCharacter(ctx,x,y,{color:n.color,phase:i,walk:walking,pose,magic:({'Api':'#f29a62','Air':'#70c8e8','Angin':'#a7dfbb','Tanah':'#c5a16d','Cahaya':'#f6e6a0','Bayangan':'#b7a1dc'})[n.element]||'#8edbff',trim:'#d5bd8c',scale:.86});ctx.fillStyle='#fff0d4';ctx.font='9px system-ui';ctx.textAlign='center';ctx.fillText(n.name,x,y+13);if(n.interactionTicks>0){const cue=n.interactionCue==='group'?'♫':n.lastDuel==='Menang'?'✦':'…';ctx.font='bold 10px system-ui';ctx.fillStyle='#172b32';ctx.beginPath();ctx.roundRect(x-9,y-43,18,13,5);ctx.fill();ctx.fillStyle='#f7e4b7';ctx.fillText(cue,x,y-33);ctx.fillStyle='#d6bd8c';ctx.fillRect(x-1,y-30,2,3);} });
  // Player avatar is always visible in the courtyard; WASD/arrow buttons can be added later.
  const px=pad+12+(bw-24)*(Math.max(0,Math.min(100,state.player.x||50))/100),py=top+fh*4+3;
  drawCampusCharacter(ctx,px,py,{skin:state.appearance.skin,hair:state.appearance.hairColor,color:state.student.element==='Api'?'#a9543f':state.student.element==='Air'?'#477f91':'#4d7180',robe:!!state.equipment.robe,armor:!!state.equipment.armor,weapon:!!state.equipment.weapon,trim:'#e1c58a',scale:1.08,phase:8});
