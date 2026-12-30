@@ -2143,7 +2143,7 @@ function showBootError(error){
  if(!app)return;
  app.innerHTML='<main style="max-width:480px;margin:0 auto;padding:28px 18px;color:#f3ead9;background:#17242d;min-height:100vh;font:14px system-ui"><h2 style="color:#f0c987">Akademi belum berhasil dimuat</h2><p>Terjadi kesalahan saat menjalankan game. Kirimkan teks error di bawah ini kepada pengembang.</p><pre id="boot-error" style="white-space:pre-wrap;overflow-wrap:anywhere;background:#0b141b;padding:12px;border-radius:8px;color:#ffd6a5;font-size:11px"></pre><button onclick="location.reload()" style="padding:10px 14px;border:0;border-radius:8px;background:#c4a36a;color:#17202a;font-weight:700">Coba muat ulang</button></main>';
  const detail=app.querySelector('#boot-error');
- if(detail)detail.textContent=String(error?.stack||error?.message||error||'Kesalahan tidak diketahui');
+ if(detail){const parts=['Nama error: '+(error?.name||'Error tidak diketahui'),'Pesan error: '+(error?.message||String(error||'Pesan tidak tersedia')),'Lokasi: '+(error?.fileName||error?.sourceURL||'Tidak tersedia')+(error?.lineNumber?':'+error.lineNumber:''),'Stack trace: '+(error?.stack||'Tidak tersedia')];detail.textContent=parts.join('\\n\\n');}
 }
 try{render();}catch(error){showBootError(error);}
 setInterval(()=>{
