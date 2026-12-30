@@ -690,3 +690,16 @@
 .academy-exam-result{display:grid;grid-template-columns:1fr auto;gap:6px;padding:10px;border:1px solid #b18b4860;border-radius:10px;background:#b18b4810}
 .academy-exam-result strong{color:#e8c98b;font-size:13px}
 .academy-exam-result small{color:#b9c2ba;font-size:9px}
+
+/* Player's post-graduation faculty career */
+.academy-career-panel{margin:12px 0;padding:13px;border:1px solid #c6a36e55;border-radius:13px;background:linear-gradient(145deg,#c6a36e12,#172a2b)}
+.academy-career-panel>small{font-size:9px;letter-spacing:1.4px;color:#d6bd8c}
+.academy-career-panel h4{margin:5px 0;color:#f0dfbd;font-size:15px}
+.academy-career-panel p{color:#b9c4bb;font-size:10px;line-height:1.5}
+.academy-career-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:10px}
+.academy-career-options button,.academy-career-primary,.academy-career-secondary{border:1px solid #b99a6555;border-radius:8px;padding:9px;background:#243b39;color:#e9d4a9;font-size:10px}
+.academy-career-primary,.academy-career-secondary{width:100%;margin-top:8px}
+.academy-career-primary{background:#a9874b;color:#17231f;font-weight:700}
+.academy-career-stats{display:grid;grid-template-columns:1fr auto;gap:7px;padding:10px;border-radius:9px;background:#ffffff08;font-size:10px;color:#bdc7bd}
+.academy-career-stats b{color:#e9d4a9}
+.academy-career-note{padding:8px;border-left:2px solid #c6a36e;background:#ffffff08}
