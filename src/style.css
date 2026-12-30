@@ -685,3 +685,8 @@
 .academy-report-personal span{font-size:10px;color:#b8c3b9}
 .academy-report-personal strong{font-size:11px;color:#e8c98b;text-align:right}
 .academy-report-personal small{grid-column:1/-1;color:#a9c6ae;font-size:9px}
+
+/* Academy examinations and graduation feedback */
+.academy-exam-result{display:grid;grid-template-columns:1fr auto;gap:6px;padding:10px;border:1px solid #b18b4860;border-radius:10px;background:#b18b4810}
+.academy-exam-result strong{color:#e8c98b;font-size:13px}
+.academy-exam-result small{color:#b9c2ba;font-size:9px}
