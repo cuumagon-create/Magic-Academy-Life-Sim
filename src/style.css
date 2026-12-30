@@ -537,3 +537,18 @@
 .gear-item.rarity-standard{border-color:rgba(190,190,190,.24)}
 .gear-item .gear-icon{filter:drop-shadow(0 0 5px currentColor)}
 @media(max-width:380px){.gear-slots{grid-template-columns:1fr!important}}
+
+
+/* Live visual indicators for currently equipped student gear */
+.equipped-avatar{position:relative;isolation:isolate;overflow:visible}
+.equipped-avatar .avatar-gear{position:absolute;z-index:4;display:grid;place-items:center;width:19px;height:19px;border-radius:50%;font:700 12px/1 system-ui;color:#f5dfb2;background:linear-gradient(145deg,#34494b,#17272d);border:1px solid #c9a96f;box-shadow:0 2px 6px #0009;text-shadow:0 0 5px currentColor}
+.equipped-avatar .gear-weapon{right:-5px;top:4px}
+.equipped-avatar .gear-armor{left:-5px;top:25px}
+.equipped-avatar .gear-robe{right:-5px;bottom:5px}
+.equipped-avatar .gear-accessory{left:-5px;bottom:3px}
+.avatar-preview.equipped-avatar .avatar-gear{width:17px;height:17px;font-size:10px}
+.avatar-preview.equipped-avatar .gear-weapon{right:1px;top:1px}
+.avatar-preview.equipped-avatar .gear-armor{left:1px;top:29px}
+.avatar-preview.equipped-avatar .gear-robe{right:1px;bottom:1px}
+.avatar-preview.equipped-avatar .gear-accessory{left:1px;bottom:1px}
+.equipped-caption{display:block;margin-top:5px;color:#d8bd86;font-size:9px;line-height:1.4}
