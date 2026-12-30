@@ -139,3 +139,12 @@
 
 /* Dungeon biomes, traps and exploration atmosphere */
 .dungeon-zone-novice .dungeon-map{border-color:#76634e;background:#171d20}.dungeon-zone-intermediate .dungeon-map{border-color:#4c7781;background:#111c29}.dungeon-zone-elite .dungeon-map{border-color:#80618e;background:#1c1428}.dungeon-zone-boss-zone .dungeon-map{border-color:#a65b50;background:#24151a}.dungeon-zone-intermediate .dungeon-banner{background:radial-gradient(circle at 85% 10%,#376b7a 0,transparent 40%),linear-gradient(145deg,#182c3b,#111722)}.dungeon-zone-elite .dungeon-banner{background:radial-gradient(circle at 85% 10%,#65447e 0,transparent 40%),linear-gradient(145deg,#271c38,#111722)}.dungeon-zone-boss-zone .dungeon-banner{background:radial-gradient(circle at 85% 10%,#91463f 0,transparent 40%),linear-gradient(145deg,#351b25,#111722)}.dungeon-tile.trap{color:#ffb1a0;background:radial-gradient(circle,#a24e43,#402a30);text-shadow:0 0 9px #ff7866;animation:trap-warning 1.2s ease-in-out infinite}.dungeon-zone-intermediate .dungeon-tile.floor{background:repeating-linear-gradient(135deg,#354c54 0 7px,#3d5b62 8px 10px)}.dungeon-zone-elite .dungeon-tile.floor{background:repeating-linear-gradient(135deg,#483b56 0 7px,#594765 8px 10px)}.dungeon-zone-boss-zone .dungeon-tile.floor{background:repeating-linear-gradient(135deg,#55373c 0 7px,#684348 8px 10px)}@keyframes trap-warning{50%{filter:brightness(1.6);transform:scale(.94)}}
+
+/* Expanded dungeon combat skills and boss telegraphs */
+.monster-telegraph{margin:8px 0 12px;padding:9px 11px;border:1px solid rgba(224,184,104,.32);border-radius:10px;background:rgba(108,76,36,.2);color:#f1cf91;font-size:12px;line-height:1.45}
+.dungeon-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.dungeon-actions button{min-height:42px;white-space:normal;line-height:1.25}
+.dungeon-actions button[data-dungeon-action="burst"]{border-color:rgba(239,137,83,.55);background:linear-gradient(135deg,rgba(133,57,36,.72),rgba(74,35,49,.82))}
+.dungeon-actions button[data-dungeon-action="heal"]{border-color:rgba(111,190,151,.5);background:linear-gradient(135deg,rgba(35,100,75,.6),rgba(25,58,57,.8))}
+.dungeon-actions button[data-dungeon-action="bind"]{border-color:rgba(151,133,213,.5)}
+@media(max-width:390px){.dungeon-actions{grid-template-columns:1fr}}
