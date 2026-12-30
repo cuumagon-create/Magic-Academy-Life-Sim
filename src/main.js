@@ -514,36 +514,50 @@ d.cleared=Math.max(d.cleared||0,floor);d.floor=Math.min(20,floor+1);d.battle=nul
   s.control+=2;state.energy-=10;advanceTime(40);return addNotice('Latihan terbang selesai. Kendali meningkat +2.');
  }
 }
+function drawCampusCharacter(ctx,x,y,opt={}){
+ const t=Date.now()/190,walk=opt.walk?Math.sin(t+(opt.phase||0)):Math.sin(t*.35+(opt.phase||0))*.12;
+ const scale=opt.scale||1,skin=opt.skin||'#d9a47e',hair=opt.hair||'#49332e',color=opt.color||'#4d7180',robe=opt.robe||false,pose=opt.pose||'idle';
+ ctx.save();ctx.translate(x,y);ctx.scale(scale,scale);
+ ctx.fillStyle='rgba(5,12,16,.42)';ctx.beginPath();ctx.ellipse(0,3,8,3,0,0,Math.PI*2);ctx.fill();
+ // legs and shoes
+ ctx.strokeStyle='#30323a';ctx.lineWidth=3.2;ctx.lineCap='round';
+ const legSwing=pose==='walk'||opt.walk?walk:0;
+ ctx.beginPath();ctx.moveTo(-2, -4);ctx.lineTo(-3+legSwing*4,3);ctx.moveTo(2,-4);ctx.lineTo(3-legSwing*4,3);ctx.stroke();
+ // robe / uniform body
+ ctx.fillStyle=robe?'#293b4b':color;ctx.beginPath();ctx.moveTo(-4,-15);ctx.lineTo(4,-15);ctx.lineTo(7,-4);ctx.lineTo(-7,-4);ctx.closePath();ctx.fill();
+ ctx.fillStyle=opt.trim||'#d5bd8c';ctx.fillRect(-1,-14,2,9);
+ // arms: raised for spell practice, lifted for reading, otherwise swing
+ ctx.strokeStyle=skin;ctx.lineWidth=2.5;
+ const raised=pose==='practice'||pose==='cast';
+ ctx.beginPath();ctx.moveTo(-4,-13);ctx.lineTo(raised?-8:-6+walk*2,raised?-21:-7);ctx.moveTo(4,-13);ctx.lineTo(raised?8:6-walk*2,raised?-21:-7);ctx.stroke();
+ // magical practice spark
+ if(raised){ctx.fillStyle=opt.magic||'#8edbff';ctx.shadowColor=ctx.fillStyle;ctx.shadowBlur=9;ctx.beginPath();ctx.arc(9,-23,2.5+Math.sin(t)*.7,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;}
+ // head and hair
+ ctx.fillStyle=skin;ctx.beginPath();ctx.arc(0,-19,4.5,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle=hair;ctx.beginPath();ctx.arc(0,-21,4.7,Math.PI,Math.PI*2);ctx.lineTo(4.5,-18);ctx.lineTo(2,-20);ctx.lineTo(-4.5,-18);ctx.closePath();ctx.fill();
+ if(pose==='study'||pose==='read'){ctx.strokeStyle='#e7d6a8';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(-6,-9);ctx.lineTo(0,-7);ctx.lineTo(6,-9);ctx.stroke();}
+ if(pose==='eat'){ctx.fillStyle='#d6b477';ctx.beginPath();ctx.arc(7,-10,2,0,Math.PI*2);ctx.fill();}
+ ctx.restore();
+}
 function drawAcademy(){
  const canvas=document.querySelector('#academy');if(!canvas)return;
- const rect=canvas.getBoundingClientRect(),dpr=Math.min(devicePixelRatio||1,2);canvas.width=rect.width*dpr;canvas.height=rect.height*dpr;
+ const rect=canvas.getBoundingClientRect(),dpr=Math.min(devicePixelRatio||1,2),pw=Math.round(rect.width*dpr),ph=Math.round(rect.height*dpr);
+ if(canvas.width!==pw)canvas.width=pw;if(canvas.height!==ph)canvas.height=ph;
  const ctx=canvas.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);const w=rect.width,h=rect.height;
  const sky=ctx.createLinearGradient(0,0,0,h);sky.addColorStop(0,state.hour>18||state.hour<6?'#172b42':'#526d7a');sky.addColorStop(1,'#263d43');ctx.fillStyle=sky;ctx.fillRect(0,0,w,h);
- // moon/sun and distant spires
  ctx.fillStyle=state.hour>18||state.hour<6?'#e4d9bd':'#f1d49a';ctx.beginPath();ctx.arc(w*.82,42,17,0,Math.PI*2);ctx.fill();
  ctx.fillStyle='#344b54';for(let i=0;i<9;i++){let x=i*w/8;ctx.fillRect(x-10,65+(i%3)*10,20,h*.22);ctx.beginPath();ctx.moveTo(x-17,65+(i%3)*10);ctx.lineTo(x,35+(i%3)*10);ctx.lineTo(x+17,65+(i%3)*10);ctx.fill()}
  for(let i=0;i<35;i++){ctx.fillStyle='rgba(245,218,160,.5)';ctx.beginPath();ctx.arc((i*67)%w,(i*43)%h,1,0,7);ctx.fill()}
  const pad=14,bw=w-28,fh=Math.min(78,(h-105)/4),top=68;
  ctx.fillStyle='#55483c';ctx.fillRect(pad-5,top-8,bw+10,fh*4+16);
  const colors=['#d8c8a7','#d1c2a5','#d9c9a9','#c8b9a0'],names=['AULA UTAMA','KELAS ELEMEN','PERPUSTAKAAN','ASRAMA SISWA'];
- for(let i=0;i<4;i++){
-  const y=top+i*fh;ctx.fillStyle='#a78b65';ctx.fillRect(pad,y,bw,fh);
-  ctx.fillStyle=colors[i];ctx.fillRect(pad+3,y+3,bw-6,fh-7);
-  ctx.fillStyle='#765d43';ctx.fillRect(pad+bw*.46,y+fh*.25,bw*.045,fh*.72);
-  ctx.fillStyle='#a7c6c5';ctx.fillRect(pad+bw*.09,y+fh*.3,bw*.19,fh*.38);
-  ctx.fillStyle='#8a6749';ctx.fillRect(pad+bw*.72,y+fh*.28,bw*.16,fh*.6);
-  ctx.fillStyle='#554534';ctx.font='700 8px system-ui';ctx.fillText(names[i],pad+9,y+12);
-  ctx.fillStyle='#ad8d61';ctx.fillRect(pad,y+fh-5,bw,5);
- }
- ctx.fillStyle='#51463d';ctx.beginPath();ctx.moveTo(pad-10,top);ctx.lineTo(w/2,top-43);ctx.lineTo(pad+bw+10,top);ctx.fill();
- ctx.fillStyle='#d4b77f';ctx.fillRect(w/2-3,top-48,6,22);
- state.npcs.forEach(n=>{
-  const x=pad+12+(bw-24)*n.x,y=top+fh*(n.y+.72);
-  ctx.fillStyle='#253037';ctx.beginPath();ctx.ellipse(x,y+7,7,3,0,0,7);ctx.fill();
-  ctx.fillStyle=n.color;ctx.beginPath();ctx.arc(x,y-8,5,0,7);ctx.fill();
-  ctx.fillStyle='#eee0c8';ctx.fillRect(x-4,y-3,8,12);ctx.fillStyle='#403b38';ctx.fillRect(x-4,y+8,3,6);ctx.fillRect(x+1,y+8,3,6);
-  ctx.fillStyle='#fff0d4';ctx.font='9px system-ui';ctx.textAlign='center';ctx.fillText(n.name,x,y+23);
- });
+ for(let i=0;i<4;i++){const y=top+i*fh;ctx.fillStyle='#a78b65';ctx.fillRect(pad,y,bw,fh);ctx.fillStyle=colors[i];ctx.fillRect(pad+3,y+3,bw-6,fh-7);ctx.fillStyle='#765d43';ctx.fillRect(pad+bw*.46,y+fh*.25,bw*.045,fh*.72);ctx.fillStyle='#a7c6c5';ctx.fillRect(pad+bw*.09,y+fh*.3,bw*.19,fh*.38);ctx.fillStyle='#8a6749';ctx.fillRect(pad+bw*.72,y+fh*.28,bw*.16,fh*.6);ctx.fillStyle='#554534';ctx.font='700 8px system-ui';ctx.fillText(names[i],pad+9,y+12);ctx.fillStyle='#ad8d61';ctx.fillRect(pad,y+fh-5,bw,5);}
+ ctx.fillStyle='#51463d';ctx.beginPath();ctx.moveTo(pad-10,top);ctx.lineTo(w/2,top-43);ctx.lineTo(pad+bw+10,top);ctx.fill();ctx.fillStyle='#d4b77f';ctx.fillRect(w/2-3,top-48,6,22);
+ state.npcs.forEach((n,i)=>{const x=pad+12+(bw-24)*n.x,y=top+fh*(n.y+.72);const walking=Math.abs((n.goal||n.x)-n.x)>.025;drawCampusCharacter(ctx,x,y,{color:n.color,phase:i,walk:walking,pose:walking?'walk':n.pose,magic:({'Api':'#f29a62','Air':'#70c8e8','Angin':'#a7dfbb','Tanah':'#c5a16d','Cahaya':'#f6e6a0','Bayangan':'#b7a1dc'})[n.element]||'#8edbff',trim:'#d5bd8c',scale:.86});ctx.fillStyle='#fff0d4';ctx.font='9px system-ui';ctx.textAlign='center';ctx.fillText(n.name,x,y+13);});
+ // Player avatar is always visible in the courtyard; WASD/arrow buttons can be added later.
+ const px=pad+12+(bw-24)*(Math.max(0,Math.min(100,state.player.x||50))/100),py=top+fh*4+3;
+ drawCampusCharacter(ctx,px,py,{skin:state.appearance.skin,hair:state.appearance.hairColor,color:state.student.element==='Api'?'#a9543f':state.student.element==='Air'?'#477f91':'#4d7180',robe:true,trim:'#e1c58a',scale:1.08,phase:8});
+ ctx.fillStyle='#fff0d4';ctx.font='bold 9px system-ui';ctx.textAlign='center';ctx.fillText(state.student.name,px,py+14);
  ctx.textAlign='left';ctx.fillStyle='#101c23c9';ctx.fillRect(9,h-31,w-18,22);ctx.fillStyle='#f0d9a8';ctx.font='600 9px system-ui';ctx.fillText('AKADEMI ARCANUM  •  '+state.weather.toUpperCase(),17,h-16);
 }
 function subroomsFor(r){
