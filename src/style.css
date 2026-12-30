@@ -639,3 +639,37 @@
 
 /* NPC teacher career and academy instruction */
 .npc-teacher{display:block;margin:.22rem 0;padding:.3rem .45rem;border-left:2px solid #8fb8ad;border-radius:0 6px 6px 0;background:rgba(105,165,145,.1);color:#b9e1d1;font-size:.72rem;line-height:1.4}
+
+
+/* Academy administration board: schedules, staff and weekly assessment */
+.academy-admin{margin:14px 0;padding:15px;border:1px solid rgba(194,165,111,.35);border-radius:17px;background:linear-gradient(145deg,rgba(26,42,36,.98),rgba(23,30,34,.98));color:#eee5d2;box-shadow:0 12px 28px #0002}
+.academy-admin-head{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.academy-admin-head small{color:#c9a86c;font-size:9px;letter-spacing:.16em;font-weight:900}
+.academy-admin-head h3{margin:5px 0;font:700 19px Georgia,serif;color:#f0dfbd}
+.academy-admin-head p{margin:0;color:#b8c3b9;font-size:10px;line-height:1.5}
+.academy-admin-head>span{display:grid;place-items:center;width:38px;height:38px;border-radius:12px;background:#b18b4830;border:1px solid #b18b4870;color:#e5c98d;font-size:20px}
+.academy-admin-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:13px 0}
+.academy-admin-stats>div{display:grid;gap:3px;padding:9px;border-radius:10px;background:#ffffff08;border:1px solid #ffffff12}
+.academy-admin-stats b{font:700 20px Georgia,serif;color:#e8c98b}
+.academy-admin-stats small{font-size:9px;color:#b9c2ba}
+.academy-admin-section{margin-top:13px;padding-top:11px;border-top:1px solid #ffffff18}
+.academy-admin-section> b{display:block;margin-bottom:8px;color:#e6d3ae;font-size:11px}
+.academy-schedule-row{display:grid;grid-template-columns:83px 1fr;gap:3px 8px;padding:7px 0;border-bottom:1px solid #ffffff0c}
+.academy-schedule-row strong{grid-row:span 2;color:#d6b77c;font-size:10px}
+.academy-schedule-row span{font-size:10px;color:#e8e2d6}
+.academy-schedule-row small{font-size:9px;color:#98aaa0}
+.academy-teacher-row{display:flex;align-items:center;gap:9px;padding:8px 0;border-bottom:1px solid #ffffff0c}
+.academy-teacher-row>span{display:grid;place-items:center;width:30px;height:30px;border-radius:9px;background:#b18b4825;color:#e2c78e}
+.academy-teacher-row div{display:grid;gap:3px;flex:1}
+.academy-teacher-row strong{font-size:11px}
+.academy-teacher-row small,.academy-teacher-row em{font-size:9px;color:#b9c2ba;font-style:normal}
+.academy-teacher-row em{color:#d9bd7b}
+.academy-report{display:grid;gap:6px;padding:10px;border-radius:10px;background:#ffffff08}
+.academy-report>strong{font:700 16px Georgia,serif;color:#e8c98b}
+.academy-report>span{font-size:11px;color:#e9e1d2}
+.academy-report>small{font-size:9px;color:#aebbb1}
+.academy-report>div{display:flex;justify-content:space-between;gap:8px;padding-top:5px;border-top:1px solid #ffffff10;font-size:9px}
+.academy-report>div b{color:#c8d9bd;text-align:right}
+.academy-empty{font-size:10px;line-height:1.5;color:#aebbb1}
+.academy-meeting-button{width:100%;margin-top:14px;padding:11px;border:1px solid #b18b48;border-radius:10px;background:linear-gradient(100deg,#b18b48,#d3b77c);color:#20251f;font-size:11px;font-weight:900}
+.academy-footnote{display:block;margin-top:7px;color:#9daaa0;font-size:9px;line-height:1.45}
