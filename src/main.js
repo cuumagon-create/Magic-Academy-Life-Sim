@@ -210,7 +210,7 @@ function shopHireStaff(name){const shop=state.playerShop,n=state.npcs.find(x=>x.
 function npcMarketSeed(){
  const market=state.npcMarket;if(market.seeded)return;
  const sellers=state.npcs.filter(n=>!n.graduated&&!n.isTeacher).slice(0,4);
- sellers.forEach((n,i)=>{n.marketSeller=true;n.marketWallet=n.marketWallet||120+i*35;n.marketReputation=Number(n.marketReputation||0);n.marketCraftLevel=Number(n.marketCraftLevel||1);n.marketLastCraftDay=Number(n.marketLastCraftDay||0);});
+ sellers.forEach((n,i)=>{n.marketSeller=true;n.marketWallet=n.marketWallet||120+i*35;n.marketReputation=Number(n.marketReputation||0);n.marketCraftLevel=Number(n.marketCraftLevel||1);n.marketLastCraftDay=Number(n.marketLastCraftDay||0);n.marketStore=n.marketStore||{name:['Rune & Relic','Bengkel Kristal','Arkanum Gear','Kedai Enchanted'][i]||('Lapak '+n.name),level:1,expansions:0,staff:[],open:true};});
  market.seeded=true;
  npcMarketProduce(true);
 }
@@ -242,12 +242,38 @@ function npcMarketProduce(initial=false){
   n.marketReputation=(n.marketReputation||0)+(tier==='Legendary'?3:tier==='Epic'?2:1);
  });
 }
+function npcMarketBusinessDaily(){
+ const market=state.npcMarket;
+ const sellers=state.npcs.filter(n=>n.marketSeller&&!n.isTeacher&&n.marketStore);
+ const available=state.npcs.filter(n=>!n.marketSeller&&!n.isTeacher&&!n.graduated);
+ sellers.forEach(n=>{
+  const store=n.marketStore,level=store.level||1;
+  const baseIncome=5+level*3+(n.marketReputation||0)*.35;
+  n.marketWallet=(n.marketWallet||0)+Math.round(baseIncome);
+  if(!Array.isArray(store.staff))store.staff=[];
+  store.staff=store.staff.filter(name=>state.npcs.some(x=>x.name===name&&!x.graduated));
+  store.staff.forEach(()=>{n.marketWallet=Math.max(0,n.marketWallet-4);});
+  const rep=n.marketReputation||0;
+  if(level<5&&rep>=level*12&&n.marketWallet>=level*180){
+   const cost=level*180;n.marketWallet-=cost;store.level=level+1;store.expansions=(store.expansions||0)+1;
+   market.history.unshift({day:state.day,item:'Ekspansi '+store.name,seller:n.name,buyer:'Investasi toko',price:cost});
+  }
+  const maxStaff=Math.min(3,Math.max(0,Math.floor((store.level||1)/2)));
+  if(store.staff.length<maxStaff&&n.marketWallet>=90&&available.length){
+   const worker=available.find(x=>!sellers.some(s=>s.marketStore?.staff?.includes(x.name)));
+   if(worker){store.staff.push(worker.name);worker.marketShopJob=n.name;n.marketWallet-=90;}
+  }
+  store.open=(n.marketWallet>0);
+ });
+ market.history=market.history.slice(0,16);
+}
 function npcMarketDaily(){
  const market=state.npcMarket;npcMarketSeed();
  const sellers=state.npcs.filter(n=>n.marketSeller&&!n.isTeacher),buyers=state.npcs.filter(n=>!n.marketSeller&&!n.isTeacher);
  if(!sellers.length||!buyers.length)return;
  sellers.forEach(n=>{n.marketWallet=Math.min(900,(n.marketWallet||100)+12+(n.marketReputation||0));});
  npcMarketProduce(false);
+ npcMarketBusinessDaily();
  market.listings.forEach(item=>{
   const age=state.day-(item.day||state.day),demand=Number(item.demand||0);
   if(demand>=2&&age>0)item.price=Math.max(20,Math.round(item.price*.94));
@@ -283,7 +309,7 @@ function npcMarketBuy(id){
 function npcMarketMarkup(){
  npcMarketSeed();const market=state.npcMarket;
  const rows=market.listings.map(x=>'<article class="smith-recipe npc-market-item"><div><b>'+x.icon+' '+x.name+'</b><small>'+x.rarity+' · '+x.slot+' · Elemen '+x.element+'</small><small>Penjual: '+x.seller+' · Lv. '+(x.craftLevel||1)+' · '+x.price+' koin</small></div><button data-market-buy="'+x.id+'">Beli</button></article>').join('');
- const sellers=state.npcs.filter(n=>n.marketSeller).map(n=>'<div class="smith-item"><span>'+n.name+' · '+n.element+' · Reputasi '+(n.marketReputation||0)+'</span><b>Lv. '+(n.marketCraftLevel||1)+'</b></div>').join('');
+ const sellers=state.npcs.filter(n=>n.marketSeller).map(n=>'<div class="smith-item npc-store-card"><span><b>'+((n.marketStore&&n.marketStore.name)||('Lapak '+n.name))+'</b><small>'+n.name+' · '+n.element+' · Reputasi '+(n.marketReputation||0)+'</small><small>Toko Lv. '+((n.marketStore&&n.marketStore.level)||1)+' · Pegawai '+((n.marketStore&&n.marketStore.staff&&n.marketStore.staff.length)||0)+'</small></span><b>'+Math.floor(n.marketWallet||0)+' ◈</b></div>').join('');
  const history=market.history.slice(0,5).map(x=>'<div class="smith-item"><span>'+x.item+' · '+x.seller+' → '+x.buyer+'</span><b>'+x.price+'</b></div>').join('');
  return '<div class="smith-upgrades npc-market"><b>Pasar perlengkapan antar-siswa</b><p>Pedagang NPC memproduksi stok baru, mengembangkan keahlian tempa, membangun reputasi, dan menyesuaikan harga mengikuti permintaan. NPC lain dapat membeli dari lapak mereka.</p><b class="market-history-title">Pedagang akademi</b>'+(sellers||'<small>Belum ada pedagang aktif.</small>')+'<b class="market-history-title">Barang yang tersedia</b>'+(rows||'<small>Lapak sedang kosong. Stok baru akan diproduksi dalam beberapa hari.</small>')+'<b class="market-history-title">Transaksi pasar terbaru</b>'+(history||'<small>Belum ada transaksi antar-siswa.</small>')+'</div>';
 }
@@ -311,7 +337,7 @@ function shopDailySimulation(){
  const choices=preferred.length?preferred:affordable;
  const item=choices[Math.floor(Math.random()*choices.length)];
  const academyPrice=55+(customer.grade||1)*28,pricePosition=item.marketPrice<=academyPrice*.9?.12:item.marketPrice>academyPrice*1.35?-.2:0;
- const competition=Math.min(.65,.18+(shop.level>1?0.04:0));
+ const rivalStores=state.npcs.filter(n=>n.marketSeller&&n.marketStore?.open).length;const rivalPressure=Math.min(.28,rivalStores*.035);const competition=Math.min(.78,.18+(shop.level>1?0.04:0)+rivalPressure);
  const shopShare=Math.min(.92,Math.max(.08,.35+(shop.reputation||0)*.006+(shop.staff||[]).length*.12+(shop.floors>1?.1:0)-competition+pricePosition));
  if(Math.random()>shopShare)return;
  const price=Math.max(1,Math.floor(item.marketPrice));customer.shopWallet=Math.max(0,wallet-price);
