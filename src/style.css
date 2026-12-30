@@ -577,3 +577,37 @@
 .equipped-avatar .gear-robe{right:0;bottom:0}
 .avatar-preview .avatar-body{transform:translateX(-50%) scale(.9);transform-origin:bottom center}
 .avatar-preview.equipped-avatar .gear-weapon{right:3px;top:32px}
+
+
+/* Dungeon hero: visible action poses and weapon/magic motion */
+.dungeon-hero-stage{height:104px;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;margin:2px 0 8px;border-radius:10px;background:radial-gradient(ellipse at 50% 78%,#8b704b55,transparent 58%)}
+.dungeon-hero-stage:after{content:"";position:absolute;bottom:8px;width:76px;height:9px;border-radius:50%;background:#050b0c99;filter:blur(4px)}
+.dungeon-hero{position:relative;z-index:1;width:72px;height:96px;display:grid;place-items:end center;transform-origin:50% 90%;animation:hero-idle 2.2s ease-in-out infinite}
+.dungeon-hero-avatar{width:66px;height:82px;border-radius:18px 18px 14px 14px;border:1px solid #c9a96f;background:linear-gradient(145deg,#526b68,#253b42);overflow:visible;transform:scale(1.08);transform-origin:bottom center}
+.dungeon-hero-avatar>i{top:9px!important;width:30px!important;height:34px!important}
+.dungeon-hero-avatar>b{bottom:3px!important}
+.dungeon-hero-avatar .avatar-body{bottom:1px;width:47px;height:36px}
+.dungeon-hero-avatar .avatar-body .avatar-torso{width:29px;height:28px;left:9px}
+.dungeon-hero-avatar .avatar-body .avatar-cape{width:36px;height:34px;left:6px}
+.dungeon-hero-avatar .avatar-gear{width:15px;height:15px;font-size:9px}
+.dungeon-hero-avatar .gear-weapon{display:none}
+.hero-held-weapon{position:absolute;z-index:7;right:1px;top:38px;width:11px;height:39px;font-size:28px;line-height:1;color:#f2d18b;filter:drop-shadow(0 1px 3px #000);transform:rotate(34deg);transform-origin:50% 85%;animation:weapon-ready 2.2s ease-in-out infinite}
+.hero-spell-aura{position:absolute;z-index:6;inset:10px;display:grid;place-items:center;font-size:34px;color:#b8e8ff;text-shadow:0 0 8px #75c9ff,0 0 18px #75c9ff;opacity:0;pointer-events:none}
+.hero-action-weapon{animation:hero-slash .52s ease-out}
+.hero-action-weapon .hero-held-weapon{animation:weapon-slash .52s ease-out}
+.hero-action-element,.hero-action-bind,.hero-action-burst{animation:hero-cast .62s ease-out}
+.hero-action-element .hero-spell-aura,.hero-action-bind .hero-spell-aura,.hero-action-burst .hero-spell-aura{opacity:1;animation:spell-pulse .62s ease-out}
+.hero-action-heal{animation:hero-heal .8s ease-out}
+.hero-action-heal .hero-spell-aura{opacity:1;color:#8ff0b4;animation:spell-pulse .8s ease-out}
+.hero-action-shield{animation:hero-shield .65s ease-out}
+.hero-action-potion{animation:hero-potion .55s ease-out}
+@keyframes hero-idle{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+@keyframes weapon-ready{0%,100%{transform:rotate(34deg)}50%{transform:rotate(28deg)}}
+@keyframes hero-slash{0%{transform:translateX(0) rotate(0)}28%{transform:translateX(9px) rotate(12deg)}60%{transform:translateX(-3px) rotate(-9deg)}100%{transform:translateX(0) rotate(0)}}
+@keyframes weapon-slash{0%{transform:rotate(34deg)}35%{transform:rotate(-92deg) scale(1.18)}70%{transform:rotate(68deg)}100%{transform:rotate(34deg)}}
+@keyframes hero-cast{0%{transform:translateY(0) scale(1)}35%{transform:translateY(-9px) scale(1.06)}100%{transform:translateY(0) scale(1)}}
+@keyframes spell-pulse{0%{transform:scale(.3);opacity:0}35%{transform:scale(1.25);opacity:1}100%{transform:scale(1.8);opacity:0}}
+@keyframes hero-heal{0%,100%{filter:brightness(1)}45%{filter:brightness(1.65) drop-shadow(0 0 10px #8ff0b4)}}
+@keyframes hero-shield{0%{transform:translateX(0)}25%{transform:translateX(-5px)}55%{transform:translateX(4px)}100%{transform:translateX(0)}}
+@keyframes hero-potion{0%{transform:rotate(0)}35%{transform:rotate(-12deg) translateY(-4px)}70%{transform:rotate(8deg)}100%{transform:rotate(0)}}
+
