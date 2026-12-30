@@ -717,3 +717,12 @@
 .academy-staff-review{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid #ffffff12;font-size:9px;color:#c6d0c7}
 .academy-staff-review b{color:#e5c98f;text-align:right}
 .academy-governance [data-academy-meeting]{margin-top:9px}
+
+
+/* Teacher mentorship, recognition and consultation controls */
+.academy-staff-actions{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.academy-staff-actions button,.academy-staff-review button{border:1px solid #b99a6555;border-radius:7px;padding:6px 8px;background:#263b35;color:#e8d8b7;font-size:9px}
+.academy-staff-actions button:first-child{border-color:#c6a36e88;color:#f0d59c}
+.academy-staff-review{align-items:center;flex-wrap:wrap}
+.academy-staff-review button{margin-left:auto}
+.academy-career-note{line-height:1.5}
