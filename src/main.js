@@ -90,6 +90,16 @@ const elementVisual={Api:'fire',Air:'water',Angin:'wind',Tanah:'earth',Cahaya:'l
 const comboCatalog={'Api|Air':{id:'steam',name:'Ledakan Uap',icon:'♨'},'Api|Angin':{id:'emberstorm',name:'Badai Bara',icon:'🔥'},'Api|Tanah':{id:'magma',name:'Magma',icon:'🌋'},'Api|Cahaya':{id:'solar',name:'Semburat Surya',icon:'☼'},'Api|Bayangan':{id:'blackflame',name:'Api Hitam',icon:'♟'},'Air|Angin':{id:'icecyclone',name:'Siklon Es',icon:'❄'},'Air|Tanah':{id:'mudcrystal',name:'Kristal Lumpur',icon:'◆'},'Air|Cahaya':{id:'prismdew',name:'Embun Prisma',icon:'✧'},'Air|Bayangan':{id:'darkmist',name:'Kabut Senyap',icon:'☾'},'Angin|Tanah':{id:'sandstorm',name:'Badai Pasir',icon:'〰'},'Angin|Cahaya':{id:'aurora',name:'Aurora',icon:'🌈'},'Angin|Bayangan':{id:'voidvortex',name:'Pusaran Void',icon:'◉'},'Tanah|Cahaya':{id:'sunstone',name:'Prisma Bumi',icon:'💠'},'Tanah|Bayangan':{id:'voidrift',name:'Retakan Void',icon:'◈'},'Cahaya|Bayangan':{id:'eclipse',name:'Gerhana',icon:'☯'}};
 function getElementCombo(primary,secondary){const pair=[primary,secondary].sort((a,b)=>elementOrder.indexOf(a)-elementOrder.indexOf(b));return comboCatalog[pair.join('|')];}
 
+const monsterAffinityTable={
+ stone:{weak:['Air','Angin'],resist:['Tanah'],weakNote:'Air & Angin',resistNote:'Tanah'},
+ shadow:{weak:['Cahaya','Api'],resist:['Bayangan'],weakNote:'Cahaya & Api',resistNote:'Bayangan'},
+ bone:{weak:['Api','Air'],resist:['Tanah','Bayangan'],weakNote:'Api & Air',resistNote:'Tanah & Bayangan'},
+ crystal:{weak:['Tanah','Angin'],resist:['Air','Cahaya'],weakNote:'Tanah & Angin',resistNote:'Air & Cahaya'},
+ mist:{weak:['Api','Angin'],resist:['Air','Bayangan'],weakNote:'Api & Angin',resistNote:'Air & Bayangan'}
+};
+function getMonsterAffinity(pattern){return monsterAffinityTable[pattern]||{weak:[],resist:[],weakNote:'—',resistNote:'—'};}
+function getElementDamageMatch(pattern,elements){const affinity=getMonsterAffinity(pattern);const results=elements.map(element=>({element,state:affinity.weak.includes(element)?'weak':affinity.resist.includes(element)?'resist':'normal',multiplier:affinity.weak.includes(element)?1.35:affinity.resist.includes(element)?.72:1}));return {factor:results.reduce((sum,item)=>sum+item.multiplier,0)/Math.max(1,results.length),results};}
+
 function journalDiscoverMonster(name,variant='normal',floor=state.dungeonProgress.floor){const j=state.dungeonJournal;j.monsters=j.monsters||[];const id=name+'|'+variant;if(!j.monsters.some(x=>x.id===id))j.monsters.push({id,name,variant,floor,day:state.day});j.floors=j.floors||[];if(!j.floors.includes(floor))j.floors.push(floor);}
 function journalDiscoverArtifact(item,floor=state.dungeonProgress.floor){const j=state.dungeonJournal;j.artifacts=j.artifacts||[];if(!j.artifacts.some(x=>x.name===item.name))j.artifacts.push({name:item.name,rarity:item.rarity||'Rare',floor,day:state.day,desc:item.desc||'Artefak dungeon yang berhasil ditemukan.'});}
 
@@ -406,7 +416,7 @@ function action(type,extra){
 case'dungeonAttack':case'dungeonSpell':case'dungeonGuard':case'dungeonPotion':case'dungeonFlee':case'dungeonBurst':case'dungeonHeal':case'dungeonBind':case'dungeonCombo':{
  const d=state.dungeonProgress,b=d.battle;if(!b)return addNotice('Tidak ada pertarungan yang sedang berlangsung.');
  if(type==='dungeonFlee'){d.battle=null;d.floor=Math.max(1,d.floor-1);d.log='Kamu berhasil mundur. Ekspedisi dapat dilanjutkan setelah memulihkan diri.';return addNotice(d.log);}
- let damage=0,guard=false,healing=0,actionName='Serangan dasar';
+ let damage=0,guard=false,healing=0,actionName='Serangan dasar',elementNote='';
  const element=state.student.element||'Api';
  const gear=gearStats();
  const alchemy=state.alchemyBuffs||{};
@@ -418,8 +428,9 @@ case'dungeonAttack':case'dungeonSpell':case'dungeonGuard':case'dungeonPotion':ca
  if(type==='dungeonHeal'){if(state.mana<16)return addNotice('Mana tidak cukup untuk mantra pemulihan.');if(d.hp>=100)return addNotice('HP kamu masih penuh.');state.mana-=16;healing=Math.min(32,100-d.hp);d.hp+=healing;actionName='Mantra pemulihan';}
  if(type==='dungeonGuard'){guard=true;damage=Math.max(2,Math.round(s.defense*.25));actionName='Pertahanan sihir';}
  if(type==='dungeonPotion'){if(d.hp>=100)return addNotice('HP kamu masih penuh. Simpan ramuan untuk nanti.');let tier=takePotion('health');if(!tier){if(state.coins<20)return addNotice('Ramuan Vitalitas habis dan koin tidak cukup untuk membeli pengganti.');state.coins-=20;tier='Common';}healing=Math.min(Math.round(40*potionTierMult(tier)),100-d.hp);d.hp+=healing;actionName='Ramuan Vitalitas · '+tier;state.alchemyFx={kind:'health',label:'+'+healing+' HP'};}
+ if(damage>0&&['dungeonSpell','dungeonBurst','dungeonBind','dungeonCombo'].includes(type)){const matched=getElementDamageMatch(b.pattern||'brute',type==='dungeonCombo'?[element,extra]:[element]);damage=Math.max(1,Math.round(damage*matched.factor));const weakHits=matched.results.filter(x=>x.state==='weak').map(x=>x.element),resisted=matched.results.filter(x=>x.state==='resist').map(x=>x.element);if(weakHits.length)elementNote=' Kelemahan musuh terekspos oleh '+weakHits.join(' + ')+'!';if(resisted.length)elementNote+=' '+resisted.join(' + ')+' tertahan oleh resistensi musuh.';if(!weakHits.length&&!resisted.length)elementNote=' Elemen tidak memiliki keunggulan atau kelemahan khusus terhadap musuh ini.';}
  d.playerFx=type==='dungeonCombo'?'burst':type==='dungeonAttack'?'weapon':type==='dungeonSpell'?'element':type==='dungeonBurst'?'burst':type==='dungeonBind'?'bind':type==='dungeonHeal'?'heal':type==='dungeonGuard'?'shield':'potion';b.hitFx=damage>0?d.playerFx:'';b.castElement=['dungeonSpell','dungeonBurst','dungeonBind','dungeonCombo'].includes(type)?(elementVisual[element]||'fire'):'';if(type!=='dungeonCombo')b.comboFx='';
- if(damage>0){if(b.pattern==='bone'&&(b.guardTurns||0)>0){damage=Math.max(1,Math.round(damage*.58));b.guardTurns=0;d.log='Ksatria Tulang mengangkat perisai tulangnya dan menahan sebagian serangan. ';}if(b.pattern==='mist'&&Math.random()<.22){damage=0;b.fx='mist';d.log='Wraith Kabut mengurai tubuhnya menjadi kabut dan menghindari seranganmu! ';}b.hp=Math.max(0,b.hp-damage);d.log=(d.log||'')+actionName+' memberi '+damage+' kerusakan kepada '+b.name+'.';const relic=relicPassives();if(relic.lifesteal){const siphon=Math.min(100-d.hp,Math.max(1,Math.floor(damage*.08)));if(siphon>0){d.hp+=siphon;d.log+=' Jantung Phoenix menyerap '+siphon+' HP.';}}}
+ if(damage>0){if(b.pattern==='bone'&&(b.guardTurns||0)>0){damage=Math.max(1,Math.round(damage*.58));b.guardTurns=0;d.log='Ksatria Tulang mengangkat perisai tulangnya dan menahan sebagian serangan. ';}if(b.pattern==='mist'&&Math.random()<.22){damage=0;b.fx='mist';d.log='Wraith Kabut mengurai tubuhnya menjadi kabut dan menghindari seranganmu! ';}b.hp=Math.max(0,b.hp-damage);d.log=(d.log||'')+actionName+' memberi '+damage+' kerusakan kepada '+b.name+'.'+elementNote;const relic=relicPassives();if(relic.lifesteal){const siphon=Math.min(100-d.hp,Math.max(1,Math.floor(damage*.08)));if(siphon>0){d.hp+=siphon;d.log+=' Jantung Phoenix menyerap '+siphon+' HP.';}}}
  else d.log=actionName+(healing?' memulihkan '+healing+' HP.':' tidak menghasilkan serangan.');
  if(type==='dungeonGuard')d.log='Kamu memasang perisai sihir dan memberi '+damage+' kerusakan kecil.';
  if(type==='dungeonPotion')d.log='Kamu meminum Ramuan Vitalitas dan memulihkan '+healing+' HP.';
