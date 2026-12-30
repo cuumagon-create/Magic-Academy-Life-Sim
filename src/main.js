@@ -496,8 +496,9 @@ function forgeGuildDaily(){
  const g=ensureForgeGuild();
  if(!g.founded)return;
  forgeGuildGenerateContract();
- g.rivals.forEach(r=>{r.score+=(4+Math.floor(Math.random()*8));});
- if(g.members.length)g.reputation+=Math.min(2,g.members.length);
+ g.rivals.forEach(r=>{r.score+=(4+Math.floor(Math.random()*8));if(Math.random()<.18)r.score+=8;});
+ if(g.members.length){g.reputation+=Math.min(2,g.members.length);g.treasury+=g.members.length*3;}
+ g.level=Math.min(10,1+Math.floor(g.reputation/25));
 }
 function forgeGuildFulfil(){
  const g=ensureForgeGuild(),contract=g.contracts.find(x=>x.id===app.querySelector('[data-guild-contract]')?.value&&x.status==='open');
