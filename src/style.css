@@ -777,3 +777,13 @@
 .player-shop-panel button{border:1px solid rgba(207,174,116,.5);border-radius:9px;background:#8b6840;color:#fff3db;padding:8px 11px;font-size:10px;font-weight:700}
 .player-shop-panel .smith-recipe label{display:grid;gap:4px;color:#cbbd9f;font-size:9px}
 .player-shop-panel .smith-recipe input{max-width:130px;padding:6px}
+
+
+/* Expanded player shop economy */
+.player-shop-panel .smith-upgrades{margin-top:13px}
+.player-shop-panel .smith-recipe small{display:block}
+.player-shop-panel [data-shop-order]{background:#82613d;border-color:#d8b879}
+.player-shop-panel [data-shop-expand]{background:#465b51;border-color:#91b49b}
+.player-shop-panel .shop-summary{border:1px solid rgba(207,174,116,.18)}
+.player-shop-panel .smith-recipe label{margin-top:7px}
+.player-shop-panel .smith-recipe input{font:inherit;color:#f5ead5}
