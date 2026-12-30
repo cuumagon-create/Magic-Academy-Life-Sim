@@ -293,23 +293,36 @@ function action(type){
  d.log='Kamu memasuki lorong dungeon lantai '+floor+'. Perhatikan langkahmu; ada harta dan bahaya di dalam.';
  return addNotice(d.log);
 }
-case'dungeonAttack':case'dungeonSpell':case'dungeonGuard':case'dungeonPotion':case'dungeonFlee':{
+case'dungeonAttack':case'dungeonSpell':case'dungeonGuard':case'dungeonPotion':case'dungeonFlee':case'dungeonBurst':case'dungeonHeal':case'dungeonBind':{
  const d=state.dungeonProgress,b=d.battle;if(!b)return addNotice('Tidak ada pertarungan yang sedang berlangsung.');
  if(type==='dungeonFlee'){d.battle=null;d.floor=Math.max(1,d.floor-1);d.log='Kamu berhasil mundur. Ekspedisi dapat dilanjutkan setelah memulihkan diri.';return addNotice(d.log);}
- let damage=0,guard=false;
- if(type==='dungeonAttack'){damage=Math.max(5,Math.round(s.power*.65+s.accuracy*.25+Math.random()*12));}
- if(type==='dungeonSpell'){if(state.mana<10)return addNotice('Mana tidak cukup untuk melancarkan mantra.');state.mana-=10;damage=Math.max(9,Math.round(s.power*.85+s.control*.45+Math.random()*16));}
- if(type==='dungeonGuard'){guard=true;damage=Math.max(2,Math.round(s.defense*.25));}
- if(type==='dungeonPotion'){if(state.coins<20)return addNotice('Koin tidak cukup untuk membeli ramuan pemulihan.');if(d.hp>=100)return addNotice('HP kamu masih penuh. Simpan ramuan untuk nanti.');state.coins-=20;d.hp=Math.min(100,d.hp+38);d.log='Kamu menggunakan ramuan pemulihan. HP pulih 38 poin.';}
- if(type!=='dungeonPotion'){b.hp=Math.max(0,b.hp-damage);d.log=(type==='dungeonGuard'?'Kamu memasang pertahanan dan memberi '+damage+' kerusakan kecil.':(type==='dungeonSpell'?'Mantra sihir':'Serangan dasar')+' memberi '+damage+' kerusakan kepada '+b.name+'.');}
+ let damage=0,guard=false,healing=0,actionName='Serangan dasar';
+ const element=state.student.element||'Api';
+ if(type==='dungeonAttack'){damage=Math.max(5,Math.round(s.power*.65+s.accuracy*.25+Math.random()*12));actionName='Serangan senjata';}
+ if(type==='dungeonSpell'){if(state.mana<10)return addNotice('Mana tidak cukup untuk melancarkan mantra.');state.mana-=10;damage=Math.max(9,Math.round(s.power*.85+s.control*.45+Math.random()*16));actionName='Mantra '+element;}
+ if(type==='dungeonBurst'){if(state.mana<18)return addNotice('Mana tidak cukup.');state.mana-=18;damage=Math.max(16,Math.round(s.power*1.05+s.control*.65+Math.random()*20));actionName='Ledakan elemen '+element;}
+ if(type==='dungeonBind'){if(state.mana<14)return addNotice('Mana tidak cukup.');state.mana-=14;damage=Math.max(7,Math.round(s.control*.75+s.accuracy*.35+Math.random()*10));b.weakened=2;actionName='Segel pengikat';}
+ if(type==='dungeonHeal'){if(state.mana<16)return addNotice('Mana tidak cukup untuk mantra pemulihan.');if(d.hp>=100)return addNotice('HP kamu masih penuh.');state.mana-=16;healing=Math.min(32,100-d.hp);d.hp+=healing;actionName='Mantra pemulihan';}
+ if(type==='dungeonGuard'){guard=true;damage=Math.max(2,Math.round(s.defense*.25));actionName='Pertahanan sihir';}
+ if(type==='dungeonPotion'){if(state.coins<20)return addNotice('Koin tidak cukup untuk membeli ramuan pemulihan.');if(d.hp>=100)return addNotice('HP kamu masih penuh. Simpan ramuan untuk nanti.');state.coins-=20;healing=Math.min(38,100-d.hp);d.hp+=healing;actionName='Ramuan pemulihan';}
+ if(damage>0){b.hp=Math.max(0,b.hp-damage);d.log=actionName+' memberi '+damage+' kerusakan kepada '+b.name+'.';}
+ else d.log=actionName+(healing?' memulihkan '+healing+' HP.':' tidak menghasilkan serangan.');
+ if(type==='dungeonGuard')d.log='Kamu memasang perisai sihir dan memberi '+damage+' kerusakan kecil.';
  if(b.hp<=0){
   const floor=d.floor,reward=20+floor*9+(b.boss?100:0),loot=b.boss?'Artefak Penjaga Lantai '+floor:(floor%2===0?'Kristal sihir lantai '+floor:'Material '+b.name);
   state.coins+=reward;state.inventory.push(loot);d.loot.push(loot);d.cleared=Math.max(d.cleared||0,floor);d.floor=Math.min(20,floor+1);d.battle=null;d.map={x:1,y:3,chest:false,trapTriggered:false};d.log='Kemenangan! '+b.name+' dikalahkan. Hadiah '+reward+' koin dan '+loot+'.';
   if(b.boss)state.gems+=2;
   return addNotice(d.log+(b.boss?' Bonus 2 kristal akademi!':''));
  }
- const incoming=Math.max(2,b.attack+Math.round(Math.random()*6)-(guard?Math.round(s.defense*.7):Math.round(s.defense*.12)));
- d.hp=Math.max(0,d.hp-incoming);d.log+=' '+b.name+' membalas dan memberi '+incoming+' kerusakan.';
+ b.turn=(b.turn||0)+1;
+ if(b.boss&&b.hp<=b.maxHp*.5&&!b.phaseTwo){b.phaseTwo=true;b.attack+=Math.ceil(b.attack*.35);d.log+=' Penjaga memasuki FASE KEDUA! Serangannya semakin kuat.';}
+ const special=b.boss?(b.turn%3===0?'Hantaman Penjaga':null):(b.turn%4===0?'Serangan Brutal':null);
+ const weakened=(b.weakened||0)>0;if(weakened)b.weakened--;
+ const base=b.attack+Math.round(Math.random()*6)+(special?Math.round(b.attack*.65):0);
+ const incoming=Math.max(1,Math.round(base-(guard?Math.round(s.defense*.85):Math.round(s.defense*.12)))*(weakened?.65:1));
+ d.hp=Math.max(0,d.hp-incoming);
+ d.log+=' '+(special?special+' dari ':'')+b.name+' membalas dan memberi '+incoming+' kerusakan'+(guard?' (teredam perisai).':'.');
+ b.telegraph=b.boss?'Waspada: Penjaga dapat melancarkan Hantaman Penjaga setiap tiga giliran.':(b.turn%3===0?'Musuh mulai mengumpulkan tenaga untuk serangan berikutnya.':'Musuh mengincar celah pertahananmu.');
  if(d.hp<=0){d.battle=null;d.hp=40;d.floor=Math.max(1,d.floor-1);state.energy=Math.max(0,state.energy-10);state.mana=Math.max(0,state.mana-8);d.log='Kamu tumbang dan dibawa ke klinik akademi. HP dipulihkan sebagian; lantai ekspedisi mundur satu tingkat.';return addNotice(d.log);}
  return addNotice(d.log);
 }
@@ -403,10 +416,10 @@ function dungeonView(){
  const loot=(d.loot||[]).slice(-4);
  return '<div class="dungeon-screen dungeon-zone-'+zone+'"><div class="dungeon-banner"><small>EKSPEDISI BAWAH TANAH</small><h2>Dungeon Akademi</h2><p>Lantai '+floor+' · '+(boss?'Ruang Boss':'Zona eksplorasi')+'</p><div class="dungeon-depth"><span>Lantai tertinggi ditaklukkan</span><b>'+(d.cleared||0)+' / 20</b></div><div class="dungeon-track"><i style="width:'+Math.min(100,(d.cleared||0)/20*100)+'%"></i></div></div>'+
  '<section class="dungeon-map-panel"><div class="dungeon-map-heading"><b>RUANGAN '+(floor%5===0?'PENJAGA':'KORIDOR TERLARANG')+'</b><small>Jelajahi lorong, temukan peti dan hadapi monster</small></div><div class="dungeon-map">'+cells.join('')+'</div><div class="dungeon-map-legend"><span>♟ Kamu</span><span>☠ Monster</span><span>▣ Peti harta</span><span>⇧ Pintu keluar</span></div></section>'+
- (b?'<div class="dungeon-monster '+(boss?'boss':'')+'"><div class="monster-art">'+(boss?'♛':'☠')+'</div><div class="monster-info"><small>MUSUH '+(boss?'BOSS':'LIAR')+'</small><h3>'+b.name+'</h3><p>Serang, gunakan mantra, atau bertahan.</p><div class="dungeon-bar-label"><span>HP Monster</span><b>'+Math.max(0,b.hp)+' / '+b.maxHp+'</b></div><div class="dungeon-hp"><i style="width:'+Math.max(0,b.hp)/b.maxHp*100+'%"></i></div></div></div>':'<div class="dungeon-ready">'+(map.chest?'Peti lantai ini sudah dibuka.':'Ada peti harta tersembunyi di sisi utara lorong.')+(map.trapTriggered?' Perangkap lantai ini sudah terpicu.':' Waspadai rune jebakan di lorong selatan.')+'</div>')+
+ (b?'<div class="dungeon-monster '+(boss?'boss':'')+'"><div class="monster-art">'+(boss?'♛':'☠')+'</div><div class="monster-info"><small>MUSUH '+(boss?'BOSS':'LIAR')+'</small><h3>'+b.name+'</h3><p>'+(b.boss?(b.phaseTwo?'FASE KEDUA · kekuatan meningkat':'Boss · pola serangan khusus'):'Musuh · giliran '+(b.turn||0))+'</p><div class="monster-telegraph">'+(b.telegraph||'Pilih taktikmu.')+'</div><div class="dungeon-bar-label"><span>HP Monster</span><b>'+Math.max(0,b.hp)+' / '+b.maxHp+'</b></div><div class="dungeon-hp"><i style="width:'+Math.max(0,b.hp)/b.maxHp*100+'%"></i></div></div></div>':'<div class="dungeon-ready">'+(map.chest?'Peti lantai ini sudah dibuka.':'Ada peti harta tersembunyi di sisi utara lorong.')+(map.trapTriggered?' Perangkap lantai ini sudah terpicu.':' Waspadai rune jebakan di lorong selatan.')+'</div>')+
  '<div class="dungeon-player"><div class="dungeon-bar-label"><span>HP Pemain</span><b>'+d.hp+' / 100</b></div><div class="dungeon-hp player-hp"><i style="width:'+d.hp+'%"></i></div><div class="dungeon-vitals"><span>✦ Energi '+state.energy+'</span><span>◇ Mana '+state.mana+'</span></div></div>'+
  '<div class="dungeon-log"><small>CATATAN EKSPEDISI</small><p>'+d.log+'</p></div>'+
- (b?'<div class="dungeon-actions"><button data-dungeon-action="attack">⚔ Serang</button><button data-dungeon-action="spell">✧ Mantra sihir · 10 mana</button><button data-dungeon-action="guard">⬡ Bertahan</button><button data-dungeon-action="potion">⚗ Ramuan · 20 koin</button><button class="dungeon-retreat" data-dungeon-action="flee">Mundur dari pertarungan</button></div>':'<div class="dungeon-explore-controls"><small>GERAKKAN PENJELAJAH</small><div class="move-pad"><span></span><button data-dungeon-move="up">↑</button><span></span><button data-dungeon-move="left">←</button><button data-dungeon-move="down">↓</button><button data-dungeon-move="right">→</button></div><button class="dungeon-retreat" data-activity="dungeonReturn">Kembali ke pintu masuk</button></div>')+
+ (b?'<div class="dungeon-actions"><button data-dungeon-action="attack">⚔ Serang</button><button data-dungeon-action="spell">✧ Mantra elemen · 10 mana</button><button data-dungeon-action="burst">✦ Ledakan elemen · 18 mana</button><button data-dungeon-action="bind">⛓ Segel pengikat · 14 mana</button><button data-dungeon-action="heal">♡ Pulihkan HP · 16 mana</button><button data-dungeon-action="guard">⬡ Bertahan</button><button data-dungeon-action="potion">⚗ Ramuan · 20 koin</button><button class="dungeon-retreat" data-dungeon-action="flee">Mundur dari pertarungan</button></div>':'<div class="dungeon-explore-controls"><small>GERAKKAN PENJELAJAH</small><div class="move-pad"><span></span><button data-dungeon-move="up">↑</button><span></span><button data-dungeon-move="left">←</button><button data-dungeon-move="down">↓</button><button data-dungeon-move="right">→</button></div><button class="dungeon-retreat" data-activity="dungeonReturn">Kembali ke pintu masuk</button></div>')+
  '<div class="dungeon-loot"><small>HASIL EKSPEDISI TERAKHIR</small><div>'+(loot.length?loot.map(x=>'<span>◇ '+x+'</span>').join(''):'<span>Belum ada barang ditemukan.</span>')+'</div></div></div><button class="back-button" data-back>← Kembali ke kampus</button>';
 }function facilityView(){
  if((state.facility||{}).kind==='dungeon')return dungeonView();
@@ -465,7 +478,7 @@ function render(){
  app.querySelectorAll('[data-talk]').forEach(b=>b.addEventListener('click',()=>{const n=state.npcs.find(x=>x.name===b.dataset.talk);if(n){const before=n.friend||0;const gain=before<25?6:before<65?5:3;n.friend=Math.min(100,before+gain);state.mood=Math.min(100,state.mood+3);state.talkHistory=state.talkHistory||{};state.talkHistory[n.name]=(state.talkHistory[n.name]||0)+1;advanceTime(10);const dialogue=npcDialogue(n,before);n.socialNote='Berbincang dengan '+state.student.name;n.lastDialogue=dialogue;n.interactionCue='chat';n.interactionTicks=6;state.player.x=Math.max(12,Math.min(88,n.roomX||50));state.player.y=Math.max(30,Math.min(76,(n.roomY||60)+12));if(state.selected==='facility')render();addNotice(n.name+': “'+dialogue+'” Kedekatan +'+gain+' · Total '+n.friend+'/100.')}}));
  app.querySelectorAll('[data-action]').forEach(b=>b.addEventListener('click',()=>action(b.dataset.action)));
  app.querySelectorAll('[data-activity]').forEach(b=>b.addEventListener('click',()=>action(b.dataset.activity)));
- app.querySelectorAll('[data-dungeon-action]').forEach(b=>b.addEventListener('click',()=>action(({attack:'dungeonAttack',spell:'dungeonSpell',guard:'dungeonGuard',potion:'dungeonPotion',flee:'dungeonFlee'})[b.dataset.dungeonAction])));
+ app.querySelectorAll('[data-dungeon-action]').forEach(b=>b.addEventListener('click',()=>action(({attack:'dungeonAttack',spell:'dungeonSpell',burst:'dungeonBurst',heal:'dungeonHeal',bind:'dungeonBind',guard:'dungeonGuard',potion:'dungeonPotion',flee:'dungeonFlee'})[b.dataset.dungeonAction])));
  app.querySelectorAll('[data-dungeon-move]').forEach(b=>b.addEventListener('click',()=>{
   const d=state.dungeonProgress,m=d.map||(d.map={x:1,y:3,chest:false}),delta={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]}[b.dataset.dungeonMove];
   if(!delta||d.battle)return;const nx=m.x+delta[0],ny=m.y+delta[1],walls=new Set(['4,1','4,2','1,4','2,4','5,4','6,4','7,4']);
@@ -473,7 +486,7 @@ function render(){
   m.x=nx;m.y=ny;
   if(nx===3&&ny===5&&!m.trapTriggered){m.trapTriggered=true;const damage= Math.min(100,12+Math.floor((d.floor||1)*1.4));d.hp=Math.max(1,d.hp-damage);d.log='Rune jebakan menyala! Semburan energi mengenai tubuhmu dan mengurangi '+damage+' HP.';return addNotice(d.log);}
   if(nx===6&&ny===1&&!m.chest){m.chest=true;const reward=state.dungeonProgress.floor%2===0?'Kristal sihir tersembunyi':'Koin kuno';if(reward==='Koin kuno')state.coins+=35;else state.gems+=1;d.loot.push(reward);d.log='Peti harta terbuka! Kamu menemukan '+reward+'.';return addNotice(d.log);}
-  if(nx===7&&ny===3){const floor=d.floor||1,boss=floor%5===0,names=['Golem Rune','Serigala Bayangan','Ksatria Tulang','Laba-laba Kristal','Wraith Kabut'];const monsterName=boss?'Penjaga Lantai '+floor:names[(floor-1)%names.length],maxHp=Math.round(42+floor*9+(boss?85:0));d.battle={name:monsterName,hp:maxHp,maxHp,attack:Math.round(7+floor*1.7+(boss?8:0)),boss};d.log=monsterName+' menerjang dari lorong! Pertempuran dimulai.';return addNotice(d.log);}
+  if(nx===7&&ny===3){const floor=d.floor||1,boss=floor%5===0,names=['Golem Rune','Serigala Bayangan','Ksatria Tulang','Laba-laba Kristal','Wraith Kabut'];const monsterName=boss?'Penjaga Lantai '+floor:names[(floor-1)%names.length],maxHp=Math.round(42+floor*9+(boss?85:0));d.battle={name:monsterName,hp:maxHp,maxHp,attack:Math.round(7+floor*1.7+(boss?8:0)),boss,turn:0,phaseTwo:false,telegraph:boss?'Penjaga mengamati gerakanmu.':'Monster menggeram dan bersiap menyerang.'};d.log=monsterName+' menerjang dari lorong! Pertempuran dimulai.';return addNotice(d.log);}
   if(nx===1&&ny===5){d.log='Kamu menemukan pintu keluar. Kembali ke pintu masuk atau lanjut menjelajah.';return addNotice(d.log);}
   d.log='Kamu melangkah menyusuri lorong batu. Suara tetesan air menggema dari kejauhan.';render();
  }));
