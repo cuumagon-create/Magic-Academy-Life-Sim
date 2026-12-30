@@ -1385,7 +1385,7 @@ function npcRomanceWeekly(){
  for(let i=0;i<active.length;i++)for(let j=i+1;j<active.length;j++){const a=active[i],b=active[j];if(a.gender===b.gender||paired.has(a.name)||paired.has(b.name))continue;const friendship=Math.min(Number(a.friend||0),Number(b.friend||0));if(friendship>=25)candidates.push({a,b,friendship,key:bondKey(a.name,b.name)});}
  candidates.sort((x,y)=>y.friendship-x.friendship);
  candidates.slice(0,Math.max(1,Math.ceil(candidates.length*.55))).forEach(p=>{
-  const {a,b,key,friendship}=p;state.romances=state.romances||{};let score=Number(state.romances[key]||0);
+  const {a,b,key,friendship}=p;if(paired.has(a.name)||paired.has(b.name))return;state.romances=state.romances||{};let score=Number(state.romances[key]||0);
   if(score<75&&Math.random()<(friendship>=65?.48:.22)){score=Math.min(100,score+2+Math.floor(Math.random()*4));state.romances[key]=score;a.socialNote='Semakin dekat dengan '+b.name;b.socialNote='Semakin dekat dengan '+a.name;}
   if(score>=75&&friendship>=55&&Math.random()<.45){couples.unshift({a:a.name,b:b.name,since:state.day,lastMoment:state.day,milestones:0,endedDay:0});paired.add(a.name);paired.add(b.name);recordNpcLifeEvent(a,'Resmi berpacaran dengan '+b.name,'Persahabatan mereka berkembang menjadi hubungan romantis di akademi.');recordNpcLifeEvent(b,'Resmi berpacaran dengan '+a.name,'Keduanya sepakat menjalani hubungan setelah semakin dekat.');a.socialNote='Menjalin hubungan dengan '+b.name;b.socialNote='Menjalin hubungan dengan '+a.name;a.moodScore=Math.min(100,(a.moodScore||60)+10);b.moodScore=Math.min(100,(b.moodScore||60)+10);state.academyLife.events.unshift({day:state.day,title:'Pasangan baru di akademi',detail:a.name+' dan '+b.name+' resmi menjalin hubungan.'});}
  });
