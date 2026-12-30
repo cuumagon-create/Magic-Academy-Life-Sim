@@ -1,7 +1,7 @@
 import './style.css';
 
 const app = document.querySelector('#app');
-window.addEventListener('error',event=>{const target=document.querySelector('#app');if(target){target.innerHTML='<main style="padding:24px;background:#17242d;color:#fff;min-height:100vh"><h2>Kesalahan saat memuat akademi</h2><pre id="early-error" style="white-space:pre-wrap;overflow-wrap:anywhere"></pre></main>';target.querySelector('#early-error').textContent=String(event.error?.stack||event.message||event.error||'Unknown error');}});
+window.addEventListener('error',event=>{const target=document.querySelector('#app');if(target){target.innerHTML='<main style="padding:24px;background:#17242d;color:#fff;min-height:100vh"><h2>Kesalahan saat memuat akademi</h2><pre id="early-error" style="white-space:pre-wrap;overflow-wrap:anywhere"></pre></main>';target.querySelector('#early-error').textContent=['Nama: '+(event.error?.name||'Error'),'Pesan: '+(event.error?.message||event.message||'Tidak tersedia'),'File: '+(event.filename||''),'Baris/Kolom: '+(event.lineno||'?')+'/'+(event.colno||'?'),'Stack: '+(event.error?.stack||'Tidak tersedia')].join('\\n\\n');}});
 window.addEventListener('unhandledrejection',event=>{const target=document.querySelector('#app');if(target){target.innerHTML='<main style="padding:24px;background:#17242d;color:#fff;min-height:100vh"><h2>Kesalahan saat memuat akademi</h2><pre id="early-error" style="white-space:pre-wrap;overflow-wrap:anywhere"></pre></main>';target.querySelector('#early-error').textContent=String(event.reason?.stack||event.reason||'Unknown rejection');}});
 const state = {
   day:1,hour:8,minute:0,coins:120,gems:3,energy:86,mana:42,hunger:78,mood:82,
