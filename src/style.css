@@ -283,3 +283,35 @@
 .gear-item[class*="rarity-legendary"] .gear-icon{color:#f4d18b;text-shadow:0 0 10px rgba(244,209,139,.38)}
 .gear-item[class*="rarity-mythical"] .gear-icon{color:#d9b7ff;text-shadow:0 0 12px rgba(205,161,255,.6)}
 .gear-item[class*="rarity-legendary"] small:first-of-type{color:#f4d18b}.gear-item[class*="rarity-mythical"] small:first-of-type{color:#d9b7ff}
+
+
+/* Dungeon codex: bestiary, artifact collection and expedition history */
+.codex-page{display:grid;gap:18px;padding-bottom:22px}
+.codex-hero{padding:22px;border:1px solid rgba(198,163,110,.28);border-radius:20px;background:radial-gradient(circle at 90% 10%,rgba(132,95,181,.22),transparent 42%),linear-gradient(145deg,#202a30,#151d23);box-shadow:0 12px 30px rgba(0,0,0,.18)}
+.codex-hero>small,.codex-section .panel-title>small{letter-spacing:.16em;color:#d4b47c;font-size:9px;font-weight:800}
+.codex-hero h2{font-family:Georgia,serif;font-size:25px;margin:8px 0;color:#f4e8d1}
+.codex-hero p{font-size:12px;line-height:1.6;color:#b9c1c2;margin:0}
+.codex-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:18px}
+.codex-stats>div{padding:12px 8px;border:1px solid rgba(255,255,255,.08);border-radius:12px;background:rgba(0,0,0,.17);display:grid;gap:4px;text-align:center}
+.codex-stats b{font-size:21px;color:#f0d39b}.codex-stats small{font-size:9px;color:#aeb9b8}
+.codex-section{display:grid;gap:11px}
+.codex-section .panel-title{display:grid;gap:4px}
+.codex-section .panel-title>b{font-size:15px;color:var(--text,#eee)}
+.codex-grid{display:grid;grid-template-columns:1fr;gap:9px}
+.codex-card{display:flex;align-items:flex-start;gap:12px;padding:13px;border:1px solid rgba(255,255,255,.09);border-radius:14px;background:rgba(26,35,40,.8);min-width:0}
+.codex-card.undiscovered{opacity:.58;filter:saturate(.4)}
+.codex-card.discovered{border-color:rgba(174,145,103,.38)}
+.codex-symbol{width:40px;height:40px;flex:0 0 40px;border-radius:12px;display:grid;place-items:center;background:rgba(196,164,111,.12);color:#e6c58e;font-size:21px}
+.codex-card.undiscovered .codex-symbol{background:rgba(255,255,255,.06);color:#8b9698}
+.codex-copy{display:grid;gap:4px;min-width:0}
+.codex-copy>b{font-size:13px;color:#eee4d3}
+.codex-copy>small{font-size:10px;color:#b7a77f}
+.codex-copy>p{font-size:11px;line-height:1.45;color:#aeb8b9;margin:2px 0}
+.codex-copy .codex-record{color:#8fc5a1}
+.codex-mini-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.codex-mini{padding:12px;border:1px solid rgba(255,255,255,.08);border-radius:12px;background:rgba(26,35,40,.7);display:grid;gap:5px}
+.codex-mini b{font-size:11px;color:#aab3b4}.codex-mini small{font-size:9px;color:#778587}
+.codex-mini.found{border-color:rgba(215,180,117,.4)}.codex-mini.found b{color:#efd29b}.codex-mini.found small{color:#8fc5a1}
+.codex-floor-list{display:flex;flex-wrap:wrap;gap:7px;margin:0;color:#8f9c9d;font-size:11px}
+.codex-floor-list span{padding:7px 10px;border-radius:20px;background:rgba(192,158,103,.12);border:1px solid rgba(192,158,103,.2);color:#d9c49d}
+.bottom-nav [data-tab='codex']{color:#c6a36e}
