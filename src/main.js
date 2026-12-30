@@ -393,7 +393,7 @@ function action(type){
  if(d.battle)return addNotice('Pertarungan masih berlangsung. Tentukan tindakanmu!');
  if(state.energy<18||state.mana<12)return addNotice('Energi 18 dan mana 12 diperlukan untuk memasuki dungeon.');
  const boss=floor%5===0;
- d.battle=null;d.map={x:1,y:3,chest:false,trapTriggered:false};
+ d.battle=null;d.map=makeDungeonMap(d.floor||1);
  d.hp=Math.max(1,Math.min(100,d.hp||100));state.energy-=18;state.mana-=12;advanceTime(20);
  d.log='Kamu memasuki lorong dungeon lantai '+floor+'. Perhatikan langkahmu; ada harta dan bahaya di dalam.';
  return addNotice(d.log);
@@ -453,7 +453,7 @@ d.cleared=Math.max(d.cleared||0,floor);d.floor=Math.min(20,floor+1);d.battle=nul
  if(d.hp<=0){if((state.alchemyBuffs.phoenix||0)>0){state.alchemyBuffs.phoenix=0;d.hp=35;d.log+=' Eliksir Phoenix pecah dan membangkitkanmu dengan 35 HP! Perlindungan Phoenix telah habis.';state.alchemyFx={kind:'phoenix',label:'BANGKIT · 35 HP',token:Date.now()};}else{d.battle=null;d.hp=40;d.floor=Math.max(1,d.floor-1);state.energy=Math.max(0,state.energy-10);state.mana=Math.max(0,state.mana-8);d.log='Kamu tumbang dan dibawa ke klinik akademi. HP dipulihkan sebagian; lantai ekspedisi mundur satu tingkat.';return addNotice(d.log);}}
  return addNotice(d.log);
 }
- case'dungeonReturn':state.dungeonProgress.battle=null;state.dungeonProgress.floor=1;state.dungeonProgress.map={x:1,y:3,chest:false,trapTriggered:false};state.dungeonProgress.hp=100;state.dungeonProgress.log='Kamu kembali ke pintu masuk dungeon.';return addNotice('Kamu kembali ke pintu masuk dungeon. Lantai tertinggi yang pernah ditaklukkan: '+(state.dungeonProgress.cleared||0)+'.');
+ case'dungeonReturn':state.dungeonProgress.battle=null;state.dungeonProgress.floor=1;state.dungeonProgress.map=makeDungeonMap(1);state.dungeonProgress.hp=100;state.dungeonProgress.log='Kamu kembali ke pintu masuk dungeon.';return addNotice('Kamu kembali ke pintu masuk dungeon. Lantai tertinggi yang pernah ditaklukkan: '+(state.dungeonProgress.cleared||0)+'.');
  case'defend':
   s.defense+=2;state.energy-=7;advanceTime(35);return addNotice('Teknik pertahananmu semakin kuat.');
  case'social':
@@ -525,12 +525,20 @@ function subroomsFor(r){
  ];
  return [];
 }
+function makeDungeonMap(floor){
+ const layouts=[
+  ['4,1','4,2','1,4','2,4','5,4','6,4','7,4'],
+  ['3,1','5,1','2,2','5,3','6,4','7,4'],
+  ['2,1','6,2','3,4','5,4','2,5','7,2']
+ ];
+ return {x:1,y:3,chest:false,trapTriggered:false,monsterX:7,monsterY:3,walls:layouts[(Math.max(1,floor)-1)%layouts.length]};
+}
 function dungeonView(){
  const d=state.dungeonProgress,b=d.battle,floor=d.floor||1;
  const names=['Golem Rune','Serigala Bayangan','Ksatria Tulang','Laba-laba Kristal','Wraith Kabut'];
  const name=b?b.name:(floor%5===0?'Penjaga Lantai '+floor:names[(floor-1)%names.length]);
- const boss=floor%5===0, map=d.map||(d.map={x:1,y:3,chest:false,trapTriggered:false}), zone=floor<=5?'novice':floor<=10?'intermediate':floor<=15?'elite':'boss-zone';
- const walls=new Set(['4,1','4,2','1,4','2,4','5,4','6,4','7,4']);
+ const boss=floor%5===0, map=d.map||(d.map=makeDungeonMap(floor)), zone=floor<=5?'novice':floor<=10?'intermediate':floor<=15?'elite':'boss-zone';
+ if(!Array.isArray(map.walls))map.walls=makeDungeonMap(floor).walls;const walls=new Set(map.walls);
  const cells=[];
  for(let y=0;y<7;y++){for(let x=0;x<9;x++){const key=x+','+y,wall=y===0||y===6||x===0||x===8||walls.has(key);let content='';let cls=wall?'wall':'floor';
  if(!wall&&x===1&&y===5){content='⇧';cls+=' exit';}
@@ -543,7 +551,7 @@ function dungeonView(){
  }}
  const loot=(d.loot||[]).slice(-4);
  return '<div class="dungeon-screen dungeon-zone-'+zone+'"><div class="dungeon-banner"><small>EKSPEDISI BAWAH TANAH</small><h2>Dungeon Akademi</h2><p>Lantai '+floor+' · '+(boss?'Ruang Boss':'Zona eksplorasi')+'</p><div class="dungeon-depth"><span>Lantai tertinggi ditaklukkan</span><b>'+(d.cleared||0)+' / 20</b></div><div class="dungeon-track"><i style="width:'+Math.min(100,(d.cleared||0)/20*100)+'%"></i></div></div>'+
- '<section class="dungeon-map-panel"><div class="dungeon-map-heading"><b>RUANGAN '+(floor%5===0?'PENJAGA':'KORIDOR TERLARANG')+'</b><small>Monster berkeliaran dan akan mengejarmu · temukan peti dan ruang rahasia</small></div><div class="dungeon-map">'+cells.join('')+'</div><div class="dungeon-map-legend"><span>♟ Kamu</span><span>☠ Monster</span><span>▣ Peti harta</span><span>⇧ Pintu keluar</span><span>◈ Ruang rahasia</span></div></section>'+
+ '<section class="dungeon-map-panel"><div class="dungeon-map-heading"><b>RUANGAN '+(floor%5===0?'PENJAGA':'KORIDOR TERLARANG')+' · POLA '+(['A','B','C'][(floor-1)%3])+'</b><small>Monster berkeliaran dan akan mengejarmu · temukan peti dan ruang rahasia</small></div><div class="dungeon-map">'+cells.join('')+'</div><div class="dungeon-map-legend"><span>♟ Kamu</span><span>☠ Monster</span><span>▣ Peti harta</span><span>⇧ Pintu keluar</span><span>◈ Ruang rahasia</span></div></section>'+
  (map.secretFound?'<div class="secret-room-panel"><div><small>RUANG TERSEMBUNYI TERBUKA</small><b>Relung Arkanum</b><p>Di balik dinding rune terdapat peti kuno dengan peluang hadiah lebih tinggi.</p></div>'+(map.secretClaimed?'<span class="secret-claimed">Peti rahasia telah diklaim</span>':'<button data-secret-claim>✧ Buka peti rahasia</button>')+'</div>':'')+(b?'<div class="dungeon-monster pattern-'+(b.pattern||'brute')+' '+(boss?'boss':b.miniBoss?'mini-boss':b.elite?'elite':'')+' fx-'+(b.fx||'idle')+' hit-'+(b.hitFx||'none')+'"><div class="monster-art monster-'+(b.style||'unknown')+'">'+(b.icon|| (boss?'♛':'☠'))+'</div><div class="dungeon-spell-effect spell-'+(b.hitFx||'none')+'"><span>'+(b.hitFx==='weapon'?'⚔':b.hitFx==='element'?'✧':b.hitFx==='burst'?'✹':b.hitFx==='bind'?'⛓':b.hitFx==='heal'?'♡':b.hitFx==='shield'?'⬡':'✦')+'</span></div><div class="dungeon-enemy-effect enemy-'+(b.fx||'idle')+'"><span>'+(b.fx==='shadow'?'〰':b.fx==='crystal'?'❖':b.fx==='curse'?'☠':b.fx==='rune'?'⌁':b.fx==='shield'?'⬡':'✹')+'</span></div><div class="monster-info"><small>MUSUH '+(boss?'BOSS':b.miniBoss?'MINI-BOSS':b.elite?'ELITE':'LIAR')+'</small><h3>'+b.name+'</h3><p>'+(b.boss?(b.phaseTwo?'FASE KEDUA · kekuatan meningkat':'Boss · pola serangan khusus'):b.miniBoss?'Kapten lorong · hadiah langka terjamin':b.elite?'Monster elite · hadiah khusus terjamin':'Musuh · giliran '+(b.turn||0))+' · '+(b.move||'serangan')+'</p><div class="monster-telegraph">'+(b.telegraph||'Pilih taktikmu.')+'</div><div class="dungeon-bar-label"><span>HP Monster</span><b>'+Math.max(0,b.hp)+' / '+b.maxHp+'</b></div><div class="dungeon-hp"><i style="width:'+Math.max(0,b.hp)/b.maxHp*100+'%"></i></div></div></div>':'<div class="dungeon-ready">'+(map.chest?'Peti lantai ini sudah dibuka · '+(map.chestReward?.tier||''):'Ada peti harta di sisi utara lorong.')+(map.trapTriggered?' Perangkap lantai ini sudah terpicu.':' Waspadai rune jebakan di lorong selatan.')+'</div>')+
  '<div class="dungeon-player '+(state.alchemyFx?'potion-flash potion-'+state.alchemyFx.kind:'')+'">'+(state.alchemyFx?'<div class="potion-burst"><span>✧</span><b>'+state.alchemyFx.label+'</b></div>':'')+alchemyStatusMarkup()+'<div class="dungeon-bar-label"><span>HP Pemain</span><b>'+d.hp+' / 100</b></div><div class="dungeon-hp player-hp"><i style="width:'+d.hp+'%"></i></div><div class="dungeon-vitals"><span>✦ Energi '+state.energy+'</span><span>◇ Mana '+state.mana+'</span></div></div>'+
  '<div class="dungeon-log"><small>CATATAN EKSPEDISI</small><p>'+d.log+'</p></div>'+
@@ -620,14 +628,14 @@ function render(){
  app.querySelector('[data-secret-claim]')?.addEventListener('click',()=>claimDungeonChest(true));
  app.querySelectorAll('[data-dungeon-action]').forEach(b=>b.addEventListener('click',()=>action(({attack:'dungeonAttack',spell:'dungeonSpell',burst:'dungeonBurst',heal:'dungeonHeal',bind:'dungeonBind',guard:'dungeonGuard',potion:'dungeonPotion',flee:'dungeonFlee'})[b.dataset.dungeonAction])));
  app.querySelectorAll('[data-dungeon-move]').forEach(b=>b.addEventListener('click',()=>{
-  const d=state.dungeonProgress,m=d.map||(d.map={x:1,y:3,chest:false}),delta={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]}[b.dataset.dungeonMove];
+  const d=state.dungeonProgress,m=d.map||(d.map=makeDungeonMap(d.floor||1)),delta={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]}[b.dataset.dungeonMove];
   if(!delta||d.battle)return;const nx=m.x+delta[0],ny=m.y+delta[1],walls=new Set(['4,1','4,2','1,4','2,4','5,4','6,4','7,4']);
   if(nx<=0||nx>=8||ny<=0||ny>=6||walls.has(nx+','+ny))return;
   m.x=nx;m.y=ny;
   if(m.monsterX===undefined)m.monsterX=7;if(m.monsterY===undefined)m.monsterY=3;
   if(nx===3&&ny===5&&!m.trapTriggered){m.trapTriggered=true;const damage= Math.min(100,12+Math.floor((d.floor||1)*1.4));d.hp=Math.max(1,d.hp-damage);d.log='Rune jebakan menyala! Semburan energi mengenai tubuhmu dan mengurangi '+damage+' HP.';return addNotice(d.log);}
   if(nx===6&&ny===1&&!m.chest)return claimDungeonChest(false);
-  const chaseWalls=new Set(['4,1','4,2','1,4','2,4','5,4','6,4','7,4']);const dx=nx-m.monsterX,dy=ny-m.monsterY;if(Math.abs(dx)+Math.abs(dy)>1){const step=Math.abs(dx)>=Math.abs(dy)?[Math.sign(dx),0]:[0,Math.sign(dy)];const tx=m.monsterX+step[0],ty=m.monsterY+step[1];if(tx>0&&tx<8&&ty>0&&ty<6&&!chaseWalls.has(tx+','+ty)){m.monsterX=tx;m.monsterY=ty;}}
+  const chaseWalls=new Set(m.walls||[]);const dx=nx-m.monsterX,dy=ny-m.monsterY;if(Math.abs(dx)+Math.abs(dy)>1){const step=Math.abs(dx)>=Math.abs(dy)?[Math.sign(dx),0]:[0,Math.sign(dy)];const tx=m.monsterX+step[0],ty=m.monsterY+step[1];if(tx>0&&tx<8&&ty>0&&ty<6&&!chaseWalls.has(tx+','+ty)){m.monsterX=tx;m.monsterY=ty;}}
   const monsterNear=Math.abs(m.monsterX-nx)+Math.abs(m.monsterY-ny)<=1;
   if(monsterNear){const floor=d.floor||1,boss=floor%5===0,miniBoss=!boss&&floor%5===3,creatures=[{name:'Golem Rune',icon:'▰',style:'stone',move:'Hantaman batu',effect:'stun',materialKey:'stoneHeart'},{name:'Serigala Bayangan',icon:'♞',style:'shadow',move:'Gigitan bayangan',effect:'bleed',materialKey:'shadowFang'},{name:'Ksatria Tulang',icon:'♜',style:'bone',move:'Tebasan tulang',effect:'heavy',materialKey:'boneFragment'},{name:'Laba-laba Kristal',icon:'✥',style:'crystal',move:'Jaring kristal',effect:'web',materialKey:'crystalWeb'},{name:'Wraith Kabut',icon:'♆',style:'mist',move:'Kutukan kabut',effect:'drain',materialKey:'mistCore'}],mob=creatures[(floor-1)%creatures.length],elite=!boss&&!miniBoss&&floor>=6&&Math.random()<.38,ranked=boss||miniBoss||elite,rankName=boss?'Penjaga '+['Batu Purba','Rimba Kelam','Makam Raja','Kristal Abadi'][Math.floor((floor/5-1)%4)]:miniBoss?'Kapten '+mob.name:elite?'Elite '+mob.name:mob.name,monsterName=ranked?rankName+' · Lantai '+floor:mob.name,maxHp=Math.round((42+floor*9)*(boss?2.05:miniBoss?1.65:elite?1.42:1)+(boss?85:0));journalDiscoverMonster(mob.name,boss?'boss':miniBoss?'mini-boss':elite?'elite':'normal',floor);d.battle={name:monsterName,icon:boss?['♛','♜','♟','✥'][Math.floor((floor/5-1)%4)]:miniBoss?'✦':elite?'◆':mob.icon,style:boss?'boss-'+mob.style:mob.style,move:ranked?(boss?'Gelombang kehancuran':miniBoss?'Komando '+mob.move:'Serangan elite · '+mob.move):mob.move,effect:boss?'boss':mob.effect,hp:maxHp,maxHp,attack:Math.round((7+floor*1.7+(boss?8:0))*(boss?1.45:miniBoss?1.28:elite?1.18:1)),boss,elite,miniBoss,turn:0,phaseTwo:false,telegraph:ranked?'Musuh kuat sedang membaca gerakanmu.':mob.move+' siap dilepaskan.',materialKey:mob.materialKey,creatureName:mob.name,pattern:mob.style};d.log=monsterName+' memburumu dan memotong jalan! '+(boss?'Aura boss menekan seluruh ruangan.':miniBoss?'Kapten monster menjaga lorong dan membawa hadiah langka.':elite?'Monster elite memiliki kekuatan dan jarahan lebih tinggi.':'Kamu berhadapan dengan '+mob.name+'.')+' Pertempuran dimulai.';return addNotice(d.log);}
   if(nx===4&&ny===3&&!m.secretFound){m.secretFound=true;d.log='Dinding rune bergetar dan bergeser. Sebuah ruang rahasia bernama Relung Arkanum terbuka!';saveGame();return addNotice(d.log);}
