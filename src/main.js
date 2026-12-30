@@ -318,6 +318,16 @@ function ensureNpcSocialLife(){
 }
 function updateNpcSocialLife(){
  ensureNpcSocialLife();const ops=state.academyOps;
+ if(state.hour===7&&ops.lastClassDutyDay!==state.day){
+  ops.lastClassDutyDay=state.day;
+  Object.entries(ops.classLeadership).forEach(([grade,roles])=>{
+   const leader=state.npcs.find(n=>n.name===roles.leader&&!n.graduated),deputy=state.npcs.find(n=>n.name===roles.deputy&&!n.graduated);
+   [leader,deputy].filter(Boolean).forEach((n,index)=>{n.classDuty={day:state.day,role:index?'Wakil ketua kelas':'Ketua kelas',task:'Membantu persiapan kelas'};n.socialNote=n.classDuty.role+' membantu persiapan kelas';
+    const classmates=state.npcs.filter(x=>!x.graduated&&(x.grade||1)===Number(grade)&&x!==n);classmates.forEach(x=>{x.needs=x.needs||{};x.needs.stress=Math.max(0,(x.needs.stress||20)-.4);});
+    ops.classDuties=ops.classDuties||[];ops.classDuties.unshift({day:state.day,grade:Number(grade),student:n.name,role:n.classDuty.role});ops.classDuties=ops.classDuties.slice(0,20);
+   });
+  });
+ }
  if(state.hour===18&&ops.lastSocialDay!==state.day){
   ops.lastSocialDay=state.day;
   const students=state.npcs.filter(n=>!n.graduated);
@@ -326,6 +336,9 @@ function updateNpcSocialLife(){
    const candidates=peers.map(x=>({n:x,score:(n.peerBonds[x.name]||0)+(n.element===x.element?2:0)+(n.personality===x.personality?1:0)+(n.friend||0)/30})).sort((a,b)=>b.score-a.score);
    const peer=candidates[0]?.n;
    if(peer){n.peerBonds[peer.name]=(n.peerBonds[peer.name]||0)+1;peer.peerBonds[n.name]=(peer.peerBonds[n.name]||0)+1;
+    n.groupAffinity=n.groupAffinity||{};n.groupAffinity[peer.socialGroup]=(n.groupAffinity[peer.socialGroup]||0)+1;
+    const current=n.groupAffinity[n.socialGroup]||0,alternatives=Object.entries(n.groupAffinity).sort((a,b)=>b[1]-a[1]),next=alternatives[0];
+    if(next&&next[0]!==n.socialGroup&&next[1]>=current+3&&state.day-(n.lastGroupChangeDay||0)>=7){const previous=n.socialGroup;n.socialGroup=next[0];n.lastGroupChangeDay=state.day;n.groupHistory.unshift({day:state.day,from:previous,to:next[0]});n.groupHistory=n.groupHistory.slice(0,6);recordNpcLifeEvent(n,'Bergabung dengan kelompok baru','Meninggalkan '+previous+' dan bergabung dengan '+next[0]+' karena semakin dekat dengan anggotanya.');}
     if(n.peerBonds[peer.name]>=4&&!(n.friends||[]).includes(peer.name)){n.friends=n.friends||[];n.friends.push(peer.name);n.friends=n.friends.slice(-5);recordNpcLifeEvent(n,'Persahabatan semakin dekat','Semakin akrab dengan '+peer.name+'.');}
    }
    const group=n.socialGroup,grp=ops.socialGroups[group]=ops.socialGroups[group]||{points:0,members:[]};grp.members=students.filter(x=>x.socialGroup===group).map(x=>x.name);
