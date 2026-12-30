@@ -17,7 +17,7 @@ const state = {
 };
 try{const saved=JSON.parse(localStorage.getItem('arcanum-save-v1')||'null');if(saved){Object.assign(state,saved);state.student={...state.student,...saved.student};state.appearance={...state.appearance,...saved.appearance};state.npcs=saved.npcs||state.npcs;state.romances=saved.romances||state.romances||{};state.bonds=saved.bonds||state.bonds||{}}}catch(e){}
 state.championship=state.championship||{points:{Api:0,Air:0,Angin:0,Tanah:0,Cahaya:0,Bayangan:0},wins:{},history:[]};
-state.dungeonProgress=state.dungeonProgress||{floor:1,cleared:0,loot:[]};state.dungeonProgress.hp=Number(state.dungeonProgress.hp||100);state.dungeonProgress.battle=state.dungeonProgress.battle||null;state.dungeonProgress.log=state.dungeonProgress.log||'Pilih Masuki Dungeon untuk memulai ekspedisi.';state.student.duelWins=Number(state.student.duelWins||0);state.npcs.forEach(n=>{n.duelWins=Number(n.duelWins||0);});
+state.dungeonProgress=state.dungeonProgress||{floor:1,cleared:0,loot:[]};state.dungeonProgress.hp=Number(state.dungeonProgress.hp||100);state.dungeonProgress.battle=state.dungeonProgress.battle||null;state.dungeonProgress.log=state.dungeonProgress.log||'Jelajahi lorong untuk menemukan peti dan monster.';state.dungeonProgress.map=state.dungeonProgress.map||{x:1,y:3,chest:false};state.student.duelWins=Number(state.student.duelWins||0);state.npcs.forEach(n=>{n.duelWins=Number(n.duelWins||0);});
 const npcProfiles={Leon:['Kompetitif','Mencari teman latihan','Laki-laki'],Elena:['Kutu Buku','Membahas buku mantra','Perempuan'],Darius:['Pendiam','Mengamati sekitar','Laki-laki'],Mira:['Ramah','Senang bertemu teman','Perempuan'],Kael:['Ambisius','Ingin menjadi penyihir hebat','Laki-laki']};
 state.npcs.forEach(n=>{const profile=npcProfiles[n.name];if(profile){n.personality=n.personality||profile[0];n.socialNote=n.socialNote||profile[1];n.gender=n.gender||profile[2];}n.needs={hunger:72,energy:78,fun:65,stress:18,health:100,...(n.needs||{})};});
 function saveGame(){try{localStorage.setItem('arcanum-save-v1',JSON.stringify({day:state.day,hour:state.hour,minute:state.minute,coins:state.coins,gems:state.gems,energy:state.energy,mana:state.mana,hunger:state.hunger,mood:state.mood,student:state.student,appearance:state.appearance,npcs:state.npcs,inventory:state.inventory,quest:state.quest,weather:state.weather,player:state.player,socialTick:state.socialTick,bonds:state.bonds,romances:state.romances,giftHistory:state.giftHistory,talkHistory:state.talkHistory,playerPartner:state.playerPartner,jealousy:state.jealousy,eventHistory:state.eventHistory,socialEvents:state.socialEvents,socialEventTick:state.socialEventTick,championship:state.championship,dungeonProgress:state.dungeonProgress}))}catch(e){}}
@@ -290,7 +290,7 @@ function action(type){
  const names=['Golem Rune','Serigala Bayangan','Ksatria Tulang','Laba-laba Kristal','Wraith Kabut'],boss=floor%5===0;
  const monsterName=boss?'Penjaga Lantai '+floor:names[(floor-1)%names.length];
  const maxHp= Math.round(42+floor*9+(boss?85:0));
- d.battle={name:monsterName,hp:maxHp,maxHp,attack:Math.round(7+floor*1.7+(boss?8:0)),boss};
+ d.battle={name:monsterName,hp:maxHp,maxHp,attack:Math.round(7+floor*1.7+(boss?8:0)),boss};d.map=d.map||{x:1,y:3,chest:false};
  d.hp=Math.max(1,Math.min(100,d.hp||100));state.energy-=18;state.mana-=12;advanceTime(20);
  d.log=monsterName+' menghadang jalanmu! Pertempuran dimulai.';
  return addNotice(d.log);
@@ -306,7 +306,7 @@ case'dungeonAttack':case'dungeonSpell':case'dungeonGuard':case'dungeonPotion':ca
  if(type!=='dungeonPotion'){b.hp=Math.max(0,b.hp-damage);d.log=(type==='dungeonGuard'?'Kamu memasang pertahanan dan memberi '+damage+' kerusakan kecil.':(type==='dungeonSpell'?'Mantra sihir':'Serangan dasar')+' memberi '+damage+' kerusakan kepada '+b.name+'.');}
  if(b.hp<=0){
   const floor=d.floor,reward=20+floor*9+(b.boss?100:0),loot=b.boss?'Artefak Penjaga Lantai '+floor:(floor%2===0?'Kristal sihir lantai '+floor:'Material '+b.name);
-  state.coins+=reward;state.inventory.push(loot);d.loot.push(loot);d.cleared=Math.max(d.cleared||0,floor);d.floor=Math.min(20,floor+1);d.battle=null;d.log='Kemenangan! '+b.name+' dikalahkan. Hadiah '+reward+' koin dan '+loot+'.';
+  state.coins+=reward;state.inventory.push(loot);d.loot.push(loot);d.cleared=Math.max(d.cleared||0,floor);d.floor=Math.min(20,floor+1);d.battle=null;d.map={x:1,y:3,chest:false};d.log='Kemenangan! '+b.name+' dikalahkan. Hadiah '+reward+' koin dan '+loot+'.';
   if(b.boss)state.gems+=2;
   return addNotice(d.log+(b.boss?' Bonus 2 kristal akademi!':''));
  }
@@ -315,7 +315,7 @@ case'dungeonAttack':case'dungeonSpell':case'dungeonGuard':case'dungeonPotion':ca
  if(d.hp<=0){d.battle=null;d.hp=40;d.floor=Math.max(1,d.floor-1);state.energy=Math.max(0,state.energy-10);state.mana=Math.max(0,state.mana-8);d.log='Kamu tumbang dan dibawa ke klinik akademi. HP dipulihkan sebagian; lantai ekspedisi mundur satu tingkat.';return addNotice(d.log);}
  return addNotice(d.log);
 }
- case'dungeonReturn':state.dungeonProgress.battle=null;state.dungeonProgress.floor=1;state.dungeonProgress.hp=100;state.dungeonProgress.log='Kamu kembali ke pintu masuk dungeon.';return addNotice('Kamu kembali ke pintu masuk dungeon. Lantai tertinggi yang pernah ditaklukkan: '+(state.dungeonProgress.cleared||0)+'.');
+ case'dungeonReturn':state.dungeonProgress.battle=null;state.dungeonProgress.floor=1;state.dungeonProgress.map={x:1,y:3,chest:false};state.dungeonProgress.hp=100;state.dungeonProgress.log='Kamu kembali ke pintu masuk dungeon.';return addNotice('Kamu kembali ke pintu masuk dungeon. Lantai tertinggi yang pernah ditaklukkan: '+(state.dungeonProgress.cleared||0)+'.');
  case'defend':
   s.defense+=2;state.energy-=7;advanceTime(35);return addNotice('Teknik pertahananmu semakin kuat.');
  case'social':
@@ -389,18 +389,27 @@ function subroomsFor(r){
 }
 function dungeonView(){
  const d=state.dungeonProgress,b=d.battle,floor=d.floor||1;
- const monsters=['Golem Rune','Serigala Bayangan','Ksatria Tulang','Laba-laba Kristal','Wraith Kabut'];
- const name=b?b.name:(floor%5===0?'Penjaga Lantai '+floor:monsters[(floor-1)%monsters.length]);
- const hp=b?b.hp:0,maxHp=b?b.maxHp:1;
+ const names=['Golem Rune','Serigala Bayangan','Ksatria Tulang','Laba-laba Kristal','Wraith Kabut'];
+ const name=b?b.name:(floor%5===0?'Penjaga Lantai '+floor:names[(floor-1)%names.length]);
+ const boss=floor%5===0, map=d.map||(d.map={x:1,y:3,chest:false});
+ const walls=new Set(['4,1','4,2','1,4','2,4','5,4','6,4','7,4']);
+ const cells=[];
+ for(let y=0;y<7;y++){for(let x=0;x<9;x++){const key=x+','+y,wall=y===0||y===6||x===0||x===8||walls.has(key);let content='';let cls=wall?'wall':'floor';
+ if(!wall&&x===1&&y===5){content='⇧';cls+=' exit';}
+ if(!wall&&x===6&&y===1&&!map.chest){content='▣';cls+=' chest';}
+ if(!wall&&x===7&&y===3&&!b){content=boss?'♛':'☠';cls+=' monster '+(boss?'boss':'');}
+ if(!wall&&x===map.x&&y===map.y){content='♟';cls+=' hero';}
+ cells.push('<div class="dungeon-tile '+cls+'">'+content+'</div>');
+ }}
  const loot=(d.loot||[]).slice(-4);
- return '<div class="dungeon-screen"><div class="dungeon-banner"><small>EKSPEDISI BAWAH TANAH</small><h2>Dungeon Akademi</h2><p>Lantai '+floor+' · '+(floor%5===0?'Ruang Boss':'Zona eksplorasi')+'</p><div class="dungeon-depth"><span>Lantai tertinggi ditaklukkan</span><b>'+ (d.cleared||0) +' / 20</b></div><div class="dungeon-track"><i style="width:'+Math.min(100,(d.cleared||0)/20*100)+'%"></i></div></div>'+
- '<div class="dungeon-monster '+(floor%5===0?'boss':'')+'"><div class="monster-art">'+(floor%5===0?'♛':['♜','☠','♞','✥','◈'][(floor-1)%5])+'</div><div class="monster-info"><small>'+(b?'MUSUH '+(floor%5===0?'BOSS':'LIAR'):'MUSUH TERDETEKSI')+'</small><h3>'+name+'</h3><p>'+(b?'Ancaman meningkat. Pilih taktikmu dengan hati-hati.':'Makhluk penjaga menunggu di lorong gelap.')+'</p>'+(b?'<div class="dungeon-bar-label"><span>HP Monster</span><b>'+Math.max(0,hp)+' / '+maxHp+'</b></div><div class="dungeon-hp"><i style="width:'+Math.max(0,hp)/maxHp*100+'%"></i></div>':'<span class="dungeon-ready">Siap menghadapi pertempuran</span>')+'</div></div>'+
+ return '<div class="dungeon-screen"><div class="dungeon-banner"><small>EKSPEDISI BAWAH TANAH</small><h2>Dungeon Akademi</h2><p>Lantai '+floor+' · '+(boss?'Ruang Boss':'Zona eksplorasi')+'</p><div class="dungeon-depth"><span>Lantai tertinggi ditaklukkan</span><b>'+(d.cleared||0)+' / 20</b></div><div class="dungeon-track"><i style="width:'+Math.min(100,(d.cleared||0)/20*100)+'%"></i></div></div>'+
+ '<section class="dungeon-map-panel"><div class="dungeon-map-heading"><b>RUANGAN '+(floor%5===0?'PENJAGA':'KORIDOR TERLARANG')+'</b><small>Jelajahi lorong, temukan peti dan hadapi monster</small></div><div class="dungeon-map">'+cells.join('')+'</div><div class="dungeon-map-legend"><span>♟ Kamu</span><span>☠ Monster</span><span>▣ Peti harta</span><span>⇧ Pintu keluar</span></div></section>'+
+ (b?'<div class="dungeon-monster '+(boss?'boss':'')+'"><div class="monster-art">'+(boss?'♛':'☠')+'</div><div class="monster-info"><small>MUSUH '+(boss?'BOSS':'LIAR')+'</small><h3>'+b.name+'</h3><p>Serang, gunakan mantra, atau bertahan.</p><div class="dungeon-bar-label"><span>HP Monster</span><b>'+Math.max(0,b.hp)+' / '+b.maxHp+'</b></div><div class="dungeon-hp"><i style="width:'+Math.max(0,b.hp)/b.maxHp*100+'%"></i></div></div></div>':'<div class="dungeon-ready">'+(map.chest?'Peti lantai ini sudah dibuka.':'Ada peti harta tersembunyi di sisi utara lorong.')+'</div>')+
  '<div class="dungeon-player"><div class="dungeon-bar-label"><span>HP Pemain</span><b>'+d.hp+' / 100</b></div><div class="dungeon-hp player-hp"><i style="width:'+d.hp+'%"></i></div><div class="dungeon-vitals"><span>✦ Energi '+state.energy+'</span><span>◇ Mana '+state.mana+'</span></div></div>'+
  '<div class="dungeon-log"><small>CATATAN EKSPEDISI</small><p>'+d.log+'</p></div>'+
- (b?'<div class="dungeon-actions"><button data-dungeon-action="attack">⚔ Serang</button><button data-dungeon-action="spell">✧ Mantra sihir · 10 mana</button><button data-dungeon-action="guard">⬡ Bertahan</button><button data-dungeon-action="potion">⚗ Ramuan · 20 koin</button><button class="dungeon-retreat" data-dungeon-action="flee">Mundur dari pertarungan</button></div>':'<div class="dungeon-actions"><button data-activity="dungeon">Masuki lantai '+floor+'</button><button class="dungeon-retreat" data-activity="dungeonReturn">Kembali ke pintu masuk</button></div>')+
+ (b?'<div class="dungeon-actions"><button data-dungeon-action="attack">⚔ Serang</button><button data-dungeon-action="spell">✧ Mantra sihir · 10 mana</button><button data-dungeon-action="guard">⬡ Bertahan</button><button data-dungeon-action="potion">⚗ Ramuan · 20 koin</button><button class="dungeon-retreat" data-dungeon-action="flee">Mundur dari pertarungan</button></div>':'<div class="dungeon-explore-controls"><small>GERAKKAN PENJELAJAH</small><div class="move-pad"><span></span><button data-dungeon-move="up">↑</button><span></span><button data-dungeon-move="left">←</button><button data-dungeon-move="down">↓</button><button data-dungeon-move="right">→</button></div><button class="dungeon-retreat" data-activity="dungeonReturn">Kembali ke pintu masuk</button></div>')+
  '<div class="dungeon-loot"><small>HASIL EKSPEDISI TERAKHIR</small><div>'+(loot.length?loot.map(x=>'<span>◇ '+x+'</span>').join(''):'<span>Belum ada barang ditemukan.</span>')+'</div></div></div><button class="back-button" data-back>← Kembali ke kampus</button>';
-}
-function facilityView(){
+}function facilityView(){
  if((state.facility||{}).kind==='dungeon')return dungeonView();
  const r=state.facility||rooms[0];
  const roomKey=roomActivityKey();
@@ -458,6 +467,16 @@ function render(){
  app.querySelectorAll('[data-action]').forEach(b=>b.addEventListener('click',()=>action(b.dataset.action)));
  app.querySelectorAll('[data-activity]').forEach(b=>b.addEventListener('click',()=>action(b.dataset.activity)));
  app.querySelectorAll('[data-dungeon-action]').forEach(b=>b.addEventListener('click',()=>action(({attack:'dungeonAttack',spell:'dungeonSpell',guard:'dungeonGuard',potion:'dungeonPotion',flee:'dungeonFlee'})[b.dataset.dungeonAction])));
+ app.querySelectorAll('[data-dungeon-move]').forEach(b=>b.addEventListener('click',()=>{
+  const d=state.dungeonProgress,m=d.map||(d.map={x:1,y:3,chest:false}),delta={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]}[b.dataset.dungeonMove];
+  if(!delta||d.battle)return;const nx=m.x+delta[0],ny=m.y+delta[1],walls=new Set(['4,1','4,2','1,4','2,4','5,4','6,4','7,4']);
+  if(nx<=0||nx>=8||ny<=0||ny>=6||walls.has(nx+','+ny))return;
+  m.x=nx;m.y=ny;
+  if(nx===6&&ny===1&&!m.chest){m.chest=true;const reward=state.dungeonProgress.floor%2===0?'Kristal sihir tersembunyi':'Koin kuno';if(reward==='Koin kuno')state.coins+=35;else state.gems+=1;d.loot.push(reward);d.log='Peti harta terbuka! Kamu menemukan '+reward+'.';return addNotice(d.log);}
+  if(nx===7&&ny===3){const floor=d.floor||1,boss=floor%5===0,names=['Golem Rune','Serigala Bayangan','Ksatria Tulang','Laba-laba Kristal','Wraith Kabut'];const monsterName=boss?'Penjaga Lantai '+floor:names[(floor-1)%names.length],maxHp=Math.round(42+floor*9+(boss?85:0));d.battle={name:monsterName,hp:maxHp,maxHp,attack:Math.round(7+floor*1.7+(boss?8:0)),boss};d.log=monsterName+' menerjang dari lorong! Pertempuran dimulai.';return addNotice(d.log);}
+  if(nx===1&&ny===5){d.log='Kamu menemukan pintu keluar. Kembali ke pintu masuk atau lanjut menjelajah.';return addNotice(d.log);}
+  d.log='Kamu melangkah menyusuri lorong batu. Suara tetesan air menggema dari kejauhan.';render();
+ }));
  app.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>{state.selected=b.dataset.tab;state.facility=null;state.subroom=null;render()}));
  app.querySelectorAll('[data-room]').forEach(b=>b.addEventListener('click',()=>{state.facility=rooms[Number(b.dataset.room)];state.subroom=null;state.selected='facility';render()}));
  app.querySelectorAll('[data-subroom]').forEach(b=>b.addEventListener('click',()=>{state.subroom=b.dataset.subroom;state.player={x:50,y:72};render()}));
