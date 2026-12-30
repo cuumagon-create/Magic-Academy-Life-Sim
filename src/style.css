@@ -442,3 +442,28 @@
 @keyframes mist-wave{0%,100%{transform:translateY(0);filter:blur(0)}40%{transform:translateY(-5px) scale(1.08);filter:blur(2px) drop-shadow(0 0 12px #b7d8ef)}}
 @keyframes boss-awaken{0%{transform:scale(.78);filter:brightness(1.8)}65%{transform:scale(1.13);filter:brightness(1.4)}100%{transform:scale(1);filter:brightness(1)}}
 @media(prefers-reduced-motion:reduce){.player-impact-effect,.dungeon-player,.dungeon-monster.phase-two .monster-art{animation:none!important}}
+
+
+/* Six elemental spell identities: distinct color, silhouette and motion */
+.element-spell-effect{position:absolute;inset:0;z-index:5;display:grid;place-items:center;pointer-events:none;opacity:0}
+.element-spell-effect span{font-size:clamp(42px,12vw,76px);font-weight:900;filter:drop-shadow(0 0 12px currentColor);line-height:1}
+.dungeon-monster.cast-fire.cast-type-element .element-spell-effect,.dungeon-monster.cast-fire.cast-type-burst .element-spell-effect,.dungeon-monster.cast-fire.cast-type-bind .element-spell-effect{color:#ff8b45;animation:element-fire 1s ease-out}
+.dungeon-monster.cast-water.cast-type-element .element-spell-effect,.dungeon-monster.cast-water.cast-type-burst .element-spell-effect,.dungeon-monster.cast-water.cast-type-bind .element-spell-effect{color:#75d9ff;animation:element-water 1.05s ease-out}
+.dungeon-monster.cast-wind.cast-type-element .element-spell-effect,.dungeon-monster.cast-wind.cast-type-burst .element-spell-effect,.dungeon-monster.cast-wind.cast-type-bind .element-spell-effect{color:#b8f1c8;animation:element-wind .9s ease-out}
+.dungeon-monster.cast-earth.cast-type-element .element-spell-effect,.dungeon-monster.cast-earth.cast-type-burst .element-spell-effect,.dungeon-monster.cast-earth.cast-type-bind .element-spell-effect{color:#d8b47a;animation:element-earth 1s ease-out}
+.dungeon-monster.cast-light.cast-type-element .element-spell-effect,.dungeon-monster.cast-light.cast-type-burst .element-spell-effect,.dungeon-monster.cast-light.cast-type-bind .element-spell-effect{color:#fff0a0;animation:element-light 1.1s ease-out}
+.dungeon-monster.cast-dark.cast-type-element .element-spell-effect,.dungeon-monster.cast-dark.cast-type-burst .element-spell-effect,.dungeon-monster.cast-dark.cast-type-bind .element-spell-effect{color:#c6a0ff;animation:element-dark 1.1s ease-out}
+.dungeon-monster.cast-fire{--element-glow:rgba(255,111,54,.42)}
+.dungeon-monster.cast-water{--element-glow:rgba(77,194,255,.4)}
+.dungeon-monster.cast-wind{--element-glow:rgba(134,238,177,.38)}
+.dungeon-monster.cast-earth{--element-glow:rgba(205,158,91,.4)}
+.dungeon-monster.cast-light{--element-glow:rgba(255,229,126,.5)}
+.dungeon-monster.cast-dark{--element-glow:rgba(165,111,255,.44)}
+.dungeon-monster.cast-fire.cast-type-burst,.dungeon-monster.cast-water.cast-type-burst,.dungeon-monster.cast-wind.cast-type-burst,.dungeon-monster.cast-earth.cast-type-burst,.dungeon-monster.cast-light.cast-type-burst,.dungeon-monster.cast-dark.cast-type-burst{box-shadow:0 0 0 2px var(--element-glow),0 0 28px var(--element-glow),inset 0 0 22px var(--element-glow)}
+@keyframes element-fire{0%{opacity:0;transform:translateY(24px) scale(.35) rotate(-22deg)}35%{opacity:1;transform:translateY(-8px) scale(1.22) rotate(8deg)}100%{opacity:0;transform:translateY(-35px) scale(1.65) rotate(24deg)}}
+@keyframes element-water{0%{opacity:0;transform:translateY(-22px) scale(.4)}35%{opacity:1;transform:translateY(4px) scale(1.18)}65%{transform:translateY(-5px) scale(.96)}100%{opacity:0;transform:translateY(18px) scale(1.5)}}
+@keyframes element-wind{0%{opacity:0;transform:translateX(-32px) rotate(-80deg) scale(.5)}40%{opacity:1;transform:translateX(8px) rotate(35deg) scale(1.2)}100%{opacity:0;transform:translateX(35px) rotate(150deg) scale(1.6)}}
+@keyframes element-earth{0%{opacity:0;transform:translateY(28px) scale(.4)}35%{opacity:1;transform:translateY(-4px) scale(1.3)}55%{transform:translateY(3px) scale(.92)}100%{opacity:0;transform:translateY(-15px) scale(1.5)}}
+@keyframes element-light{0%{opacity:0;transform:scale(.1) rotate(0);filter:brightness(3)}35%{opacity:1;transform:scale(1.3) rotate(90deg);filter:brightness(2)}100%{opacity:0;transform:scale(2) rotate(180deg);filter:brightness(1)}}
+@keyframes element-dark{0%{opacity:0;transform:scale(.2);filter:blur(8px)}38%{opacity:1;transform:scale(1.2);filter:blur(0)}100%{opacity:0;transform:scale(1.8);filter:blur(5px)}}
+@media(prefers-reduced-motion:reduce){.element-spell-effect,.dungeon-monster.cast-fire,.dungeon-monster.cast-water,.dungeon-monster.cast-wind,.dungeon-monster.cast-earth,.dungeon-monster.cast-light,.dungeon-monster.cast-dark{animation:none!important}}
