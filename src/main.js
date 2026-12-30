@@ -20,7 +20,7 @@ state.championship=state.championship||{points:{Api:0,Air:0,Angin:0,Tanah:0,Caha
 state.academyOps={lastReviewDay:0,weeklyReports:[],meetings:[],...((state.academyOps)||{})};
 state.dungeonProgress=state.dungeonProgress||{floor:1,cleared:0,loot:[]};
 state.dungeonJournal=state.dungeonJournal||{monsters:[],artifacts:[],floors:[]};
-state.smithing={level:1,xp:0,workDays:0,crafted:[],...((state.smithing)||{})};state.playerShop={name:'Toko Arcanum',opened:false,reputation:0,level:1,decor:'Kayu Klasik',staff:[],sales:[],...((state.playerShop)||{})};state.gearBag=state.gearBag||[];state.equipment={weapon:null,armor:null,robe:null,accessory:null,...(state.equipment||{})};
+state.smithing={level:1,xp:0,workDays:0,crafted:[],...((state.smithing)||{})};state.playerShop={name:'Toko Arcanum',opened:false,reputation:0,level:1,floors:1,decor:'Kayu Klasik',staff:[],sales:[],orders:[],...((state.playerShop)||{})};state.gearBag=state.gearBag||[];state.equipment={weapon:null,armor:null,robe:null,accessory:null,...(state.equipment||{})};
 state.materials={runeDust:0,monsterCore:0,crystalShard:0,ancientEssence:0,stoneHeart:0,shadowFang:0,boneFragment:0,crystalWeb:0,mistCore:0,...(state.materials||{})};
 state.potions={health:0,mana:0,power:0,focus:0,ward:0,resonance:0,phoenix:0,...(state.potions||{})};
 state.alchemyFx=state.alchemyFx||null;
@@ -185,7 +185,7 @@ function smithingCraft(id){
  if(!smithingCanPay(recipe.cost))return addNotice('Bahan belum mencukupi untuk membuat '+recipe.name+'.');
  smithingPay(recipe.cost);const tier=smithingQuality(),mult=tier.mult*(1+Math.min(.35,(state.smithing.level||1)*.015)),bonus={};
  Object.entries(recipe.base).forEach(([k,v])=>bonus[k]=Math.max(1,Math.round(v*mult)));
- const item={id:'smith_'+id+'_'+Date.now()+'_'+Math.floor(Math.random()*9999),name:tier.name+' '+recipe.name,slot:recipe.slot,icon:recipe.icon,rarity:tier.name,bonus,baseValue:recipe.baseValue,upgradeLevel:0,craftedByPlayer:true,desc:recipe.desc+' Dibuat oleh '+state.student.name+'.'};
+ const item={id:'smith_'+id+'_'+Date.now()+'_'+Math.floor(Math.random()*9999),name:tier.name+' '+recipe.name,slot:recipe.slot,icon:recipe.icon,rarity:tier.name,bonus,baseValue:recipe.baseValue,upgradeLevel:0,craftedByPlayer:true,desc:recipe.desc+' Dibuat oleh '+state.student.name+'.',element:state.student.element};
  addGear(item);state.smithing.crafted=state.smithing.crafted||[];state.smithing.crafted.unshift(item.id);state.smithing.crafted=state.smithing.crafted.slice(0,50);smithingAddXp(35);saveGame();return addNotice('Berhasil menempa '+item.name+'. Kualitas '+tier.name+'.');
 }
 function smithingUpgrade(id){
@@ -207,18 +207,69 @@ function shopListItem(id){const item=state.gearBag.find(x=>x.id===id&&x.craftedB
 function shopSetPrice(id,value){const item=state.gearBag.find(x=>x.id===id&&x.craftedByPlayer);if(!item)return;item.marketPrice=Math.max(1,Math.min(99999,Math.floor(Number(value)||1)));saveGame();}
 function shopDecorate(){const opts=[{name:'Lampu Kristal',cost:90},{name:'Etalase Rune',cost:150},{name:'Patung Familiar',cost:220}],shop=state.playerShop,next=opts.find(x=>x.name!==shop.decor);if(!next)return addNotice('Dekorasi toko sudah lengkap.');if(state.coins<next.cost)return addNotice('Koin belum mencukupi.');state.coins-=next.cost;shop.decor=next.name;shop.reputation+=3;saveGame();addNotice('Toko dihias dengan '+next.name+'.');render();}
 function shopHireStaff(name){const shop=state.playerShop,n=state.npcs.find(x=>x.name===name);if(!shop.opened)return addNotice('Buka toko terlebih dahulu.');if(!n||n.graduated||n.isTeacher||n.shopEmployee||shop.staff.length>=2)return addNotice('Kandidat pegawai tidak tersedia.');if(state.coins<100)return addNotice('Merekrut pegawai membutuhkan 100 koin.');state.coins-=100;shop.staff.push(name);n.shopEmployee=true;n.shopMorale=70;recordNpcLifeEvent(n,'Mulai bekerja di toko pemain','Direkrut sebagai pegawai '+shop.name+'.');saveGame();addNotice(name+' bergabung sebagai pegawai toko.');render();}
-function shopDailySimulation(){const shop=state.playerShop;if(!shop||!shop.opened)return;const stock=state.gearBag.filter(x=>x.craftedByPlayer&&x.marketListed);if(!stock.length)return;const chance=Math.min(.88,.28+(shop.reputation||0)*.008+(shop.staff||[]).length*.16+(shop.decor==='Kayu Klasik'?0:.08));if(Math.random()>chance)return;const item=stock[Math.floor(Math.random()*stock.length)],price=Math.max(1,Math.floor(item.marketPrice||smithingSellValue(item))),idx=state.gearBag.findIndex(x=>x.id===item.id);if(idx<0)return;state.gearBag.splice(idx,1);state.coins+=price;shop.reputation=(shop.reputation||0)+Math.max(1,Math.ceil(price/100));shop.level=Math.max(1,Math.floor(shop.reputation/10)+1);shop.sales=shop.sales||[];shop.sales.unshift({day:state.day,item:item.name,price,buyer:state.npcs[Math.floor(Math.random()*state.npcs.length)]?.name||'Pelanggan akademi'});shop.sales=shop.sales.slice(0,20);shop.totalSales=(shop.totalSales||0)+1;smithingAddXp(8);state.notices.unshift('Terjual di '+shop.name+': '+item.name+' · +'+price+' koin.');}
+function shopCustomerWallet(n){if(n.shopWallet==null)n.shopWallet=35+(n.grade||1)*45+(n.power||10)*3;return n.shopWallet;}
+function shopItemFit(n,item){const slotNeed=n.shopNeed||(n.shopNeed=['weapon','armor','robe','accessory'][Math.floor(Math.random()*4)]);const elementFit=!item.element||item.element===n.element;return item.slot===slotNeed&&elementFit;}
+function shopGenerateOrder(){
+ const shop=state.playerShop;if(!shop.opened||shop.orders.some(o=>o.status==='open')||state.day%3!==0)return;
+ const n=state.npcs.filter(x=>!x.graduated&&!x.isTeacher)[Math.floor(Math.random()*state.npcs.filter(x=>!x.graduated&&!x.isTeacher).length)];if(!n)return;
+ const rarities=['Rare','Epic','Legendary','Mythical'],min=rarities[Math.min(3,Math.floor((shop.level-1)/3))],slot=['weapon','armor','robe','accessory'][Math.floor(Math.random()*4)];
+ const budget=shopCustomerWallet(n)+100+(shop.reputation||0)*4;
+ shop.orders.unshift({id:'order_'+state.day+'_'+n.name,customer:n.name,element:n.element,slot,minRarity:min,budget,bonus:Math.round(budget*.45),status:'open',day:state.day});
+ shop.orders=shop.orders.slice(0,8);
+}
+function shopDailySimulation(){
+ const shop=state.playerShop;if(!shop||!shop.opened)return;
+ shopGenerateOrder();
+ const stock=state.gearBag.filter(x=>x.craftedByPlayer&&x.marketListed);
+ if(!stock.length)return;
+ const activeNpcs=state.npcs.filter(n=>!n.graduated&&!n.isTeacher&&!n.shopEmployee);
+ if(!activeNpcs.length)return;
+ const customer=activeNpcs[Math.floor(Math.random()*activeNpcs.length)],wallet=shopCustomerWallet(customer);
+ const affordable=stock.filter(item=>item.marketPrice<=wallet);
+ if(!affordable.length)return;
+ const preferred=affordable.filter(item=>shopItemFit(customer,item));
+ const choices=preferred.length?preferred:affordable;
+ const item=choices[Math.floor(Math.random()*choices.length)];
+ const competition=Math.min(.65,.18+(shop.level>1?0.04:0));
+ const shopShare=Math.min(.92,.35+(shop.reputation||0)*.006+(shop.staff||[]).length*.12+(shop.floors>1?.1:0)-competition);
+ if(Math.random()>shopShare)return;
+ const price=Math.max(1,Math.floor(item.marketPrice));customer.shopWallet=Math.max(0,wallet-price);
+ const idx=state.gearBag.findIndex(x=>x.id===item.id);if(idx<0)return;
+ state.gearBag.splice(idx,1);shop.reputation=(shop.reputation||0)+Math.max(1,Math.ceil(price/100));shop.level=Math.max(1,Math.floor(shop.reputation/10)+1);
+ shop.sales=shop.sales||[];shop.sales.unshift({day:state.day,item:item.name,price,buyer:customer.name,element:customer.element});shop.sales=shop.sales.slice(0,20);shop.totalSales=(shop.totalSales||0)+1;
+ state.coins+=price;smithingAddXp(8);state.notices.unshift(customer.name+' membeli '+item.name+' seharga '+price+' koin.');
+}
+function shopFulfilOrder(id){
+ const shop=state.playerShop,order=shop.orders.find(x=>x.id===id&&x.status==='open');if(!order)return;
+ const rarity=['Common','Uncommon','Rare','Epic','Legendary','Mythical'];
+ const item=state.gearBag.find(x=>x.craftedByPlayer&&x.slot===order.slot&&rarity.indexOf(x.rarity)>=rarity.indexOf(order.minRarity)&&(!x.element||x.element===order.element));
+ if(!item)return addNotice('Belum ada barang yang cocok. Perlu '+order.minRarity+' '+order.slot+' untuk elemen '+order.element+'.');
+ const price=Math.min(order.budget+order.bonus,Math.max(smithingSellValue(item),Math.floor((item.marketPrice||smithingSellValue(item))*1.35)));
+ const idx=state.gearBag.findIndex(x=>x.id===item.id);state.gearBag.splice(idx,1);order.status='fulfilled';order.item=item.name;order.price=price;order.fulfilledDay=state.day;
+ state.coins+=price;shop.reputation+=Math.max(2,Math.ceil(price/80));shop.level=Math.max(1,Math.floor(shop.reputation/10)+1);shop.totalSales=(shop.totalSales||0)+1;smithingAddXp(25);
+ shop.sales.unshift({day:state.day,item:item.name,price,buyer:order.customer+' · Pesanan khusus'});shop.sales=shop.sales.slice(0,20);
+ saveGame();addNotice('Pesanan khusus selesai! '+item.name+' terjual seharga '+price+' koin.');render();
+}
+function shopExpand(){
+ const shop=state.playerShop;if(shop.floors>=2)return addNotice('Toko sudah memiliki dua lantai.');
+ const cost=600;if(state.coins<cost)return addNotice('Ekspansi lantai dua membutuhkan 600 koin.');
+ state.coins-=cost;shop.floors=2;shop.reputation+=8;shop.level=Math.max(shop.level,Math.floor(shop.reputation/10)+1);
+ saveGame();addNotice('Selamat! Toko kini memiliki lantai dua dan kapasitas etalase lebih besar.');render();
+}
 function shopPanel(){
- const shop=state.playerShop,items=state.gearBag.filter(x=>x.craftedByPlayer),candidates=state.npcs.filter(n=>!n.graduated&&!n.isTeacher&&!n.shopEmployee);
- const listed=items.filter(x=>x.marketListed);
- const itemRows=items.map(x=>'<article class="smith-recipe"><div><b>'+x.icon+' '+x.name+'</b><small>'+x.rarity+' · '+(x.marketListed?'Sedang dijual':'Belum dipajang')+'</small><label>Harga koin <input type="number" min="1" max="99999" data-shop-price="'+x.id+'" value="'+(x.marketPrice||smithingSellValue(x))+'"></label></div><button data-shop-list="'+x.id+'">'+(x.marketListed?'Tarik':'Pajang')+'</button></article>').join('');
+ const shop=state.playerShop,items=state.gearBag.filter(x=>x.craftedByPlayer),candidates=state.npcs.filter(n=>!n.graduated&&!n.isTeacher&&!n.shopEmployee),listed=items.filter(x=>x.marketListed);
+ const capacity=shop.floors>=2?10:4;
+ const itemRows=items.map(x=>'<article class="smith-recipe"><div><b>'+x.icon+' '+x.name+'</b><small>'+x.rarity+' · '+(x.element||'Netral')+' · '+(x.marketListed?'Sedang dijual':'Belum dipajang')+'</small><label>Harga koin <input type="number" min="1" max="99999" data-shop-price="'+x.id+'" value="'+(x.marketPrice||smithingSellValue(x))+'"></label></div><button data-shop-list="'+x.id+'">'+(x.marketListed?'Tarik':'Pajang')+'</button></article>').join('');
  const staffRows=shop.staff.map(name=>'<div class="smith-item"><span>'+name+' · Gaji 8 koin/hari</span><b>Aktif</b></div>').join('');
  const hireRows=candidates.slice(0,4).map(n=>'<div class="smith-item"><span>'+n.name+' · '+n.element+'</span><button data-shop-hire="'+n.name+'">Rekrut · 100</button></div>').join('');
  const sales=(shop.sales||[]).slice(0,5).map(x=>'<div class="smith-item"><span>'+x.item+' · '+x.buyer+'</span><b>+'+x.price+'</b></div>').join('');
+ const orders=(shop.orders||[]).filter(x=>x.status==='open').map(o=>'<article class="smith-recipe"><div><b>Pesanan '+o.customer+'</b><small>'+o.minRarity+' · '+o.slot+' · Elemen '+o.element+'</small><small>Anggaran + bonus: '+(o.budget+o.bonus)+' koin</small></div><button data-shop-order="'+o.id+'">Penuhi pesanan</button></article>').join('');
  let html='<section class="smith-panel player-shop-panel"><div class="smith-head"><div><small>USAHA MILIK PEMAIN</small><h3>'+shop.name+'</h3></div><b>Reputasi '+(shop.reputation||0)+'</b></div>';
  if(!shop.opened)return html+'<p>Buka usaha sendiri dan jual perlengkapan hasil tempa kepada warga akademi.</p><button data-shop-open>Buka toko · 120 koin</button></section>';
- html+='<p>Toko aktif · Level '+shop.level+' · Dekorasi: '+shop.decor+'</p><label class="shop-field">Nama toko<input data-shop-name maxlength="28" value="'+shop.name+'"></label><div class="shop-summary"><span>Barang dipajang: '+listed.length+'</span><span>Total penjualan: '+(shop.totalSales||0)+'</span></div>';
- html+='<div class="shop-decor"><b>Dekorasi: '+shop.decor+'</b><button data-shop-decor>Perbarui dekorasi</button></div><div class="smith-upgrades"><b>Etalase barang</b>'+(itemRows||'<small>Tempa perlengkapan dahulu untuk mengisi etalase.</small>')+'</div>';
+ html+='<p>Toko aktif · Level '+shop.level+' · '+shop.floors+' lantai · Dekorasi: '+shop.decor+'</p><label class="shop-field">Nama toko<input data-shop-name maxlength="28" value="'+shop.name+'"></label><div class="shop-summary"><span>Barang dipajang: '+listed.length+'/'+capacity+'</span><span>Total penjualan: '+(shop.totalSales||0)+'</span></div>';
+ html+='<div class="shop-decor"><b>Dekorasi: '+shop.decor+'</b><button data-shop-decor>Perbarui dekorasi</button>'+(shop.floors<2?'<button data-shop-expand>Bangun lantai 2 · 600</button>':'<b>✦ Lantai dua terbuka</b>')+'</div>';
+ html+='<div class="smith-upgrades"><b>Pesanan khusus NPC</b>'+(orders||'<small>Belum ada pesanan. Pesanan baru dapat muncul setiap beberapa hari.</small>')+'</div>';
+ html+='<div class="smith-upgrades"><b>Etalase barang</b>'+(itemRows||'<small>Tempa perlengkapan dahulu untuk mengisi etalase.</small>')+'</div>';
  html+='<div class="smith-upgrades"><b>Pegawai toko · '+shop.staff.length+'/2</b>'+(staffRows||'<small>Belum ada pegawai.</small>')+(shop.staff.length<2?hireRows:'')+'</div>';
  html+='<div class="smith-upgrades"><b>Penjualan terakhir</b>'+(sales||'<small>Belum ada transaksi.</small>')+'</div></section>';
  return html;
@@ -1198,6 +1249,8 @@ function render(){
  app.querySelectorAll('[data-shop-price]').forEach(e=>e.addEventListener('change',()=>shopSetPrice(e.dataset.shopPrice,e.value)));
  app.querySelectorAll('[data-shop-list]').forEach(b=>b.addEventListener('click',()=>shopListItem(b.dataset.shopList)));
  app.querySelectorAll('[data-shop-hire]').forEach(b=>b.addEventListener('click',()=>shopHireStaff(b.dataset.shopHire)));
+ app.querySelectorAll('[data-shop-order]').forEach(b=>b.addEventListener('click',()=>shopFulfilOrder(b.dataset.shopOrder)));
+ app.querySelector('[data-shop-expand]')?.addEventListener('click',shopExpand);
  app.querySelectorAll('[data-activity]').forEach(b=>b.addEventListener('click',()=>action(b.dataset.activity)));
  app.querySelector('[data-secret-claim]')?.addEventListener('click',()=>claimDungeonChest(true));
  app.querySelectorAll('[data-dungeon-action]').forEach(b=>b.addEventListener('click',()=>action(({attack:'dungeonAttack',spell:'dungeonSpell',burst:'dungeonBurst',heal:'dungeonHeal',bind:'dungeonBind',guard:'dungeonGuard',potion:'dungeonPotion',flee:'dungeonFlee'})[b.dataset.dungeonAction])));
