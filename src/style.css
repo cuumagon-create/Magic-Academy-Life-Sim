@@ -791,3 +791,5 @@
 
 /* Student-run equipment stalls and NPC-to-NPC marketplace */
 .npc-market{margin-top:16px;padding-top:12px;border-top:1px solid rgba(207,174,116,.25)}.npc-market>p{font-size:10px;line-height:1.55;color:#b9c4b9}.npc-market-item button{flex-shrink:0;background:#526d5a;border-color:#9bb79d}.market-history-title{display:block;margin:12px 0 5px;color:#e4c78d;font-size:10px}.npc-market .smith-item{font-size:9px}
+
+.npc-market .market-history-title{margin-top:13px}.npc-market-item small{overflow-wrap:anywhere}.npc-market .smith-item{gap:6px}.npc-market .smith-item span{min-width:0;line-height:1.4}
