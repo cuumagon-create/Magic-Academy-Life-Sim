@@ -1,6 +1,8 @@
 import './style.css';
 
 const app = document.querySelector('#app');
+window.addEventListener('error',event=>{const target=document.querySelector('#app');if(target){target.innerHTML='<main style="padding:24px;background:#17242d;color:#fff;min-height:100vh"><h2>Kesalahan saat memuat akademi</h2><pre id="early-error" style="white-space:pre-wrap;overflow-wrap:anywhere"></pre></main>';target.querySelector('#early-error').textContent=String(event.error?.stack||event.message||event.error||'Unknown error');}});
+window.addEventListener('unhandledrejection',event=>{const target=document.querySelector('#app');if(target){target.innerHTML='<main style="padding:24px;background:#17242d;color:#fff;min-height:100vh"><h2>Kesalahan saat memuat akademi</h2><pre id="early-error" style="white-space:pre-wrap;overflow-wrap:anywhere"></pre></main>';target.querySelector('#early-error').textContent=String(event.reason?.stack||event.reason||'Unknown rejection');}});
 const state = {
   day:1,hour:8,minute:0,coins:120,gems:3,energy:86,mana:42,hunger:78,mood:82,
   selected:'campus',facility:null,subroom:null,player:{x:50,y:72},paused:false,weather:'Cerah',notices:['Selamat datang di Akademi Arcanum!'],inventory:[],
@@ -2143,8 +2145,6 @@ function showBootError(error){
  const detail=app.querySelector('#boot-error');
  if(detail)detail.textContent=String(error?.stack||error?.message||error||'Kesalahan tidak diketahui');
 }
-window.addEventListener('error',event=>showBootError(event.error||event.message));
-window.addEventListener('unhandledrejection',event=>showBootError(event.reason));
 try{render();}catch(error){showBootError(error);}
 setInterval(()=>{
  if(state.paused)return;
