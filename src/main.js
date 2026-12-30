@@ -449,10 +449,6 @@ d.cleared=Math.max(d.cleared||0,floor);d.floor=Math.min(20,floor+1);d.battle=nul
  if(pattern==='stone'&&b.turn%3===0&&!guard){d.hp=Math.max(0,d.hp-6);d.log+=' Gelombang gempa rune menghantam area, -6 HP tambahan.';}
  if(pattern==='crystal'&&b.turn%3===0&&!guard){state.energy=Math.max(0,state.energy-5);d.log+=' Jaring kristal mengikat kaki; energi -5.';}
  if(pattern==='mist'&&b.turn%2===0&&!guard){state.mana=Math.max(0,state.mana-7);d.log+=' Kabut kutukan menguras 7 mana.';}
- if(!guard&&b.effect==='bleed'&&b.turn%2===0){d.hp=Math.max(0,d.hp-4);d.log+=' Luka gigitan mengurangi 4 HP tambahan.';}
- if(!guard&&b.effect==='web'&&b.turn%3===0){state.energy=Math.max(0,state.energy-3);d.log+=' Jaring kristal menahan gerakmu; energi -3.';}
- if(!guard&&b.effect==='drain'&&b.turn%3===0){state.mana=Math.max(0,state.mana-5);d.log+=' Kutukan menguras 5 mana.';}
- if(!guard&&b.effect==='stun'&&b.turn%3===0){d.hp=Math.max(0,d.hp-5);d.log+=' Gelombang rune menghantam lagi, -5 HP.';}
  b.move=patternMove.name;b.telegraph=b.boss?'Peringatan: '+b.move+' akan datang. Siapkan pertahanan!':patternMove.warn;
  if(d.hp<=0){if((state.alchemyBuffs.phoenix||0)>0){state.alchemyBuffs.phoenix=0;d.hp=35;d.log+=' Eliksir Phoenix pecah dan membangkitkanmu dengan 35 HP! Perlindungan Phoenix telah habis.';state.alchemyFx={kind:'phoenix',label:'BANGKIT · 35 HP',token:Date.now()};}else{d.battle=null;d.hp=40;d.floor=Math.max(1,d.floor-1);state.energy=Math.max(0,state.energy-10);state.mana=Math.max(0,state.mana-8);d.log='Kamu tumbang dan dibawa ke klinik akademi. HP dipulihkan sebagian; lantai ekspedisi mundur satu tingkat.';return addNotice(d.log);}}
  return addNotice(d.log);
