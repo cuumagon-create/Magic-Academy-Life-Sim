@@ -1,4 +1,4 @@
-name: Deploy Magic Academy Life Sim to Cloudflare Pages
+name: Deploy Magic Academy Life Sim to Cloudflare Workers
 
 on:
   push:
@@ -25,11 +25,13 @@ jobs:
         run: npm install --no-audit --no-fund
       - name: Build production bundle
         run: npm run build
-      - name: Deploy to Cloudflare Pages
+      - name: Verify Worker static assets configuration
+        run: test -s dist/index.html && test -s wrangler.jsonc
+      - name: Deploy to Cloudflare Workers
         if: env.CLOUDFLARE_API_TOKEN != '' && env.CLOUDFLARE_ACCOUNT_ID != ''
-        run: npx --yes wrangler@4 pages deploy dist --project-name=magic-academy-life-sim --branch=main
+        run: npx --yes wrangler@4 deploy --config wrangler.jsonc
       - name: Explain missing Cloudflare credentials
         if: env.CLOUDFLARE_API_TOKEN == '' || env.CLOUDFLARE_ACCOUNT_ID == ''
         run: |
           echo "::notice::Build succeeded, but deployment was skipped because CLOUDFLARE_API_TOKEN and/or CLOUDFLARE_ACCOUNT_ID are not configured in GitHub repository secrets."
-          echo "Create a Cloudflare Pages project named magic-academy-life-sim, then add both repository secrets to enable automatic deployment."
+          echo "Add both repository secrets to enable automatic deployment to Cloudflare Workers."
