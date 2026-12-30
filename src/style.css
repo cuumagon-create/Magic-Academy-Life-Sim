@@ -552,3 +552,28 @@
 .avatar-preview.equipped-avatar .gear-robe{right:1px;bottom:1px}
 .avatar-preview.equipped-avatar .gear-accessory{left:1px;bottom:1px}
 .equipped-caption{display:block;margin-top:5px;color:#d8bd86;font-size:9px;line-height:1.4}
+
+
+/* Layered academy outfit and equipped gear appearance */
+.avatar-player,.avatar-preview{isolation:isolate}
+.avatar-player i,.avatar-preview i{z-index:4}
+.avatar-player b,.avatar-preview b{z-index:5}
+.avatar-body{position:absolute;z-index:2;left:50%;bottom:3px;width:43px;height:32px;transform:translateX(-50%);pointer-events:none}
+.avatar-body .avatar-cape{position:absolute;z-index:0;left:7px;top:1px;width:30px;height:30px;background:linear-gradient(110deg,#343b4c,#202b39);clip-path:polygon(18% 0,82% 0,100% 100%,0 100%);border-radius:4px}
+.avatar-body .avatar-torso{position:absolute;z-index:2;left:9px;top:1px;width:25px;height:25px;border-radius:7px 7px 4px 4px;background:linear-gradient(90deg,#d6c6a4 0 16%,var(--element-color) 16% 84%,#d6c6a4 84%);border:1px solid #302e2c;clip-path:polygon(22% 0,78% 0,100% 28%,86% 100%,14% 100%,0 28%)}
+.avatar-body .avatar-torso:after{content:"";position:absolute;left:10px;top:2px;width:4px;height:18px;background:#e4c98e;opacity:.9}
+.avatar-body .avatar-legs{position:absolute;z-index:1;left:12px;bottom:0;width:19px;height:10px;border-left:6px solid #30333a;border-right:6px solid #30333a}
+.avatar-body.uniform-academy .avatar-torso{background:linear-gradient(90deg,#e1d7c0 0 18%,#314c60 18% 82%,#e1d7c0 82%)}
+.avatar-body.uniform-noble .avatar-cape{background:linear-gradient(110deg,#78513e,#382d3b)}
+.avatar-body.uniform-noble .avatar-torso{background:linear-gradient(90deg,#d8c08a 0 17%,#643f52 17% 83%,#d8c08a 83%)}
+.avatar-body.uniform-sport .avatar-cape{display:none}
+.avatar-body.uniform-sport .avatar-torso{background:linear-gradient(90deg,#e4e3d7 0 18%,#536e68 18% 82%,#e4e3d7 82%)}
+.avatar-body.has-robe .avatar-cape{left:3px;top:-1px;width:37px;height:33px;background:linear-gradient(100deg,#222b3a,var(--element-color) 50%,#222b3a);clip-path:polygon(24% 0,76% 0,100% 100%,0 100%)}
+.avatar-body.has-armor .avatar-torso{background:linear-gradient(90deg,#8d9a9b,#d5d8ce 22%,#66777b 50%,#d5d8ce 78%,#77888b);border:1px solid #e4d2a0;box-shadow:inset 0 0 0 2px #59666b}
+.avatar-body.has-armor .avatar-torso:after{left:8px;top:8px;width:8px;height:8px;border-radius:50%;background:#d8b76d}
+.avatar-body.has-robe.has-armor .avatar-cape{z-index:1;opacity:.9}
+.equipped-avatar .gear-weapon{right:0;top:22px;transform:rotate(-25deg);border-radius:5px;background:linear-gradient(145deg,#796348,#29343a)}
+.equipped-avatar .gear-armor{left:0;top:24px}
+.equipped-avatar .gear-robe{right:0;bottom:0}
+.avatar-preview .avatar-body{transform:translateX(-50%) scale(.9);transform-origin:bottom center}
+.avatar-preview.equipped-avatar .gear-weapon{right:3px;top:32px}
