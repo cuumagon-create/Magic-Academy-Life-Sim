@@ -202,6 +202,55 @@ function smithingStatVariation(base,mult,skill=1){
 function smithingPartialRefund(cost,ratio=.35){
  Object.entries(cost).forEach(([k,v])=>{const refund=Math.floor(v*ratio);state.materials[k]=(state.materials[k]||0)+refund;});
 }
+const forgeMaterialCatalog=[
+ {id:'runeDust',name:'Debu Rune',base:22,stock:12,icon:'✧'},
+ {id:'monsterCore',name:'Inti Monster',base:78,stock:7,icon:'◆'},
+ {id:'crystalShard',name:'Pecahan Kristal',base:54,stock:9,icon:'◇'},
+ {id:'ancientEssence',name:'Esensi Purba',base:185,stock:3,icon:'☼'},
+ {id:'stoneHeart',name:'Jantung Batu',base:68,stock:6,icon:'◈'},
+ {id:'shadowFang',name:'Taring Bayangan',base:64,stock:6,icon:'†'},
+ {id:'boneFragment',name:'Fragmen Tulang',base:31,stock:10,icon:'♜'},
+ {id:'crystalWeb',name:'Jaring Kristal',base:46,stock:8,icon:'✥'},
+ {id:'mistCore',name:'Inti Kabut',base:61,stock:6,icon:'♧'}
+];
+function ensureMaterialMarket(){
+ state.materialMarket=state.materialMarket||{lastRestockDay:0,npcStock:{},transactions:[]};
+ const market=state.materialMarket;market.npcStock=market.npcStock||{};market.transactions=market.transactions||[];
+ forgeMaterialCatalog.forEach(m=>{if(market.npcStock[m.id]===undefined)market.npcStock[m.id]=Math.max(1,Math.floor(m.stock*.65));});
+ return market;
+}
+function materialMarketRestock(){
+ const market=ensureMaterialMarket();if(market.lastRestockDay===state.day)return;
+ forgeMaterialCatalog.forEach(m=>{market.npcStock[m.id]=Math.min(m.stock,Math.max(0,(market.npcStock[m.id]||0)+1+Math.floor(Math.random()*3)));});
+ market.lastRestockDay=state.day;
+}
+function materialShopPrice(material,source){
+ const base=material.base;
+ return Math.max(1,Math.round(base*(source==='academy'?1.35:.82)));
+}
+function buyForgeMaterial(id,source,quantity=1){
+ const m=forgeMaterialCatalog.find(x=>x.id===id);if(!m)return;
+ const qty=Math.max(1,Math.min(20,Math.floor(Number(quantity)||1))),price=materialShopPrice(m,source)*qty;
+ if(source==='market'){
+  const market=ensureMaterialMarket();if((market.npcStock[id]||0)<qty)return addNotice('Stok '+m.name+' di pasar NPC tidak mencukupi.');
+ }
+ if(state.coins<price)return addNotice('Koin tidak cukup. Dibutuhkan '+price+' koin.');
+ state.coins-=price;state.materials[id]=(state.materials[id]||0)+qty;
+ if(source==='market'){
+  const market=ensureMaterialMarket();market.npcStock[id]-=qty;
+  const seller=['Pedagang Bahan Bram','Lapak Material Mira','Kios Kristal Tua'][Math.floor(Math.random()*3)];
+  market.transactions.unshift({day:state.day,item:m.name,quantity:qty,seller,price});market.transactions=market.transactions.slice(0,12);
+ }else{
+  const market=ensureMaterialMarket();market.transactions.unshift({day:state.day,item:m.name,quantity:qty,seller:'Toko Akademi',price});market.transactions=market.transactions.slice(0,12);
+ }
+ saveGame();addNotice('Membeli '+qty+' '+m.name+' seharga '+price+' koin.');render();
+}
+function forgeMaterialMarketPanel(){
+ materialMarketRestock();const market=ensureMaterialMarket();
+ const academy=forgeMaterialCatalog.map(m=>'<article class="smith-recipe material-market-row"><div><b>'+m.icon+' '+m.name+'</b><small>Harga akademi: '+materialShopPrice(m,'academy')+' koin / unit</small><small>Stok: tidak terbatas</small></div><button data-material-buy="academy:'+m.id+':1">Beli 1</button><button data-material-buy="academy:'+m.id+':5">Beli 5</button></article>').join('');
+ const npc=forgeMaterialCatalog.map(m=>'<article class="smith-recipe material-market-row"><div><b>'+m.icon+' '+m.name+'</b><small>Harga pasar NPC: '+materialShopPrice(m,'market')+' koin / unit</small><small>Stok tersedia: '+(market.npcStock[m.id]||0)+'</small></div><button data-material-buy="market:'+m.id+':1" '+((market.npcStock[m.id]||0)<1?'disabled':'')+'>Beli 1</button><button data-material-buy="market:'+m.id+':5" '+((market.npcStock[m.id]||0)<5?'disabled':'')+'>Beli 5</button></article>').join('');
+ return '<section class="smith-panel material-market-panel"><div class="smith-head"><div><small>PASOKAN PROFESI PENEMPA</small><h3>Pasar Bahan Tempa</h3></div><b>Belanja material</b></div><p>Kamu tidak harus menjadi petualang dungeon untuk menekuni profesi penempa. Beli bahan di toko akademi yang lebih mahal tetapi stoknya tidak terbatas, atau cari pedagang NPC di pasar dengan harga lebih murah dan stok terbatas.</p><div class="material-market-columns"><div class="material-market-shop"><h4>🏛 Toko Bahan Akademi</h4><small>Harga sekitar 35% lebih mahal · stok tidak terbatas</small>'+academy+'</div><div class="material-market-shop"><h4>🧺 Pasar NPC</h4><small>Harga sekitar 18% lebih murah · stok diperbarui setiap hari</small>'+npc+'</div></div></section>';
+}
 function smithingCanPay(cost){return Object.entries(cost).every(([k,v])=>(state.materials[k]||0)>=v);}
 function smithingPay(cost){Object.entries(cost).forEach(([k,v])=>state.materials[k]=(state.materials[k]||0)-v);}
 function smithingAddXp(xp){const sm=state.smithing;sm.xp=(sm.xp||0)+xp;while(sm.xp>=sm.level*100){sm.xp-=sm.level*100;sm.level++;state.notices.unshift('Keahlian menempa naik ke level '+sm.level+'!');}}
@@ -557,7 +606,7 @@ function smithingTournamentPanel(){
 function smithingPanel(mode){
  const sm=state.smithing,materials=Object.entries(state.materials).filter(([,v])=>v>0).map(([k,v])=>'<span>'+k.replace(/[A-Z]/g,' function dropDungeonGear(monster,floor,elite=false,boss=false){')+': '+v+'</span>').join('');
  const items=state.gearBag.filter(x=>x.craftedByPlayer);
- if(mode==='forge')return '<section class="smith-panel"><div class="smith-head"><div><small>PROFESI SAMPINGAN</small><h3>Penempa Akademi · Level '+sm.level+'</h3><small>Gelar: '+smithingRank(sm.mastery)+' · Reputasi '+(sm.mastery||0)+' · Karya agung '+(sm.masterpieces||0)+'</small></div><b>'+sm.xp+'/'+(sm.level*100)+' XP</b></div><p>Murid maupun alumni dapat bekerja, menempa, dan mengembangkan perlengkapan sendiri. Hasil tiap penempaan memiliki atribut unik; target kualitas tidak selalu tercapai.</p><div class="smith-materials"><b>Bahan tersedia</b>'+(materials||'<span>Belum ada bahan. Kumpulkan dari dungeon.</span>')+'</div><button class="smith-work" data-smith-action="work">⚒ Ambil shift kerja · 2 jam</button><div class="smith-recipes">'+smithRecipes.filter(r=>(r.masteryRequired||0)<=(sm.mastery||0)).map(r=>'<article class="smith-recipe"><div><b>'+r.icon+' '+r.name+'</b><small>'+r.desc+'</small><small>Bahan: '+Object.entries(r.cost).map(([k,v])=>k+' '+v).join(' · ')+'</small><label class="smith-target-label">Target kualitas <select data-smith-target="'+r.id+'"><option>Otomatis</option><option>Common</option><option>Uncommon</option><option>Rare</option><option>Epic</option><option>Legendary</option><option>Mythical</option></select></label></div><button data-smith-craft="'+r.id+'">Tempa</button></article>').join('')+'</div><div class="smith-upgrades"><b>Upgrade perlengkapan buatanmu</b>'+(items.map(x=>'<div class="smith-item"><span>'+x.name+' · +'+(x.upgradeLevel||0)+' · '+x.rarity+'<small>Atribut: '+Object.entries(x.bonus||{}).map(([k,v])=>k+' +'+v).join(' · ')+'</small></span><button data-smith-upgrade="'+x.id+'">Upgrade</button></div>').join('')||'<small>Belum ada perlengkapan buatan sendiri di tas.</small>')+'</div>'+smithingTournamentPanel()+forgeGuildPanel()+smithingEnchantPanel()+'</section>';
+ if(mode==='forge')return '<section class="smith-panel"><div class="smith-head"><div><small>PROFESI SAMPINGAN</small><h3>Penempa Akademi · Level '+sm.level+'</h3><small>Gelar: '+smithingRank(sm.mastery)+' · Reputasi '+(sm.mastery||0)+' · Karya agung '+(sm.masterpieces||0)+'</small></div><b>'+sm.xp+'/'+(sm.level*100)+' XP</b></div><p>Murid maupun alumni dapat bekerja, menempa, dan mengembangkan perlengkapan sendiri. Hasil tiap penempaan memiliki atribut unik; target kualitas tidak selalu tercapai.</p><div class="smith-materials"><b>Bahan tersedia</b>'+(materials||'<span>Belum ada bahan. Kumpulkan dari dungeon.</span>')+'</div><button class="smith-work" data-smith-action="work">⚒ Ambil shift kerja · 2 jam</button><div class="smith-recipes">'+smithRecipes.filter(r=>(r.masteryRequired||0)<=(sm.mastery||0)).map(r=>'<article class="smith-recipe"><div><b>'+r.icon+' '+r.name+'</b><small>'+r.desc+'</small><small>Bahan: '+Object.entries(r.cost).map(([k,v])=>k+' '+v).join(' · ')+'</small><label class="smith-target-label">Target kualitas <select data-smith-target="'+r.id+'"><option>Otomatis</option><option>Common</option><option>Uncommon</option><option>Rare</option><option>Epic</option><option>Legendary</option><option>Mythical</option></select></label></div><button data-smith-craft="'+r.id+'">Tempa</button></article>').join('')+'</div><div class="smith-upgrades"><b>Upgrade perlengkapan buatanmu</b>'+(items.map(x=>'<div class="smith-item"><span>'+x.name+' · +'+(x.upgradeLevel||0)+' · '+x.rarity+'<small>Atribut: '+Object.entries(x.bonus||{}).map(([k,v])=>k+' +'+v).join(' · ')+'</small></span><button data-smith-upgrade="'+x.id+'">Upgrade</button></div>').join('')||'<small>Belum ada perlengkapan buatan sendiri di tas.</small>')+'</div>'+smithingTournamentPanel()+forgeGuildPanel()+smithingEnchantPanel()+forgeMaterialMarketPanel()+'</section>';
  return '<section class="smith-panel"><div class="smith-head"><div><small>ETALASE PERLENGKAPAN</small><h3>Toko Perlengkapan</h3></div><b>'+items.length+' barang</b></div><p>Jual perlengkapan hasil karyamu. Harga meningkat sesuai kualitas, level upgrade, dan keahlian menempa.</p>'+(items.map(x=>'<article class="smith-recipe"><div><b>'+x.icon+' '+x.name+'</b><small>'+x.rarity+' · '+x.slot+' · Upgrade +'+(x.upgradeLevel||0)+'</small><small>Harga jual: '+smithingSellValue(x)+' koin</small></div><button data-smith-sell="'+x.id+'">Jual</button></article>').join('')||'<p class="academy-empty">Belum ada perlengkapan buatan sendiri untuk dijual.</p>')+'</section>';
 }
 function dropDungeonGear(monster,floor,elite=false,boss=false){const tier=rollGearRarity(boss?4:elite?2:0);const slots=['weapon','armor','robe','accessory'],slot=slots[Math.floor(Math.random()*slots.length)];const templates={weapon:[['Pedang Rune','⚔',{power:5,accuracy:2}],['Tongkat Astral','⚚',{power:3,control:4,mana:5}],['Belati Pemburu','†',{power:4,control:3,accuracy:3}]],armor:[['Zirah Penjaga','⬡',{defense:6,health:10}],['Pelindung Rune','◈',{defense:4,mana:8,accuracy:2}]],robe:[['Jubah Arkanum','♜',{defense:3,knowledge:3,mana:8}],['Mantel Penjelajah','♟',{defense:4,control:3,health:5}]],accessory:[['Cincin Resonansi','◇',{accuracy:3,knowledge:2}],['Jimat Vital','♡',{health:10,defense:2}],['Liontin Fokus','✧',{control:3,mana:6}]]};const base=templates[slot][Math.floor(Math.random()*templates[slot].length)],mult=tier.mult,bonus={};Object.entries(base[2]).forEach(([k,v])=>bonus[k]=Math.max(1,Math.round(v*mult)));const specialPool=[{id:'lifesteal',label:'Menyerap 4% kerusakan sebagai HP'},{id:'manaReturn',label:'Peluang 12% mengembalikan 3 mana'},{id:'ward',label:'Mengurangi 6% kerusakan dungeon'},{id:'treasure',label:'Peluang 10% mendapat kristal bonus'}];const special=tier.name==='Legendary'||tier.name==='Mythical'?specialPool[Math.floor(Math.random()*specialPool.length)]:null;const item={id:'drop_'+floor+'_'+Date.now()+'_'+Math.floor(Math.random()*9999),name:tier.name+' '+base[0],slot,icon:base[1],rarity:tier.name,bonus,desc:'Perlengkapan hasil jatuhan '+monster+' dari dungeon lantai '+floor+'.',...(special?{special:special.id,specialLabel:special.label}:{})};addGear(item);return item;}
@@ -630,7 +679,7 @@ function evaluateNpcAcademicProgress(){
  });
 }
 
-function saveGame(){try{localStorage.setItem('arcanum-save-v1',JSON.stringify({day:state.day,hour:state.hour,minute:state.minute,coins:state.coins,gems:state.gems,energy:state.energy,mana:state.mana,hunger:state.hunger,mood:state.mood,student:state.student,appearance:state.appearance,npcs:state.npcs,inventory:state.inventory,gearBag:state.gearBag,equipment:state.equipment,materials:state.materials,potions:state.potions,potionQuality:state.potionQuality,discoveredAlchemy:state.discoveredAlchemy,alchemyBuffs:state.alchemyBuffs,quest:state.quest,weather:state.weather,player:state.player,socialTick:state.socialTick,bonds:state.bonds,romances:state.romances,giftHistory:state.giftHistory,talkHistory:state.talkHistory,playerPartner:state.playerPartner,jealousy:state.jealousy,eventHistory:state.eventHistory,socialEvents:state.socialEvents,socialEventTick:state.socialEventTick,championship:state.championship,dungeonProgress:state.dungeonProgress,dungeonJournal:state.dungeonJournal,studentLife:state.studentLife,academyOps:state.academyOps,smithing:state.smithing,forgeGuild:state.forgeGuild,playerShop:state.playerShop,npcMarket:state.npcMarket}))}catch(e){}}
+function saveGame(){try{localStorage.setItem('arcanum-save-v1',JSON.stringify({day:state.day,hour:state.hour,minute:state.minute,coins:state.coins,gems:state.gems,energy:state.energy,mana:state.mana,hunger:state.hunger,mood:state.mood,student:state.student,appearance:state.appearance,npcs:state.npcs,inventory:state.inventory,gearBag:state.gearBag,equipment:state.equipment,materials:state.materials,potions:state.potions,potionQuality:state.potionQuality,discoveredAlchemy:state.discoveredAlchemy,alchemyBuffs:state.alchemyBuffs,quest:state.quest,weather:state.weather,player:state.player,socialTick:state.socialTick,bonds:state.bonds,romances:state.romances,giftHistory:state.giftHistory,talkHistory:state.talkHistory,playerPartner:state.playerPartner,jealousy:state.jealousy,eventHistory:state.eventHistory,socialEvents:state.socialEvents,socialEventTick:state.socialEventTick,championship:state.championship,dungeonProgress:state.dungeonProgress,dungeonJournal:state.dungeonJournal,studentLife:state.studentLife,academyOps:state.academyOps,smithing:state.smithing,forgeGuild:state.forgeGuild,materialMarket:state.materialMarket,playerShop:state.playerShop,npcMarket:state.npcMarket}))}catch(e){}}
 const rooms=[
  {title:'Aula Utama',sub:'Resepsionis, ruang guru & kantor kepala sekolah',icon:'✦',color:'#c6a36e',kind:'lobby',desc:'Jantung akademi. Siswa berkumpul, menerima pengumuman, dan menemui staf sekolah.',activities:[['Sapa resepsionis','social'],['Temui kepala sekolah','headmaster']]},
  {title:'Gedung Api',sub:'Kelas, latihan, perpustakaan dan fasilitas elemen Api',icon:'♨',color:'#d97757',kind:'fire',desc:'Gedung Api memiliki ruang kelas hangat, aula latihan, perpustakaan elemen, dan fasilitas siswa.',activities:[['Latihan sihir Api','train'],['Pelajaran elemen Api','lesson'],['Belajar teori Api','study']]},
@@ -1132,7 +1181,7 @@ function timeLabel(){return String(state.hour).padStart(2,'0')+':'+String(state.
 function addNotice(msg){state.notices.unshift(msg);state.notices=state.notices.slice(0,3);render()}
 function advanceTime(min=30){
  state.minute+=min;while(state.minute>=60){state.minute-=60;state.hour++}
- if(state.hour>=24){state.hour=0;state.day++;state.hunger=Math.max(0,state.hunger-10);state.quest.done=Math.min(state.quest.total,state.quest.done+1);if(state.day%3===0)state.weather=['Cerah','Berawan','Kabut magis','Hujan ringan'][Math.floor(Math.random()*4)];evaluateNpcAcademicProgress();evaluateNpcTeacherCareer();runAcademyWeeklyReview();runAcademyStaffReview();npcMarketDaily();smithingTournamentRun();forgeGuildDaily();shopDailySimulation();(state.playerShop?.staff||[]).forEach(name=>{if(state.coins>=8)state.coins-=8;else{const n=state.npcs.find(x=>x.name===name);if(n)n.shopMorale=Math.max(0,(n.shopMorale||70)-5);}});}
+ if(state.hour>=24){state.hour=0;state.day++;state.hunger=Math.max(0,state.hunger-10);state.quest.done=Math.min(state.quest.total,state.quest.done+1);if(state.day%3===0)state.weather=['Cerah','Berawan','Kabut magis','Hujan ringan'][Math.floor(Math.random()*4)];evaluateNpcAcademicProgress();evaluateNpcTeacherCareer();runAcademyWeeklyReview();runAcademyStaffReview();npcMarketDaily();materialMarketRestock();smithingTournamentRun();forgeGuildDaily();shopDailySimulation();(state.playerShop?.staff||[]).forEach(name=>{if(state.coins>=8)state.coins-=8;else{const n=state.npcs.find(x=>x.name===name);if(n)n.shopMorale=Math.max(0,(n.shopMorale||70)-5);}});}
  if(state.hour>=22||state.hour<6)state.energy=Math.max(0,state.energy-1);
  state.hunger=Math.max(0,state.hunger-Math.floor(min/45));
 }
@@ -1537,6 +1586,7 @@ function render(){
  app.querySelectorAll('[data-shop-order]').forEach(b=>b.addEventListener('click',()=>shopFulfilOrder(b.dataset.shopOrder)));
  app.querySelector('[data-shop-expand]')?.addEventListener('click',shopExpand);
  app.querySelectorAll('[data-market-buy]').forEach(b=>b.addEventListener('click',()=>npcMarketBuy(b.dataset.marketBuy)));
+ app.querySelectorAll('[data-material-buy]').forEach(b=>b.addEventListener('click',()=>{const [source,id,qty]=b.dataset.materialBuy.split(':');buyForgeMaterial(id,source,Number(qty));}));
  app.querySelectorAll('[data-activity]').forEach(b=>b.addEventListener('click',()=>action(b.dataset.activity)));
  app.querySelector('[data-secret-claim]')?.addEventListener('click',()=>claimDungeonChest(true));
  app.querySelectorAll('[data-dungeon-action]').forEach(b=>b.addEventListener('click',()=>action(({attack:'dungeonAttack',spell:'dungeonSpell',burst:'dungeonBurst',heal:'dungeonHeal',bind:'dungeonBind',guard:'dungeonGuard',potion:'dungeonPotion',flee:'dungeonFlee'})[b.dataset.dungeonAction])));
