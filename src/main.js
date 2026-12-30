@@ -1487,7 +1487,7 @@ function coupleLifeDate(){
  const c=state.coupleLife,partner=state.npcs.find(n=>n.name===state.playerPartner);
  if(!partner)return addNotice('Pasanganmu belum bisa ditemui. Periksa kembali daftar siswa.');
  if(!partner.gender||partner.gender===state.appearance.gender)return addNotice('Hubungan ini tidak memenuhi aturan pasangan akademi yang berlaku.');
- if(state.day-(c.lastDateDay||0)<7)return addNotice('Kencan berikutnya bisa dilakukan setelah jeda satu pekan.');
+ if(c.lastDateDay&&state.day-c.lastDateDay<7)return addNotice('Kencan berikutnya bisa dilakukan setelah jeda satu pekan.');
  if(state.energy<8||state.coins<35)return addNotice('Kencan kota membutuhkan 8 energi dan 35 koin.');
  state.energy-=8;state.coins-=35;state.mood=Math.min(100,state.mood+15);state.hunger=Math.min(100,state.hunger+8);
  partner.friend=Math.min(100,(partner.friend||0)+4);partner.moodScore=Math.min(100,(partner.moodScore||60)+6);
@@ -1500,7 +1500,7 @@ function coupleLifeDate(){
  advanceTime(90);addNotice('Kencan kota dengan '+partner.name+' berjalan hangat! Perasaan romantis +12, kedekatan +4, mood +15.');saveGame();render();
 }
 function coupleLifePanel(){
- const c=state.coupleLife,partner=state.npcs.find(n=>n.name===state.playerPartner),days=partner?Math.max(0,state.day-(c.relationshipSince||state.day)):0,ready=state.day-(c.lastDateDay||0)>=7;
+ const c=state.coupleLife,partner=state.npcs.find(n=>n.name===state.playerPartner),days=partner?Math.max(0,state.day-(c.relationshipSince||state.day)):0,ready=!c.lastDateDay||state.day-c.lastDateDay>=7;
  return '<div class="couple-life-panel"><div class="couple-life-heading"><b>♥ Kehidupan Pasangan</b><small>Hubungan berkembang lewat waktu bersama, kencan, dan momen penting.</small></div>'+(partner?'<div class="couple-profile"><span>♥</span><div><b>'+partner.name+'</b><small>Pasanganmu · '+(days+1)+' hari bersama · '+romanceStage(Number(state.romances?.[bondKey(state.student.name,partner.name)]||0))+'</small></div></div><button data-couple-date '+(!ready||state.energy<8||state.coins<35?'disabled':'')+'>☕ Kencan di Kota · 35 koin + 8 energi</button><small>'+(ready?'Kalian bisa pergi berkencan hari ini.':'Kencan berikutnya tersedia setelah jeda satu pekan.')+'</small>'+(c.history[0]?'<div class="couple-history"><b>Momen terakhir</b><span>Hari '+c.history[0].day+' · '+c.history[0].title+'</span><small>'+c.history[0].detail+'</small></div>':'<small>Belum ada kenangan kencan. Ajak pasanganmu ke kota untuk memulai.</small>'):'<div class="couple-empty">Kamu belum memiliki pasangan. Bangun kedekatan dan ungkapkan perasaan kepada siswa yang cocok.</div>')+'</div>';
 }
 
