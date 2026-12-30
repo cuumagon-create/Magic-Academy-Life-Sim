@@ -526,10 +526,12 @@ function drawCampusCharacter(ctx,x,y,opt={}){
  // robe / uniform body
  ctx.fillStyle=robe?'#293b4b':color;ctx.beginPath();ctx.moveTo(-4,-15);ctx.lineTo(4,-15);ctx.lineTo(7,-4);ctx.lineTo(-7,-4);ctx.closePath();ctx.fill();
  ctx.fillStyle=opt.trim||'#d5bd8c';ctx.fillRect(-1,-14,2,9);
+ if(opt.armor){ctx.fillStyle='#b8c2bd';ctx.strokeStyle='#5b6260';ctx.lineWidth=.8;ctx.beginPath();ctx.moveTo(-4,-15);ctx.lineTo(0,-17);ctx.lineTo(4,-15);ctx.lineTo(5,-7);ctx.lineTo(-5,-7);ctx.closePath();ctx.fill();ctx.stroke();ctx.fillStyle='#e2c77d';ctx.beginPath();ctx.arc(0,-12,1.5,0,Math.PI*2);ctx.fill();}
  // arms: raised for spell practice, lifted for reading, otherwise swing
  ctx.strokeStyle=skin;ctx.lineWidth=2.5;
  const raised=pose==='practice'||pose==='cast';
  ctx.beginPath();ctx.moveTo(-4,-13);ctx.lineTo(raised?-8:-6+walk*2,raised?-21:-7);ctx.moveTo(4,-13);ctx.lineTo(raised?8:6-walk*2,raised?-21:-7);ctx.stroke();
+ if(opt.weapon){ctx.strokeStyle='#e6d09b';ctx.lineWidth=1.8;ctx.beginPath();ctx.moveTo(6-walk*2,-8);ctx.lineTo(10-walk*2,-22);ctx.stroke();ctx.strokeStyle='#493b2c';ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(5-walk*2,-10);ctx.lineTo(8-walk*2,-9);ctx.stroke();}
  // magical practice spark
  if(raised){ctx.fillStyle=opt.magic||'#8edbff';ctx.shadowColor=ctx.fillStyle;ctx.shadowBlur=9;ctx.beginPath();ctx.arc(9,-23,2.5+Math.sin(t)*.7,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;}
  // head and hair
@@ -556,7 +558,7 @@ function drawAcademy(){
  state.npcs.forEach((n,i)=>{if(!Number.isFinite(n.visualX))n.visualX=n.x;n.visualX+=(n.x-n.visualX)*.085;const x=pad+12+(bw-24)*n.visualX,y=top+fh*(n.y+.72);const walking=Math.abs((n.goal||n.x)-n.x)>.025;drawCampusCharacter(ctx,x,y,{color:n.color,phase:i,walk:walking,pose:walking?'walk':n.pose,magic:({'Api':'#f29a62','Air':'#70c8e8','Angin':'#a7dfbb','Tanah':'#c5a16d','Cahaya':'#f6e6a0','Bayangan':'#b7a1dc'})[n.element]||'#8edbff',trim:'#d5bd8c',scale:.86});ctx.fillStyle='#fff0d4';ctx.font='9px system-ui';ctx.textAlign='center';ctx.fillText(n.name,x,y+13);});
  // Player avatar is always visible in the courtyard; WASD/arrow buttons can be added later.
  const px=pad+12+(bw-24)*(Math.max(0,Math.min(100,state.player.x||50))/100),py=top+fh*4+3;
- drawCampusCharacter(ctx,px,py,{skin:state.appearance.skin,hair:state.appearance.hairColor,color:state.student.element==='Api'?'#a9543f':state.student.element==='Air'?'#477f91':'#4d7180',robe:true,trim:'#e1c58a',scale:1.08,phase:8});
+ drawCampusCharacter(ctx,px,py,{skin:state.appearance.skin,hair:state.appearance.hairColor,color:state.student.element==='Api'?'#a9543f':state.student.element==='Air'?'#477f91':'#4d7180',robe:!!state.equipment.robe,armor:!!state.equipment.armor,weapon:!!state.equipment.weapon,trim:'#e1c58a',scale:1.08,phase:8});
  ctx.fillStyle='#fff0d4';ctx.font='bold 9px system-ui';ctx.textAlign='center';ctx.fillText(state.student.name,px,py+14);
  ctx.textAlign='left';ctx.fillStyle='#101c23c9';ctx.fillRect(9,h-31,w-18,22);ctx.fillStyle='#f0d9a8';ctx.font='600 9px system-ui';ctx.fillText('AKADEMI ARCANUM  •  '+state.weather.toUpperCase(),17,h-16);
 }
