@@ -3,7 +3,6 @@
   "name": "magic-academy-life-sim",
   "compatibility_date": "2026-12-30",
   "assets": {
-    "directory": "./dist",
-    "binding": "ASSETS"
+    "directory": "./dist"
   }
 }
