@@ -2136,7 +2136,16 @@ function render(){
  app.querySelector('[data-academy-meeting]')?.addEventListener('click',()=>{const ops=state.academyOps=state.academyOps||{meetings:[]};ops.meetings=ops.meetings||[];if(ops.meetings.some(x=>x.day===state.day))return addNotice('Rapat staf hari ini sudah dilaksanakan.');const teachers=state.npcs.filter(n=>n.isTeacher),agenda=app.querySelector('[data-meeting-agenda]')?.value||'curriculum';const labels={curriculum:'Penyempurnaan kurikulum',welfare:'Kesejahteraan siswa',discipline:'Disiplin dan tata tertib'};teachers.forEach(t=>{t.teacherMorale=Math.min(100,(t.teacherMorale??60)+(agenda==='welfare'?7:agenda==='curriculum'?5:3));t.teacherMeetingDay=state.day;});if(agenda==='welfare')state.npcs.filter(n=>!n.graduated).forEach(n=>{n.needs=n.needs||{};n.needs.stress=Math.max(0,(n.needs.stress??20)-5);});if(agenda==='curriculum')state.npcs.filter(n=>!n.graduated).forEach(n=>n.knowledge=Math.min(100,(n.knowledge||0)+.2));if(agenda==='discipline')state.npcs.filter(n=>!n.graduated).forEach(n=>{n.needs=n.needs||{};n.needs.stress=Math.max(0,(n.needs.stress??20)-2);});ops.meetings.unshift({day:state.day,attendees:teachers.map(t=>t.name),agenda:labels[agenda]});ops.meetings=ops.meetings.slice(0,12);addNotice('Rapat '+labels[agenda]+' selesai. '+teachers.length+' guru mengikuti rapat.');saveGame();render()});
  app.querySelector('[data-back]')?.addEventListener('click',()=>{state.selected='campus';state.facility=null;state.subroom=null;render()});
 }
-render();
+
+function showBootError(error){
+ if(!app)return;
+ app.innerHTML='<main style="max-width:480px;margin:0 auto;padding:28px 18px;color:#f3ead9;background:#17242d;min-height:100vh;font:14px system-ui"><h2 style="color:#f0c987">Akademi belum berhasil dimuat</h2><p>Terjadi kesalahan saat menjalankan game. Kirimkan teks error di bawah ini kepada pengembang.</p><pre id="boot-error" style="white-space:pre-wrap;overflow-wrap:anywhere;background:#0b141b;padding:12px;border-radius:8px;color:#ffd6a5;font-size:11px"></pre><button onclick="location.reload()" style="padding:10px 14px;border:0;border-radius:8px;background:#c4a36a;color:#17202a;font-weight:700">Coba muat ulang</button></main>';
+ const detail=app.querySelector('#boot-error');
+ if(detail)detail.textContent=String(error?.stack||error?.message||error||'Kesalahan tidak diketahui');
+}
+window.addEventListener('error',event=>showBootError(event.error||event.message));
+window.addEventListener('unhandledrejection',event=>showBootError(event.reason));
+try{render();}catch(error){showBootError(error);}
 setInterval(()=>{
  if(state.paused)return;
  advanceTime(5);
