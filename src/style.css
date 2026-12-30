@@ -703,3 +703,17 @@
 .academy-career-stats{display:grid;grid-template-columns:1fr auto;gap:7px;padding:10px;border-radius:9px;background:#ffffff08;font-size:10px;color:#bdc7bd}
 .academy-career-stats b{color:#e9d4a9}
 .academy-career-note{padding:8px;border-left:2px solid #c6a36e;background:#ffffff08}
+
+/* Faculty governance, recruitment and performance reviews */
+.academy-governance{margin-top:12px}
+.academy-governance>p{font-size:10px;line-height:1.5;color:#aebdb2}
+.academy-governance-subhead{margin:13px 0 6px;padding-top:9px;border-top:1px solid #ffffff15;color:#e3c995;font-size:10px;font-weight:700}
+.academy-staff-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(105px,42%);gap:8px;align-items:center;padding:9px 0;border-bottom:1px solid #ffffff12}
+.academy-staff-row>div{display:grid;gap:3px;min-width:0}
+.academy-staff-row b{font-size:11px;color:#eee4d2}
+.academy-staff-row small{font-size:9px;color:#aab8ad}
+.academy-staff-row select,.academy-governance select{min-width:0;width:100%;padding:8px;border:1px solid #b99a6555;border-radius:8px;background:#1b302d;color:#e8d8b7;font-size:10px}
+.academy-staff-row button{padding:8px 6px;border:1px solid #b99a6555;border-radius:8px;background:#283c35;color:#e8d8b7;font-size:9px}
+.academy-staff-review{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid #ffffff12;font-size:9px;color:#c6d0c7}
+.academy-staff-review b{color:#e5c98f;text-align:right}
+.academy-governance [data-academy-meeting]{margin-top:9px}
