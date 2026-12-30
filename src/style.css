@@ -626,3 +626,6 @@
 
 /* Evolving NPC personality traits */
 .npc-growth{display:block;margin-top:4px;padding:4px 6px;border:1px solid rgba(130,177,157,.22);border-radius:6px;background:rgba(89,150,124,.09);color:#a9d8c0!important;font-size:8px!important;line-height:1.4}
+
+/* NPC and player life chronicles */
+.npc-life-story{display:block;margin-top:3px;padding:4px 6px;border-left:2px solid rgba(165,151,205,.62);border-radius:0 5px 5px 0;background:rgba(135,119,178,.08);color:#c8bce8!important;font-size:8px!important;line-height:1.45;overflow-wrap:anywhere}
