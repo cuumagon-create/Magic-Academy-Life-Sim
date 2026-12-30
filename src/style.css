@@ -928,3 +928,20 @@
 .rivalry-calm{padding:9px;border-radius:9px;background:rgba(255,255,255,.035)}
 .rivalry-foot{padding-top:7px;border-top:1px solid rgba(255,255,255,.08)}
 @media(max-width:360px){.rivalry-incident>div{flex-direction:column}.rivalry-incident button{width:100%}}
+
+
+.couple-life-panel{display:grid;gap:9px;margin:14px 0;padding:14px;border:1px solid rgba(214,170,194,.28);border-radius:14px;background:linear-gradient(145deg,rgba(57,39,55,.72),rgba(25,31,43,.92))}
+.couple-life-heading{display:grid;gap:4px}
+.couple-life-heading>b{font-size:13px;color:#f0c5d9}
+.couple-life-heading>small,.couple-life-panel>small{font-size:10px;line-height:1.5;color:#c2bac4}
+.couple-profile{display:flex;align-items:center;gap:10px;padding:10px;border-radius:10px;background:rgba(255,255,255,.045)}
+.couple-profile>span{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:rgba(211,134,169,.16);color:#f1b8d0;font-size:19px}
+.couple-profile>div{display:grid;gap:4px}
+.couple-profile b{font-size:12px;color:#f4e2eb}
+.couple-profile small{font-size:10px;color:#c5b8c5}
+.couple-life-panel>button{padding:10px;border:0;border-radius:9px;background:#9a637e;color:#fff2f8;font-size:10px;font-weight:800}
+.couple-life-panel>button:disabled{opacity:.4}
+.couple-empty{padding:10px;border-radius:9px;background:rgba(255,255,255,.035);color:#d1c8d0;font-size:10px;line-height:1.5}
+.couple-history{display:grid;gap:4px;padding:10px;border-top:1px solid rgba(255,255,255,.09)}
+.couple-history>b{font-size:10px;color:#efc5d7}
+.couple-history span,.couple-history small{font-size:9px;line-height:1.45;color:#c7bec7}
