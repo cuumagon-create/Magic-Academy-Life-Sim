@@ -632,3 +632,6 @@
 
 
 .npc-ambition{display:block;color:#d9bd7b;font-size:.76rem;line-height:1.45;margin:.22rem 0;padding:.28rem .42rem;border-left:2px solid #b99a58;background:rgba(185,154,88,.08);border-radius:0 6px 6px 0}
+
+.npc-academic{display:block;color:#d8d1bd;font-size:.75rem;line-height:1.4;margin:.2rem 0}
+.npc-career{display:block;color:#d9bd7b;font-size:.76rem;margin:.2rem 0;padding:.28rem .42rem;border-left:2px solid #b99a58;background:rgba(185,154,88,.08);border-radius:0 6px 6px 0}
