@@ -733,3 +733,9 @@
 .academy-governance .academy-staff-review span{flex:1;min-width:90px}
 .academy-governance .academy-staff-review b{max-width:58%;text-align:right;color:#e5c98f;font-size:10px;line-height:1.45}
 .academy-governance .academy-staff-review small{width:100%;color:#a9b7aa;font-size:9px;margin-top:3px}
+
+
+/* Student support, academic awards and remedial status */
+.academy-roster-row small{display:block;line-height:1.45;color:#b8c4b7}
+.academy-staff-review small{display:block;flex-basis:100%;color:#c4b28e;font-size:9px;line-height:1.45}
+.academy-governance .academy-staff-review{flex-wrap:wrap}
