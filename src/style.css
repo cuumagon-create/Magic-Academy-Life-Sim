@@ -620,3 +620,6 @@
 
 /* Player-to-NPC shared activity invitations */
 .npc-invites{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin-top:6px}.npc-invites button{min-width:0;padding:6px 2px;border:1px solid rgba(197,166,111,.3);border-radius:6px;background:rgba(185,154,98,.09);color:#e8d9bb;font:600 8px system-ui;cursor:pointer}.npc-invites button:active{background:rgba(185,154,98,.25);transform:translateY(1px)}
+
+/* NPC remembered experiences */
+.npc-memory{display:block;margin-top:3px;padding:4px 6px;border-left:2px solid rgba(194,166,111,.65);border-radius:0 5px 5px 0;background:rgba(190,158,99,.07);color:#cbb98f!important;font-size:8px!important;line-height:1.4}
