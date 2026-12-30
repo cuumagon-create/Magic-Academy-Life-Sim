@@ -745,3 +745,26 @@
 .academy-governance .academy-staff-review{align-items:flex-start;gap:6px}
 .academy-governance .academy-staff-review small{max-width:100%;overflow-wrap:anywhere}
 .academy-governance-subhead{margin-top:13px}
+
+
+/* Player smithing profession, workshop recipes and player market */
+.smith-panel{margin:14px 0;padding:14px;border:1px solid rgba(198,163,110,.28);border-radius:16px;background:linear-gradient(145deg,rgba(33,42,39,.96),rgba(18,27,26,.96));color:#eee7d8}
+.smith-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.smith-head small{color:#c6a36e;letter-spacing:1.4px;font-size:9px}
+.smith-head h3{margin:4px 0;font-size:16px}
+.smith-head>b{color:#e4c78d;font-size:11px}
+.smith-panel p{font-size:11px;line-height:1.55;color:#c2c9bd}
+.smith-materials{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0;padding:10px;border-radius:10px;background:rgba(255,255,255,.035)}
+.smith-materials>b{width:100%;font-size:11px;color:#e6d2a8}
+.smith-materials span{padding:4px 7px;border-radius:7px;background:rgba(198,163,110,.12);font-size:10px;color:#d9d0bd}
+.smith-work,.smith-recipe button,.smith-item button{border:1px solid rgba(207,174,116,.5);border-radius:9px;background:#8b6840;color:#fff3db;padding:8px 11px;font-size:11px;font-weight:700}
+.smith-work{width:100%;margin:4px 0 12px;padding:11px}
+.smith-recipes{display:grid;gap:8px}
+.smith-recipe{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px;border:1px solid rgba(255,255,255,.08);border-radius:11px;background:rgba(255,255,255,.035)}
+.smith-recipe>div{min-width:0;display:grid;gap:4px}
+.smith-recipe b{font-size:11px;color:#f0dfbd}
+.smith-recipe small{font-size:9px;line-height:1.4;color:#b9c1b7}
+.smith-recipe button,.smith-item button{flex-shrink:0}
+.smith-upgrades{display:grid;gap:8px;margin-top:14px}
+.smith-upgrades>b{font-size:12px;color:#e4c78d}
+.smith-item{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-top:1px solid rgba(255,255,255,.07);font-size:10px;color:#d8d7cb}
