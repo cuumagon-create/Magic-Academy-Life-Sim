@@ -524,3 +524,16 @@
 .dungeon-monster[class*="skill-"]:not(.skill-none) .dungeon-skill-burst span{color:var(--skill-color,#fff);filter:drop-shadow(0 0 14px var(--skill-color,#fff))}
 .dungeon-monster[class*="-ultimate"] .dungeon-skill-burst span{font-size:clamp(76px,21vw,124px)}
 @keyframes mastery-flash{0%{opacity:0;transform:scale(.18) rotate(-35deg)}22%{opacity:1;transform:scale(1.12) rotate(8deg)}55%{opacity:.9;transform:scale(.9) rotate(-5deg)}100%{opacity:0;transform:scale(1.85) rotate(24deg)}}
+
+
+/* Dungeon equipment rarity and four-slot loadout */
+.gear-slots{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+.gear-item.rarity-common{border-color:rgba(190,190,190,.24)}
+.gear-item.rarity-uncommon{border-color:rgba(104,190,133,.55);box-shadow:inset 3px 0 #68be85}
+.gear-item.rarity-rare{border-color:rgba(105,166,235,.62);box-shadow:inset 3px 0 #69a6eb}
+.gear-item.rarity-epic{border-color:rgba(177,126,231,.68);box-shadow:inset 3px 0 #b17ee7}
+.gear-item.rarity-legendary{border-color:rgba(230,177,83,.76);box-shadow:inset 3px 0 #e6b153;background:linear-gradient(100deg,rgba(130,91,36,.17),rgba(25,31,29,.5))}
+.gear-item.rarity-mythical{border-color:rgba(235,139,194,.82);box-shadow:inset 3px 0 #eb8bc2;background:linear-gradient(100deg,rgba(123,65,119,.22),rgba(25,31,29,.5))}
+.gear-item.rarity-standard{border-color:rgba(190,190,190,.24)}
+.gear-item .gear-icon{filter:drop-shadow(0 0 5px currentColor)}
+@media(max-width:380px){.gear-slots{grid-template-columns:1fr!important}}
