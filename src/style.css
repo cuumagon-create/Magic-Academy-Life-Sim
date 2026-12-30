@@ -726,3 +726,10 @@
 .academy-staff-review{align-items:center;flex-wrap:wrap}
 .academy-staff-review button{margin-left:auto}
 .academy-career-note{line-height:1.5}
+
+
+/* Daily faculty timetable */
+.academy-governance .academy-staff-review{display:flex;align-items:flex-start;gap:8px;padding:9px 10px;margin:6px 0;border:1px solid #b99a6530;border-radius:9px;background:#172a26}
+.academy-governance .academy-staff-review span{flex:1;min-width:90px}
+.academy-governance .academy-staff-review b{max-width:58%;text-align:right;color:#e5c98f;font-size:10px;line-height:1.45}
+.academy-governance .academy-staff-review small{width:100%;color:#a9b7aa;font-size:9px;margin-top:3px}
